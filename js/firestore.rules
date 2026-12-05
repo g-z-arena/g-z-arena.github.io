@@ -97,9 +97,28 @@ service cloud.firestore {
       let ib = b.get('inv', []);
       let aa = a.get('shAv', []);
       let ab = b.get('shAv', []);
+      let la = a.get('lvc', []);
+      let lb = b.get('lvc', []);
       return gzOk(ia == ib)
-        && (ia == ib ? aa == ab : buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab))
+        && (ia == ib
+              ? (aa == ab ? la == lb : rwOk(aa, ab, la, lb))
+              : (la == lb && buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab)))
         && eqOk(a.get('eq', {}), ia);
+    }
+
+    // هدية مستوى: لازم المستوى يكون وصل (Lv = floor(sqrt(xp/60)) + 1 => xp >= 60*(L-1)^2)،
+    // والمستوى مش متستلم قبل كده، والأفاتار هو اللي في config/lvrewards لنفس المستوى. مفيش فلوس بتتحرك.
+    function rwOk(aa, ab, la, lb) {
+      let L = la[la.size() - 1];
+      let r = get(/databases/$(database)/documents/config/lvrewards).data.get('r', {});
+      return la.size() == lb.size() + 1
+        && la[0:lb.size()] == lb
+        && L is int && L >= 2 && !(L in lb)
+        && request.resource.data.get('xp', 0) >= 60 * (L - 1) * (L - 1)
+        && r.get(string(L), '') != ''
+        && aa.size() == ab.size() + 1
+        && aa[0:ab.size()] == ab
+        && aa[aa.size() - 1] == 'img:sh/' + r.get(string(L), '');
     }
 
     function buyOk(ia, ib, cost, aa, ab) {
@@ -116,9 +135,12 @@ service cloud.firestore {
         && cost == price
         // عدّاد المبيعات: لازم يزيد 1 في نفس الـ transaction
         && getAfter(/databases/$(database)/documents/shop/$(id)).data.get('sold', 0) == item.get('sold', 0) + 1
-        && (item.get('type', '') != 'avatar'
-            ? aa == ab
-            : (aa.size() == ab.size() + 1 && aa[0:ab.size()] == ab && aa[aa.size() - 1] == 'img:sh/' + item.get('file', '')));
+        && (item.get('type', '') == 'avatar'
+            ? (aa.size() == ab.size() + 1 && aa[0:ab.size()] == ab && aa[aa.size() - 1] == 'img:sh/' + item.get('file', ''))
+            : item.get('type', '') == 'pack'
+              // حزمة: كل أفاتارات الحزمة (item.av) بتتضاف بالترتيب مرة واحدة
+              ? (aa.size() == ab.size() + item.get('av', []).size() && aa[0:ab.size()] == ab && aa[ab.size():aa.size()] == item.get('av', []))
+              : aa == ab);
     }
 
     function eqOk(e, inv) {
@@ -147,7 +169,7 @@ service cloud.firestore {
         && request.resource.data.get('xp', 0) == 0
         && request.resource.data.get('wins', 0) == 0
         && request.resource.data.get('played', 0) == 0
-        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'eq'])
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'lvc', 'eq'])
         // لو الحساب الجديد فيه username لازم يكون صحيح ومتسجّل لنفس اللاعب في نفس الـ batch
         && (!('username' in request.resource.data)
             || (unameRe(request.resource.data.username)

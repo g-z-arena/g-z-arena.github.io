@@ -571,6 +571,9 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .shp{display:grid;place-items:center;width:72px;height:72px;font-size:40px}
 .shp .avfr{width:100%;height:100%}.shp .aimg{width:100%;height:100%}
 .shp.sm{width:40px;height:40px;font-size:22px}
+.pkg{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:84px;height:84px}.pkg .aimg,.pkg .avfr{width:100%;height:100%}.pkg>*{border-radius:12px;overflow:hidden;font-size:22px}
+.badge.pkb{background:linear-gradient(135deg,#ffb400,#ff7a00);color:#241500;font-weight:800}
+.shc.lvc.rdy{animation:lvp 1.6s ease-in-out infinite}.shc.lvc.got{opacity:.7}@keyframes lvp{50%{box-shadow:0 0 22px #ffb400aa}}
 .shr{font-size:11px;font-weight:800;color:var(--rc)}
 .shpr{font:800 16px Changa;color:var(--gold)}
 .shc .btn{width:100%}
@@ -708,7 +711,7 @@ function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('
 (()=>{const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){document.readyState==='complete'?reg():addEventListener('load',reg)}})();
 /* ===== متجر XP: الكتالوج الافتراضي + عرض الإطارات ===== */
-const FXS=['solid','glow','spin','pulse','rainbow'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار'};
+const FXS=['solid','glow','spin','pulse','rainbow'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة'};
 const cssC=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#ffb400';
 const DEF_SHOP=[
 {id:'fr_bronze',type:'frame',name:'إطار برونزي',price:15,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
@@ -728,10 +731,10 @@ const DEF_SHOP=[
 {id:'nc_sunset',type:'color',name:'اسم الغروب',price:100,rarity:'epic',c1:'#ff4d6d',c2:'#ffb400',ord:33},
 {id:'nc_royal',type:'color',name:'اسم ملكي',price:180,rarity:'legend',c1:'#c18bff',c2:'#ff7ad9',ord:34}];
 const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
-let SHOPC={},SHW=null,SHT=0;
+let SHOPC={},SHW=null,SHT=0,LVR={};
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
 const warmShop=force=>{if(force||(SHW&&Date.now()-SHT>300000))SHW=null;
-  return SHW||(SHW=(async()=>{try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m}catch(e){console.error('shop',e)}SHT=Date.now()})())};
+  return SHW||(SHW=(async()=>{try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m;try{const lr=await getDoc(doc(db,'config','lvrewards'));LVR=lr.exists()&&lr.data().r&&typeof lr.data().r==='object'?lr.data().r:{}}catch{LVR={}}}catch(e){console.error('shop',e)}SHT=Date.now()})())};
 const FRX=id=>id?(SHOPC[id]||DEFI[id]||null):null;
 const bal=p=>Math.max(0,((p&&p.xp)||0)-((p&&p.spent)||0));
 /* عملة GZ: العملة الرسمية للموقع — اللاعب بيبدّل XP بـ GZ (GZ_RATE نقطة XP لكل 1 GZ) وكل مشتريات المتجر بـ GZ */
@@ -972,7 +975,7 @@ function buildShell(){
   <nav class="nav">${ks.map(k=>`<a href="${pth(k)}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
   updateHeader();sfxUI();
 }
-function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;
+function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} ${NM(p.name,p)}${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u'};
@@ -1472,7 +1475,7 @@ const bestTxt=(k,p)=>{const s=p.scores||{};return k==='snake'?'أفضل: '+(s.sn
 
 let pickedAv=null,CARD={};
 async function viewProfile(uid){
-  const mine=!uid||uid===me(),id=mine?me():uid;let p;if(mine)await warmAv();
+  const mine=!uid||uid===me(),id=mine?me():uid;let p;if(mine)await warmAv();await warmShop();
   if(mine)p=S.profile;
   else{view().innerHTML=SK(1,'h')+SK(3);
     try{const sn=await getDoc(doc(db,'users',uid));if(!location.pathname.startsWith('/profile'))return;
@@ -1499,7 +1502,7 @@ async function viewProfile(uid){
   <div class="card"><b>📅 إحصائيات الشهر</b>
     <div class="stat" style="margin-top:8px"><div><b>${cur.xp||0}</b>XP الشهر</div><div><b>${cur.p||0}</b>ألعاب</div><div><b>${cur.w||0}</b>انتصارات</div></div>
     ${mo.length?`<div class="mo">${mo.map(([k,v])=>`<div class="${k===MK()?'cur':''}"><i style="height:${Math.max(4,Math.round((+v.xp||0)/mx*80))}px"></i>${new Date(+k.slice(1,5),+k.slice(5)-1,1).toLocaleDateString('ar-EG',{month:'short'})}</div>`).join('')}</div>`:''}</div>
-  <div class="card"><b>🎖️ الإنجازات</b><div>${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div></div>
+  <div class="card"><b>🎖️ الإنجازات</b><div>${(p.inv||[]).map(i=>SHOPC[i]).filter(x=>x&&x.type==='pack'&&x.fam).map(x=>`<span class="badge pkb" title="حزمة مشهورة">${esc(x.icon||'⭐')} ${esc(x.perk||x.name)}</span>`).join('')}${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div></div>
   ${mine?`<div class="card"><b>✏️ تعديل البروفايل</b><div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
   <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}${shAvList(p).length?`<div class="avt">🛍️ أفاتارات من المتجر</div><div class="avi">${shAvList(p).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>متجر</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button></div>
   <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
@@ -1511,15 +1514,16 @@ ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast(
 
 /* ---------- متجر XP ---------- */
 let SHF='all',SHBUSY=false,SHE=null;
-const PFX={frame:'fr_',title:'tt_',color:'nc_',avatar:'av_'};
+const PFX={frame:'fr_',title:'tt_',color:'nc_',avatar:'av_',pack:'pk_'};
 const iPrice=x=>Math.round(+x.price||0);
 const saleOn=x=>+x.sale>0&&(+x.saleUntil||0)>Date.now();
 const shPrice=x=>saleOn(x)?Math.round(+x.sale):iPrice(x);
 const shLeft=x=>(+x.stock>0)?Math.max(0,+x.stock-(+x.sold||0)):Infinity;
 const shExpired=x=>(+x.until||0)>0&&+x.until<=Date.now();
 const shAvail=x=>x.on!==false&&!shExpired(x)&&shLeft(x)>0;
-const shPrev=(x,p)=>x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='color'?`<span class="nmc shnm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
-const shMini=x=>x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
+const packAv=x=>(x.av||[]).filter(v=>avFile(v)),shPk=(x,n)=>`<span class="pkg">${packAv(x).slice(0,n).map(v=>AVH(v)).join('')}</span>`;
+const shPrev=(x,p)=>x.type==='pack'?shPk(x,4):x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='color'?`<span class="nmc shnm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
+const shMini=x=>x.type==='pack'?`<span class="shp sm">${x.icon||'📦'}</span>`:x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
 const shItems=()=>Object.values(SHOPC).sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(+a.price||0)-(+b.price||0));
 async function viewShop(){
   view().innerHTML=SK(1,'h')+SK(4);
@@ -1528,27 +1532,47 @@ async function viewShop(){
   drawShop()}
 function drawShop(){
   const p=S.profile;if(!p||!view())return;
-  const inv=new Set(p.inv||[]),eq=p.eq||{},all=shItems().filter(x=>x.on!==false||S.admin);
-  const cats=[['all','🛍️ الكل'],['deal','🔥 عروض'],['frame','🖼️ إطارات'],['title','🏷️ ألقاب'],['color','🎨 ألوان'],['avatar','🎭 أفاتارات'],['mine','🎒 ممتلكاتي']];
+  const inv=new Set(p.inv||[]),ownAv=new Set(shAvList(p)),eq=p.eq||{},all=shItems().filter(x=>x.on!==false||S.admin);
+  const cats=[['all','🛍️ الكل'],['deal','🔥 عروض'],['frame','🖼️ إطارات'],['title','🏷️ ألقاب'],['color','🎨 ألوان'],['pack','📦 حزم'],['avatar','🎭 أفاتارات'],['lv','🎁 هدايا المستويات'],['mine','🎒 ممتلكاتي']];
   const isDeal=x=>saleOn(x)||+x.stock>0||(+x.until||0)>0;
+  if(SHF==='lv'){view().innerHTML=shHead(p,cats)+lvTab(p);return}
   const shown=all.filter(x=>SHF==='all'||(SHF==='mine'?inv.has(x.id):SHF==='deal'?(isDeal(x)&&shAvail(x)):x.type===SHF));
-  const card=x=>{const own=inv.has(x.id),price=shPrice(x),need=price-gzBal(p),rc=(RAR[x.rarity]||RAR.common),sale=saleOn(x),left=shLeft(x),av=shAvail(x);
+  const card=x=>{const own=inv.has(x.id)||(x.type==='avatar'&&!!x.file&&ownAv.has('img:sh/'+x.file)),price=shPrice(x),need=price-gzBal(p),rc=(RAR[x.rarity]||RAR.common),sale=saleOn(x),left=shLeft(x),av=shAvail(x);
+    const pk=x.type==='pack',sg=x.type==='avatar'&&x.pack?SHOPC[x.pack]:null;
     const worn=x.type==='avatar'?p.avatar==='img:sh/'+x.file:eq[x.type]===x.id;
     const bd=[];
     if(sale)bd.push(`🔥 -${Math.round((1-price/iPrice(x))*100)}% • باقي ${fmtLeft(x.saleUntil-Date.now())}`);
     if(left!==Infinity)bd.push(left>0?`⏳ باقي ${left} من ${x.stock}`:'نفدت الكمية');
     if((+x.until||0)>0)bd.push(shExpired(x)?'⌛ انتهى':`⏰ ينتهي بعد ${fmtLeft(x.until-Date.now())}`);
     if(x.t&&Date.now()-(+x.t)<6048e5)bd.push('🆕 جديد');
-    const btn=own?(worn?(x.type==='avatar'?'<button class="btn sm ghost" disabled>✅ مُرتدى</button>':`<button class="btn sm ghost" data-a="shwear" data-v="${esc(x.id)}">✅ مُرتدى — إزالة</button>`):`<button class="btn sm gold" data-a="shwear" data-v="${esc(x.id)}">👕 ارتدي</button>`)
+    if(pk){const n=packAv(x).length,sv=shItems().filter(y=>y.pack===x.id).reduce((a,y)=>a+iPrice(y),0);bd.push('📦 '+n+' أفاتار');if(sv>iPrice(x))bd.push('💰 توفير '+Math.round((1-iPrice(x)/sv)*100)+'%');if(x.fam)bd.push('⭐ حزمة مشهورة'+(x.perk?' • '+esc(x.perk):''))}
+    if(sg)bd.push('📦 من حزمة '+esc(sg.name));
+    const btn=pk&&own?'<button class="btn sm ghost" disabled>✅ في أفاتاراتك</button>':own?(worn?(x.type==='avatar'?'<button class="btn sm ghost" disabled>✅ مُرتدى</button>':`<button class="btn sm ghost" data-a="shwear" data-v="${esc(x.id)}">✅ مُرتدى — إزالة</button>`):`<button class="btn sm gold" data-a="shwear" data-v="${esc(x.id)}">👕 ارتدي</button>`)
       :(!av?`<button class="btn sm" disabled>${shExpired(x)?'⌛ انتهى':left===0?'نفدت الكمية':'غير متاح'}</button>`
       :need>0?`<button class="btn sm" disabled>🔒 ناقصك ${gzT(need)}</button>`:`<button class="btn sm gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري</button>`);
     const pr=own?'<span class="shpr" style="color:var(--ok)">مملوك ✔</span>':sale?`<span class="shpr"><s class="shold">${iPrice(x)}</s>${gzT(price)}</span>`:`<span class="shpr">${gzT(price)}</span>`;
     return `<div class="shc" style="--rc:${rc[1]}">${shPrev(x,p)}<b>${esc(x.name)}</b><span class="shr">${TYN[x.type]||''} • ${rc[0]}${x.on===false?' • مخفي':''}</span><div class="shbds">${bd.map(t=>`<span class="shbd">${t}</span>`).join('')}</div>${pr}${btn}</div>`};
-  view().innerHTML=`<div class="card center"><h2 style="margin:0">🛍️ متجر GZ</h2><div class="shbal"><b>${gzBal(p)}</b> ${GZI}</div><div class="muted">عملة GZ هي العملة الرسمية للموقع — كل مشتريات المتجر بيها. الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div>
+  view().innerHTML=shHead(p,cats)+(shown.length?`<div class="shg">${shown.map(card).join('')}</div>`:`<div class="card center" style="margin-top:12px"><p class="muted">${all.length?(SHF==='mine'?'لسه ماشتريتش حاجة — ابدأ من الكل 🛒':SHF==='deal'?'مفيش عروض دلوقتي — تابعنا 🔥':'مفيش عناصر في القسم ده دلوقتي'):'المتجر لسه بيتجهز… ارجع بعد شوية 🛠️'}</p>${!all.length&&S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`)}
+function shHead(p,cats){return `<div class="card center"><h2 style="margin:0">🛍️ متجر GZ</h2><div class="shbal"><b>${gzBal(p)}</b> ${GZI}</div><div class="muted">عملة GZ هي العملة الرسمية للموقع — كل مشتريات المتجر بيها. الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div>
   <div class="gzx"><b>🔄 بدّل XP بعملات GZ</b><div class="muted" style="margin:4px 0">كل ${GZ_RATE} XP = 1 ${GZI} • رصيدك ${bal(p)} XP (يكفي ${Math.floor(bal(p)/GZ_RATE)} GZ) • كسبت ${p.xp||0} XP وحوّلت ${p.spent||0}</div>
   <div class="row" style="justify-content:center"><input id="gzn" type="number" min="1" max="${Math.floor(bal(p)/GZ_RATE)}" value="${Math.min(10,Math.floor(bal(p)/GZ_RATE))||''}" placeholder="عدد GZ" inputmode="numeric"><button class="btn sm ghost" data-a="shexq" data-v="1">+1</button><button class="btn sm ghost" data-a="shexq" data-v="10">+10</button><button class="btn sm ghost" data-a="shexq" data-v="50">+50</button><button class="btn sm ghost" data-a="shexq" data-v="max">أقصى</button><button class="btn sm gold" data-a="shex" ${bal(p)<GZ_RATE?'disabled':''}>🔄 بدّل</button></div></div></div>
-  <div class="tabs" style="margin-top:12px">${cats.map(([k,n])=>`<button class="btn ghost sm ${SHF===k?'on':''}" data-a="shcat" data-v="${k}">${n}</button>`).join('')}</div>
-  ${shown.length?`<div class="shg">${shown.map(card).join('')}</div>`:`<div class="card center" style="margin-top:12px"><p class="muted">${all.length?(SHF==='mine'?'لسه ماشتريتش حاجة — ابدأ من الكل 🛒':SHF==='deal'?'مفيش عروض دلوقتي — تابعنا 🔥':'مفيش عناصر في القسم ده دلوقتي'):'المتجر لسه بيتجهز… ارجع بعد شوية 🛠️'}</p>${!all.length&&S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`}`}
+  <div class="tabs" style="margin-top:12px">${cats.map(([k,n])=>`<button class="btn ghost sm ${SHF===k?'on':''}" data-a="shcat" data-v="${k}">${n}</button>`).join('')}</div>`}
+/* ===== هدايا المستويات ===== */
+const lvrList=()=>Object.entries(LVR).map(([L,f])=>[+L,String(f)]).filter(([L,f])=>L>=2&&validAvFile(f)).sort((a,b)=>a[0]-b[0]);
+const lvrDue=p=>lvrList().filter(([L])=>lvl(p.xp)>=L&&!(p.lvc||[]).includes(L));
+function lvTab(p){const l=lvrList(),my=lvl(p.xp),got=new Set(p.lvc||[]),due=lvrDue(p);
+  if(!l.length)return '<div class="card center" style="margin-top:12px"><p class="muted">هدايا المستويات لسه بتتجهز 🎁</p></div>';
+  const nx=l.find(([L])=>L>my);
+  return `<div class="card center" style="margin-top:12px"><b>🎁 هدايا المستويات</b><div class="muted" style="margin:4px 0">كل مرحلة بتوصلها بتكسب أفاتار مميز مجانًا — مستواك دلوقتي <b>Lv ${my}</b>${nx?` • الهدية الجاية عند Lv ${nx[0]} (باقي ${nx[0]-my})`:''}</div>${due.length?`<button class="btn gold" data-a="lvclaim">🎁 استلم ${due.length} هدية</button>`:''}</div>
+  <div class="shg">${l.map(([L,f])=>{const g=got.has(L),ok=my>=L;return `<div class="shc lvc ${g?'got':ok?'rdy':''}" style="--rc:${g?'var(--ok)':ok?'#ffb400':'var(--line)'}"><span class="shp">${AVH('img:sh/'+f)}</span><b>مستوى ${L}</b><span class="shr">${g?'اتستلمت ✔':ok?'جاهزة للاستلام!':'🔒 باقي '+(L-my)+' مستوى'}</span>${ok&&!g?`<button class="btn sm gold" data-a="lvclaim">استلم</button>`:''}</div>`}).join('')}</div>`}
+let LVBUSY=false;
+ACT.lvclaim=async()=>{const p=S.profile;if(!p||LVBUSY)return;LVBUSY=true;let n=0;
+  try{for(const [L,f] of lvrDue(p)){const upd={lvc:[...(p.lvc||[]),L],shAv:[...(p.shAv||[]),'img:sh/'+f]};await updateDoc(doc(db,'users',me()),upd);Object.assign(p,upd);n++}
+    if(n)toast('🎁 استلمت '+n+' أفاتار جديد — جاهز في بروفايلك','ok')}
+  catch(e){if(e&&e.code==='permission-denied')toast('⛔ الاستلام اترفض — firestore.rules لازم تتنشر','bad');else throw e}
+  finally{LVBUSY=false;if(n&&location.pathname.startsWith('/shop'))drawShop()}};
+let LVN=false;
+async function lvNote(){if(LVN||!S.user||!S.profile)return;LVN=true;await warmShop();const d=lvrDue(S.profile);if(d.length)toast('🎁 عندك '+d.length+' هدية مستوى — خدها من المتجر','ok')}
 ACT.shcat=el=>{SHF=el.dataset.v;drawShop()};
 ACT.shexq=el=>{const i=$('#gzn');if(!i)return;const mx=Math.floor(bal(S.profile)/GZ_RATE),v=el.dataset.v;i.value=v==='max'?mx:Math.min(mx,(+i.value||0)+(+v))};
 let GZBUSY=false;
@@ -1582,6 +1606,7 @@ ACT.shbuy=async el=>{
       if(gzBal(p)<price)throw{code:'poor'};
       upd={inv:[...(p.inv||[]),id],gzSpent:(p.gzSpent||0)+price};
       if(d.type==='avatar')upd.shAv=[...(p.shAv||[]),'img:sh/'+d.file];
+      else if(d.type==='pack')upd.shAv=[...(p.shAv||[]),...packAv(d)];
       tx.update(ref,upd);tx.update(sref,{sold:(+d.sold||0)+1})});
     const paid=upd.gzSpent-(S.profile.gzSpent||0);Object.assign(S.profile,upd);statSet({sp:increment(1),sx:increment(paid)});toast('🎉 اشتريت '+it.name,'ok');await warmShop(true);drawShop();
   }catch(e){
@@ -1591,11 +1616,62 @@ ACT.shbuy=async el=>{
     else throw e}
   finally{SHBUSY=false}};
 ACT.shwear=async el=>{
-  const id=el.dataset.v,it=SHOPC[id]||DEFI[id],p=S.profile;if(!it||!(p.inv||[]).includes(id))return;
+  const id=el.dataset.v,it=SHOPC[id]||DEFI[id],p=S.profile;if(!it||!((p.inv||[]).includes(id)||(it.type==='avatar'&&shAvList(p).includes('img:sh/'+it.file))))return;
   const ref=doc(db,'users',me());
   if(it.type==='avatar'){const v='img:sh/'+it.file;await updateDoc(ref,{avatar:v});p.avatar=v;toast('اتلبس ✅','ok')}
   else{const k=it.type,on=(p.eq||{})[k]===id;await updateDoc(ref,{['eq.'+k]:on?'':id});p.eq={...(p.eq||{}),[k]:on?'':id};toast(on?'اتشال':'اتلبس ✅','ok')}
   avBoot();updateHeader();drawShop()};
+
+
+/* ===== أدمن: حزم الأفاتارات وهدايا المستويات ===== */
+const pkAdmin=()=>`<div class="card"><b>📦 إنشاء حزمة أفاتارات</b><div class="muted">الصور لازم تتحط في <span dir="ltr">assets/avatars/shop/</span> الأول. الحزمة بتتباع بسعر مخفض، وكل أفاتار منها بيتباع لوحده بسعر أعلى.</div>
+  <div class="row"><input id="pk-name" placeholder="اسم الحزمة (مثال: محبي Poppy Playtime)" maxlength="30"><input id="pk-icon" placeholder="إيموجي" maxlength="4" style="max-width:80px"></div>
+  <textarea id="pk-files" dir="ltr" rows="5" placeholder="اسم ملف في كل سطر، ولو عايز اسم: file.png|الاسم"></textarea>
+  <div class="row"><input id="pk-price" type="number" min="1" placeholder="سعر الحزمة (GZ)"><input id="pk-single" type="number" min="1" placeholder="سعر الأفاتار لوحده"><select id="pk-rar">${Object.entries(RAR).map(([k,a])=>`<option value="${k}">${a[0]}</option>`).join('')}</select></div>
+  <label class="muted" style="display:flex;gap:8px;align-items:center"><input id="pk-fam" type="checkbox"> ⭐ حزمة لعبة مشهورة (بتدّي شارة مميزة في البروفايل)</label>
+  <input id="pk-perk" placeholder="نص الشارة (مثال: عاشق بوبي) — للمشهورة" maxlength="24">
+  <div class="row"><button class="btn gold" data-a="pkmake">📦 إنشاء الحزمة</button><button class="btn ghost" data-a="pkseed">🧪 حزم وهمية تجريبية</button></div></div>
+  <div class="card"><b>🎁 هدايا المستويات</b><div class="muted">${lvrList().length?lvrList().map(([L,f])=>'Lv '+L+' ← '+esc(f)).join(' • '):'لسه مفيش هدايا'}</div>
+  <div class="row"><label class="muted" style="flex:1">كل كام مستوى<input id="lr-step" type="number" min="1" value="5"></label></div>
+  <textarea id="lr-list" dir="ltr" rows="5" placeholder="اسم ملف في كل سطر (هيتوزعوا عند كل N مستوى)، أو '10 file.png' لتحديد المستوى بنفسك">${lvrList().map(([L,f])=>L+' '+f).join('\n')}</textarea>
+  <div class="row"><button class="btn gold" data-a="lrsave">💾 حفظ الهدايا</button><button class="btn ghost" data-a="lrseed">🧪 هدايا وهمية</button></div></div>`;
+const pkStem=f=>f.replace(/\.\w+$/,'').replace(/[-_]+/g,' ').slice(0,24);
+const shImgOk=f=>new Promise(rs=>{const i=new Image();i.onload=()=>rs(true);i.onerror=()=>rs(false);i.src=AVDIR+'shop/'+f});
+async function pkCreate({name,icon,rows,price,single,rarity,fam,perk}){
+  const id='pk_'+Date.now().toString(36)+((Math.random()*1296)|0).toString(36),b=writeBatch(db),t=Date.now();
+  b.set(doc(db,'shop',id),{type:'pack',name,icon,price,rarity,fam:!!fam,perk:fam?perk:'',av:rows.map(r=>'img:sh/'+r[0]),file:'',ord:50,sale:0,saleUntil:0,until:0,stock:0,on:true,sold:0,t});
+  rows.forEach((r,i)=>b.set(doc(db,'shop','av_'+id+'_'+i),{type:'avatar',name:r[1],price:single,rarity,file:r[0],pack:id,ord:60+i,sale:0,saleUntil:0,until:0,stock:0,on:true,sold:0,t}));
+  await b.commit()}
+ACT.pkmake=async()=>{if(!S.admin)return;const g=i=>($('#'+i)||{}).value||'';
+  const rows=g('pk-files').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [f,n]=x.split('|');return [f.trim(),(n||pkStem(f.trim())).trim()]});
+  const o={name:g('pk-name').trim(),icon:g('pk-icon').trim()||'📦',rows,price:Math.round(+g('pk-price'))||0,single:Math.round(+g('pk-single'))||0,rarity:g('pk-rar'),fam:$('#pk-fam').checked,perk:g('pk-perk').trim()};
+  if(o.name.length<2)return toast('اسم الحزمة قصير','bad');
+  if(rows.length<2||rows.length>24)return toast('الحزمة لازم تكون من 2 لـ 24 أفاتار','bad');
+  if(rows.some(r=>!validAvFile(r[0])))return toast('فيه اسم ملف مش صح','bad');
+  if(new Set(rows.map(r=>r[0])).size!==rows.length)return toast('فيه ملف متكرر','bad');
+  if(!(o.price>=1&&o.single>=1))return toast('اكتب السعرين','bad');
+  if(o.price>=o.single*rows.length)return toast('سعر الحزمة لازم يكون أقل من مجموع الأفاتارات لوحدها','bad');
+  const miss=[];for(const r of rows)if(!await shImgOk(r[0]))miss.push(r[0]);if(miss.length)return toast('صور مش موجودة: '+miss.slice(0,3).join(', '),'bad');
+  await pkCreate(o);toast('اتعملت الحزمة ✅','ok');await adminShop($('#at'))};
+ACT.pkseed=async()=>{if(!S.admin)return;await warmShop(true);
+  const P=[['poppy','🧸','محبي Poppy Playtime',1,'عاشق بوبي'],['cuphead','☕','محبي Cuphead',1,'فارس الكوب'],['sonic','🦔','محبي Sonic',1,'سريع زي سونيك'],['mario','🍄','عالم الفطر',0,''],['minecraft','⛏️','عالم المكعبات',0,''],['among','🚀','طاقم الفضاء',0,'']];
+  const ex=new Set(Object.values(SHOPC).map(x=>x.name));let n=0;
+  for(const [k,icon,name,fam,perk] of P){if(ex.has(name))continue;
+    await pkCreate({name,icon,rows:[1,2,3,4,5,6].map(i=>['ph-'+k+'-'+i+'.webp',name.split(' ').slice(-1)[0]+' '+i]),price:fam?600:400,single:fam?160:120,rarity:fam?'epic':'rare',fam,perk});n++}
+  toast(n?'اتضافت '+n+' حزم تجريبية':'الحزم التجريبية موجودة بالفعل','ok');await adminShop($('#at'))};
+ACT.pkedit=async el=>{if(!S.admin)return;const x=SHOPC[el.dataset.v];if(!x)return;
+  const a=prompt('سعر الحزمة (GZ):',iPrice(x));if(a===null)return;const sp=shItems().filter(y=>y.pack===x.id),b0=sp[0]?iPrice(sp[0]):0;
+  const c=prompt('سعر الأفاتار الواحد منها:',b0);if(c===null)return;const P=Math.round(+a),Sg=Math.round(+c);
+  if(!(P>=1&&Sg>=1)||P>=Sg*sp.length)return toast('الأسعار غلط — الحزمة لازم تكون أرخص من مجموع الأفاتارات','bad');
+  const b=writeBatch(db);b.update(doc(db,'shop',x.id),{price:P});sp.forEach(y=>b.update(doc(db,'shop',y.id),{price:Sg,sale:0,saleUntil:0}));await b.commit();toast('اتحدّث ✅','ok');await adminShop($('#at'))};
+const lrWrite=async r=>{await setDoc(doc(db,'config','lvrewards'),{r,t:Date.now()});LVR=r;toast('اتحفظت هدايا المستويات ✅','ok');await adminShop($('#at'))};
+ACT.lrsave=async()=>{if(!S.admin)return;const step=Math.max(1,Math.round(+$('#lr-step').value)||5),r={};let auto=0;
+  for(const ln of $('#lr-list').value.split('\n').map(x=>x.trim()).filter(Boolean)){
+    const m=/^(\d+)\s+(\S+)$/.exec(ln);let L,f;if(m){L=+m[1];f=m[2]}else{auto++;L=step*auto;f=ln}
+    if(!(L>=2&&L<=500)||!validAvFile(f))return toast('سطر غلط: '+ln,'bad');
+    if(!await shImgOk(f))return toast('الصورة مش موجودة: '+f,'bad');r[String(L)]=f}
+  await lrWrite(r)};
+ACT.lrseed=async()=>{if(!S.admin)return;const r={};[5,10,15,20,25,30,40,50,60,75,90,100].forEach(L=>r[String(L)]='ph-lv-'+L+'.webp');await lrWrite(r)};
 
 /* ===== أدمن المتجر: إضافة / تعديل / حذف / عروض ===== */
 const toLocal=ms=>ms>0?new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
@@ -1623,9 +1699,10 @@ async function adminShop(box){
   <label class="muted">متاح لحد (اختياري — بعده العنصر بيقفل)<input id="sh-until" type="datetime-local" value="${toLocal(+v.until)}"></label>
   <label class="muted" style="display:flex;gap:8px;align-items:center"><input id="sh-on" type="checkbox" ${v.on===false?'':'checked'}> ظاهر في المتجر</label>
   <div class="row"><button class="btn gold" data-a="shsave">💾 ${e?'حفظ التعديل':'إضافة للمتجر'}</button>${e?'<button class="btn ghost" data-a="shcancel">إلغاء</button>':''}</div></div>
+  ${pkAdmin()}
   <div class="card"><b>🔥 عرض سريع على المتجر كله</b><div class="row"><select id="fl-p" style="flex:1">${[10,20,30,50].map(n=>`<option value="${n}">خصم ${n}%</option>`).join('')}</select><select id="fl-h" style="flex:1">${[[6,'6 ساعات'],[24,'يوم'],[72,'3 أيام'],[168,'أسبوع']].map(([n,t])=>`<option value="${n}">${t}</option>`).join('')}</select></div><div class="row"><button class="btn gold" data-a="shflash">🔥 تفعيل العرض</button><button class="btn ghost" data-a="shflashend">إنهاء كل العروض</button><button class="btn ghost" data-a="shseed">📦 إضافة الافتراضي الناقص</button><button class="btn ghost" data-a="shconv">🪙 تحويل أسعار العناصر من XP لـ GZ (÷${GZ_RATE})</button></div></div>
   <div class="card"><b>📊 ${its.length} عنصر • ${sold} عملية شراء • ~${rev} GZ اتصرفوا</b></div>
-  <div class="list">${its.map(x=>`<div class="item">${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">${TYN[x.type]||x.type} • ${iPrice(x)} GZ • ${(RAR[x.rarity]||RAR.common)[0]} • اتباع ${+x.sold||0}${+x.stock>0?'/'+x.stock:''}${saleOn(x)?' • 🔥 عرض '+Math.round(+x.sale):''}${shExpired(x)?' • انتهى':''}${x.on===false?' • مخفي':''}</div></div><button class="btn sm ghost" data-a="shedit" data-v="${esc(x.id)}">✏️</button><button class="btn sm ${x.on===false?'gold':'ghost'}" data-a="shon" data-v="${esc(x.id)}">${x.on===false?'👁':'🙈'}</button><button class="btn sm ghost" data-a="shdel" data-v="${esc(x.id)}">🗑</button></div>`).join('')||'<p class="muted">المتجر فاضي — دوس "إضافة الافتراضي الناقص"</p>'}</div>`;
+  <div class="list">${its.map(x=>`<div class="item">${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">${TYN[x.type]||x.type} • ${iPrice(x)} GZ • ${(RAR[x.rarity]||RAR.common)[0]} • اتباع ${+x.sold||0}${+x.stock>0?'/'+x.stock:''}${saleOn(x)?' • 🔥 عرض '+Math.round(+x.sale):''}${shExpired(x)?' • انتهى':''}${x.on===false?' • مخفي':''}</div></div><button class="btn sm ghost" data-a="${x.type==='pack'?'pkedit':'shedit'}" data-v="${esc(x.id)}">✏️</button><button class="btn sm ${x.on===false?'gold':'ghost'}" data-a="shon" data-v="${esc(x.id)}">${x.on===false?'👁':'🙈'}</button><button class="btn sm ghost" data-a="shdel" data-v="${esc(x.id)}">🗑</button></div>`).join('')||'<p class="muted">المتجر فاضي — دوس "إضافة الافتراضي الناقص"</p>'}</div>`;
   box.querySelectorAll('#shf input,#shf select').forEach(i=>{i.addEventListener('input',shPreview);i.addEventListener('change',shPreview)});shPreview()}
 ACT.shsave=async()=>{
   if(!S.admin)return;const f=shFormVal(),e=SHE?SHOPC[SHE]:null;
@@ -1645,7 +1722,7 @@ ACT.shedit=el=>{SHE=el.dataset.v;adminShop($('#at')).then(()=>window.scrollTo(0,
 ACT.shcancel=()=>{SHE=null;adminShop($('#at'))};
 ACT.shdel=async el=>{if(!S.admin)return;const id=el.dataset.v,x=SHOPC[id];if(!x)return;
   if(!await gzConfirm('حذف "'+x.name+'" نهائيًا؟ اللاعبين اللي اشتروه هيفضل في ممتلكاتهم بس مش هيظهر (إلا لو من الافتراضي). الأحسن تخفيه 🙈',{icon:'🗑️',danger:true,ok:'احذف'}))return;
-  await deleteDoc(doc(db,'shop',id));if(SHE===id)SHE=null;toast('اتحذف');await adminShop($('#at'))};
+  const bd=writeBatch(db);bd.delete(doc(db,'shop',id));if(x.type==='pack')shItems().filter(y=>y.pack===id).forEach(y=>bd.delete(doc(db,'shop',y.id)));await bd.commit();if(SHE===id)SHE=null;toast('اتحذف');await adminShop($('#at'))};
 ACT.shon=async el=>{if(!S.admin)return;const id=el.dataset.v,x=SHOPC[id];if(!x)return;
   await updateDoc(doc(db,'shop',id),{on:x.on===false});await adminShop($('#at'))};
 ACT.shseed=async()=>{
