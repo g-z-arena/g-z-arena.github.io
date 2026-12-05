@@ -153,7 +153,7 @@ service cloud.firestore {
     // games: مفاتيح الألعاب المعروفة بس
     function gamesOk() {
       return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
-        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero']);
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp']);
     }
 
     // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
@@ -262,6 +262,17 @@ service cloud.firestore {
       function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
 
       // عدّاد الشات: rooms/{id}/meta/chat — رقم تسلسلي بيزيد 1 بس، ورسالتين مايتبعتوش في نفس الثانية في الغرفة
+      // المخادع الأفضل: مكان كل لاعب لحظيًا — rooms/{id}/pos/{uid}. اللاعب يكتب مكانه هو بس (حجم صغير)، والقراءة لأعضاء الغرفة
+      match /pos/{u} {
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+        allow create, update: if signed() && request.auth.uid == u && request.auth.uid in room().playerIds
+          && request.resource.data.keys().hasOnly(['x', 'y', 'vx', 'vy', 'd', 'm', 't'])
+          && request.resource.data.x is number && request.resource.data.y is number
+          && request.resource.data.x >= 0 && request.resource.data.x <= 800
+          && request.resource.data.y >= 0 && request.resource.data.y <= 500;
+        allow delete: if signed() && (request.auth.uid == u || isAdmin());
+      }
+
       match /meta/{m} {
         allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
         allow create, update: if signed() && !banned()
@@ -324,7 +335,7 @@ service cloud.firestore {
 
     // إحصائيات الأدمن: stats/d{YYYYMMDD} عدّادات يومية (بتزيد بس، بحدود صغيرة لكل كتابة) — القراءة للأدمن بس.
     // (القاعدة دي كانت ناقصة: من غيرها كل الإحصائيات كانت بتترفض ومابتظهرش في لوحة الأدمن)
-    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero']; }
+    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp']; }
     function statOld() { return resource == null ? {} : resource.data; }
     function statOk() {
       let a = request.resource.data;

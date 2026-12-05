@@ -2,7 +2,9 @@
 const CACHE = 'gz-assets-v1';
 /* بانرات الألعاب: ثابتة، فبتتحمّل مقدّمًا وقت تسطيب الـ service worker وبتتقدّم من الكاش دايمًا (لو غيّرت صورة، غيّر رقم BANNER_CACHE) */
 const BANNER_CACHE = 'gz-banners-v1';
-const BANNERS = ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero'].map(k => '/assets/banners/' + k + '.webp');
+/* أصول لعبة المخادع الأفضل (خريطة + روبوتات + بيانات): ثابتة، cache-first بالـ URL كامل (فيه ?v= عشان التحديث) */
+const IMP_CACHE = 'gz-imp-v1';
+const BANNERS = ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp'].map(k => '/assets/banners/' + k + '.webp');
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(BANNER_CACHE).then(c => Promise.all(BANNERS.map(u => c.match(u).then(h => h || c.add(u)).catch(() => {})))));
@@ -10,7 +12,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith('gz-') && k !== CACHE && k !== BANNER_CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('gz-') && k !== CACHE && k !== BANNER_CACHE && k !== IMP_CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim())
 ));
 
@@ -21,6 +23,14 @@ self.addEventListener('fetch', e => {
     // cache-first: البانر مابيتغيّرش، فمفيش طلب شبكة لو موجود
     e.respondWith(caches.open(BANNER_CACHE).then(async c => {
       const hit = await c.match(r, { ignoreSearch: true });
+      if (hit) return hit;
+      try { const res = await fetch(r); if (res && res.ok) c.put(r, res.clone()); return res; } catch { return Response.error(); }
+    }));
+    return;
+  }
+  if (u.pathname.startsWith('/assets/impostor/')) {
+    e.respondWith(caches.open(IMP_CACHE).then(async c => {
+      const hit = await c.match(r);
       if (hit) return hit;
       try { const res = await fetch(r); if (res && res.ok) c.put(r, res.clone()); return res; } catch { return Response.error(); }
     }));
