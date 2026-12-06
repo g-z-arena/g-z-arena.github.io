@@ -33,6 +33,12 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap}
 .im .prog{flex:1;min-width:140px;height:12px;border-radius:8px;background:#1b2260;overflow:hidden;border:1px solid #3a46a8}.im .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ee59d,#7dffcf);transition:width .5s}
 .im .role{font:800 14px Changa;padding:3px 12px;border-radius:20px;background:#1b2260}.im .role.imp{background:#7a1228;color:#ffd0d8;box-shadow:0 0 12px #ff3355aa}.im .role.crew{background:#12402f;color:#bfffe2}.im .role.ghost{background:#2a3050;color:#c9d6ff}
+.im.lb{max-width:780px}.im .lbt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.im .lbc{display:flex;align-items:center;gap:8px;background:#0c0a22;border:2px dashed #ffb400;border-radius:12px;padding:4px 10px}.im .lbc b{font:900 24px Changa;letter-spacing:.15em;color:#ffd24a}
+.im .lbn{font:800 14px Cairo;color:#ffb4c0;background:#1b0f2a;border-radius:20px;padding:6px 12px}.im .lbn.ok{color:#7dffc4}
+.im .lvw{border-color:#5a3aa0;box-shadow:0 0 30px #7a3cff44}.im .lvw::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#05030cbb 100%)}
+.im .lbh{position:absolute;top:8px;left:0;right:0;text-align:center;z-index:3;color:#fff;font:800 13px Cairo;text-shadow:0 1px 4px #000;pointer-events:none}
+.im .lbb{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.im .lbs[hidden]{display:none}
 .im .vw{position:relative;width:100%;aspect-ratio:16/10;background:#05030c;border-radius:14px;overflow:hidden;border:2px solid #3a2a5a;touch-action:none}
 .im canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
 .im .ov{position:absolute;inset:0;display:grid;place-items:center;background:#05030ce6;z-index:5;padding:10px;overflow:auto}
@@ -155,7 +161,7 @@ function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
     const d=ch.doc.data(),p=POS[u]||(POS[u]={x:d.x,y:d.y,fr:0});
     p.tx=d.x;p.ty=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.at=performance.now();p.dir=d.d||1;p.mv=!!d.m}),()=>{});
   listen(posStop)}
-function posStop(){if(UNS){try{UNS()}catch{}UNS=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}unbind()}
+function posStop(){if(UNS){try{UNS()}catch{}UNS=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}unbind()}
 function bind(){if(KS)return;const dn=e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){KEYS[k]=1;if(k.startsWith('arrow'))e.preventDefault()}
     if(k==='e'){const b=$('#imuse');if(b&&!b.hidden)b.click()}if(k==='q'){const b=$('#imkill');if(b&&!b.hidden)b.click()}if(k==='r'){const b=$('#imrep');if(b&&!b.hidden)b.click()}};
   const up=e=>{delete KEYS[e.key.toLowerCase()]};KS=[dn,up];addEventListener('keydown',dn);addEventListener('keyup',up)}
@@ -477,7 +483,50 @@ function sync(r){const st=r.state,root=$('#im');if(!root||!D||!st||!st.col)retur
   posListen(r);if(root.dataset.v!==String(st.v)||!CV||!CV.isConnected)build(r,st);
   if(!RAF){LAST=performance.now();RAF=requestAnimationFrame(frame)}hud(r,st)}
 ACT.imnew=async()=>{const r=ctx.CR;await load();const o=ctx.promoteSpecs(r,{}),st=await G.imp.start({...r,playerIds:o.playerIds||r.playerIds});await upd({...o,state:st,'opts.chat':'off'})};
+/* ---------- لوبي على طريقة Among Us: غرفة بتتحرك فيها الروبوتات لحد ما الهوست يبدأ ---------- */
+let SETOPEN=false,LRAF=0,LLAST=0;
+const LB={x0:306,x1:462,y0:346,y1:438};
+const lobbyFull=r=>{const g=G.imp,host=r.host===me(),n=r.playerIds.filter(u=>r.players[u]).length,ready=n>=g.min;
+  return `<div class="im lb"><div class="lbt"><div class="lbc"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود"><span class="ms">content_copy</span></button><button class="btn sm ghost" data-a="copylink" title="انسخ الرابط"><span class="ms">link</span></button></div><div class="lbn${ready?' ok':''}">👥 ${n}/${g.max}${ready?' • جاهزين':' • محتاجين '+g.min+' على الأقل'}</div></div>
+  <div class="vw lvw"><canvas id="imlcv"></canvas><div class="lbh">${host?'إنت الهوست — ابدأ لما الكل يجهز':'مستني الهوست يبدأ الجولة…'}</div><div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div></div></div>
+  <div class="lbb">${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button><button class="btn ghost" data-a="imsetp">⚙ تخصيص اللعبة</button>`:`<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p><button class="btn ghost" data-a="imsetp">⚙ إعدادات الجولة</button>`}</div>
+  <div class="lbs"${SETOPEN?'':' hidden'}>${lobbyOpts(r)}</div></div>`};
+const lobbyOpts=r=>'<div class="card inner" style="text-align:start"><b>⚙ تخصيص اللعبة'+(r.host===me()?'':' (الهوست بس بيغيّرها)')+'</b>'+['imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])+'</div>'+
+  `<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🛠 <b>الأبرياء</b>: خلّصوا المهام (المربعات الصفراء) أو اكشفوا المخادع<br>🔪 <b>المخادع</b>: اقتل بهدوء، خرّب النور والأبواب، وانتقل بالتهوية<br>📢 لو لقيت جثة بلّغ، أو دوس 🚨 في الممر… وبعدين نقاش وتصويت!<br>🎮 جويستيك على الموبايل • WASD/الأسهم + (E) مهمة + (Q) قتل + (R) تبليغ على الكمبيوتر</div></div>`+previewBox(r);
+ACT.imsetp=()=>{SETOPEN=!SETOPEN;const e=$('.lbs');if(e)e.hidden=!SETOPEN};
+function wireJoy(){const joy=$('#imjoy'),kn=$('#imknob');if(!joy)return;let id=null;
+  const mv=e=>{const b=joy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;let dx=(e.clientX-cx)/(b.width/2),dy=(e.clientY-cy)/(b.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}JOY.x=dx;JOY.y=dy;kn.style.transform=`translate(${dx*30}px,${dy*30}px)`};
+  joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+  const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end)}
+function lobbyAfter(r){if(!$('#imlcv'))return;wireJoy();JOY.x=JOY.y=0;
+  load().then(()=>{const c=ctx.CR;if(!$('#imlcv')||!c||c.status!=='lobby')return;posListen(c);bind();if(!LRAF){LLAST=performance.now();LRAF=requestAnimationFrame(lframe)}}).catch(e=>toast('تعذّر تحميل اللوبي: '+((e&&e.message)||e),'bad'))}
+function lframe(){const cv=$('#imlcv'),r=ctx.CR;
+  if(!cv||!D||!r||r.status!=='lobby'){LRAF=0;walk(false);return}
+  const g=cv._g||(cv._g=cv.getContext('2d')),now=performance.now(),dt=Math.min(.05,(now-LLAST)/1000||.016);LLAST=now;
+  const vw=cv.clientWidth,vh=cv.clientHeight;if(cv.width!==vw||cv.height!==vh){cv.width=vw;cv.height=vh}
+  if(!ME||ME.lobby!==r.id){ME={x:LB.x0+16+Math.random()*(LB.x1-LB.x0-32),y:LB.y0+14+Math.random()*(LB.y1-LB.y0-28),dir:1,mv:false,fr:0,lobby:r.id};sendPos(true)}
+  const ix=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0)+JOY.x,iy=(KEYS.s||KEYS.arrowdown?1:0)-(KEYS.w||KEYS.arrowup?1:0)+JOY.y;let l=Math.hypot(ix,iy),jx=ix,jy=iy;
+  ME.mv=l>.12;walk(ME.mv);
+  if(ME.mv){if(l>1){jx/=l;jy/=l}const sp=CFGD.spd,dx=jx*sp*dt,dy=jy*sp*dt;ME.vx=jx*sp;ME.vy=jy*sp;
+    const nx=Math.max(LB.x0,Math.min(LB.x1,ME.x+dx)),ny=Math.max(LB.y0,Math.min(LB.y1,ME.y+dy));
+    if(footOk(nx,ME.y,null))ME.x=nx;if(footOk(ME.x,ny,null))ME.y=ny;if(Math.abs(jx)>.2)ME.dir=jx>0?1:-1;ME.fr+=dt}
+  sendPos(false);
+  const Z=vw/232,lw=232,lh=vh/Z,cx=384-lw/2,cy=396-lh/2;
+  g.imageSmoothingEnabled=false;g.fillStyle='#05030c';g.fillRect(0,0,vw,vh);g.drawImage(MAP,0,0,D.w,D.h,-cx*Z,-cy*Z,D.w*Z,D.h*Z);
+  const S=(x,y)=>[(x-cx)*Z,(y-cy)*Z],ents=[],ids=r.playerIds.filter(u=>r.players[u]),fr=n=>Math.floor(n*9)%4+1;
+  for(const pp of D.props){if(pp.x>cx+lw||pp.x+pp.w<cx||pp.y>cy+lh||pp.y+pp.h<cy)continue;ents.push({y:pp.b,f(){const[a,b]=S(pp.x,pp.y);g.drawImage(PRP,pp.ax,pp.ay,pp.w,pp.h,a,b,pp.w*Z,pp.h*Z)}})}
+  const spr=(u,c,x,y,dir,mine)=>ents.push({y,f(){const[a,b]=S(x,y),bob=c===0?Math.sin(now/420+x)*.6*Z:0;g.save();if(dir<0){g.translate(a,0);g.scale(-1,1);g.drawImage(ROB,c*32,ids.indexOf(u)%8*32,32,32,-16*Z,b-30*Z+bob,32*Z,32*Z)}else g.drawImage(ROB,c*32,ids.indexOf(u)%8*32,32,32,a-16*Z,b-30*Z+bob,32*Z,32*Z);g.restore();
+    const nm=(u===r.host?'👑 ':'')+nameOf(r,u);g.font=`700 ${Math.max(11,Z*5.2)}px Cairo`;g.textAlign='center';g.fillStyle='#000b';g.fillText(nm,a+1,b-33*Z+1);g.fillStyle=mine?'#8dffc8':'#fff';g.fillText(nm,a,b-33*Z)}});
+  for(const u of ids){if(u===me())continue;const p=POS[u];if(!p||p.tx==null)continue;
+    const ag=Math.min(.9,(now-p.at)/1000),tx=p.tx+p.vx*ag*(p.mv?1:0),ty=p.ty+p.vy*ag*(p.mv?1:0),k=Math.min(1,dt*9);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;if(p.mv)p.fr+=dt;
+    spr(u,p.mv?fr(p.fr):0,Math.max(LB.x0,Math.min(LB.x1,p.x)),Math.max(LB.y0,Math.min(LB.y1,p.y)),p.dir,false)}
+  spr(me(),ME.mv?fr(ME.fr):0,ME.x,ME.y,ME.dir,true);
+  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  LRAF=requestAnimationFrame(lframe)}
+
 Object.assign(G.imp,{
+  lobbyFull,lobbyAfter,
   lobby:r=>'<div class="card inner" style="text-align:start"><b>⚙ تخصيص اللعبة</b>'+['imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+'</div>'+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+
     `<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🛠 <b>الأبرياء</b>: خلّصوا المهام (المربعات الصفراء) أو اكشفوا المخادع<br>🔪 <b>المخادع</b>: اقتل بهدوء، خرّب النور والأبواب، وانتقل بالتهوية<br>📢 لو لقيت جثة بلّغ، أو دوس 🚨 في الممر… وبعدين نقاش وتصويت!<br>🎮 جويستيك على الموبايل • WASD/الأسهم + (E) مهمة + (Q) قتل + (R) تبليغ على الكمبيوتر</div></div>`+previewBox(r),
   async start(r){await load();

@@ -1288,6 +1288,7 @@ function specLock(){document.querySelectorAll('#rzb button,#rzb input,#rzb texta
 /* لوبي الغرفة: مقاعد اللاعبين (الفاضي بيظهر بنبض خفيف)، ظهور متحرّك للي بيدخل جديد بس، عدّاد الحد الأدنى */
 const LSEEN={};
 function lobbyHTML(r){
+  if(G[r.game].lobbyFull)return G[r.game].lobbyFull(r);
   const g=G[r.game],host=r.host===me(),ids=r.playerIds.filter(u=>r.players[u]),n=ids.length,seen=LSEEN[r.id]||(LSEEN[r.id]=new Set());
   const first=!seen.size;let k=0;
   const seats=ids.map(u=>{const p=r.players[u],isNew=!seen.has(u);seen.add(u);
@@ -1317,6 +1318,7 @@ function paint(el){
   el.innerHTML=`<div id="rzt">${top}</div><div id="rzb">${body}</div>`;if(sp)specLock();
   if(keep){const n=document.getElementById(keep.id);if(n){n.value=keep.v;n.focus();try{n.setSelectionRange(keep.s,keep.s)}catch{}}}
   if(r.status==='playing'&&!sp)g.after?.(r);
+  else if(r.status==='lobby'&&g.lobbyAfter)g.lobbyAfter(r);
 }
 ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
 const promoteSpecs=(r,o)=>{const sp=(r.specIds||[]).filter(u=>r.players[u]);
