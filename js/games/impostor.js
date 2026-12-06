@@ -385,7 +385,7 @@ Object.assign(G.imp,{
     if(st.phase==='end')return endHtml(r,st);
     if(!st.col||st.col[me()]==null)return '<div class="card center"><div class="lobi">🤖</div><h2 class="ch">👀 بتتفرج</h2><p class="muted">اللعبة شغالة… هتدخل مع الكل في الجولة الجاية</p></div>';
     return '<div class="im" id="im"><div class="card center">'+(D?'':'⏳ بنحمّل القصر…')+'</div></div>'},
-  after(r){if(r.state.phase==='end')return;load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(()=>toast('تعذّر تحميل أصول اللعبة — حدّث الصفحة','bad'))},
+  after(r){if(r.state.phase==='end')return;load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(e=>{console.error('impostor',e);toast('تعذّر تشغيل اللعبة: '+((e&&e.message)||'خطأ في تحميل الأصول')+' — حدّث الصفحة','bad')})},
   patch(r){sync(r)},
   tick,
   sig:r=>(r.state.phase==='end'?'end':'g')+'|'+r.state.v

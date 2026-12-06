@@ -1353,7 +1353,7 @@ const G={
 const clk=ms=>{const l=Math.max(0,ms);return Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0')};
 /* ---------- تحميل الألعاب عند الطلب ---------- */
 const GAME_FILES={guess:'/js/games/guess.js',spy:'/js/games/spy.js',memory:'/js/games/memory.js',who:'/js/games/who.js',chess:'/chess.js',quiz:'/js/games/quiz.js',snake:'/js/games/snake.js',reaction:'/js/games/reaction.js',typing:'/js/games/typing.js',zero:'/js/games/zero.js',imp:'/js/games/impostor.js'};
-const gameCtx=()=>({G,ACT,S,QG,FL,db,doc,collection,query,where,getDocs,runTransaction,serverTimestamp,increment,deleteField,arrayUnion,
+const gameCtx=()=>({G,ACT,S,QG,FL,db,doc,collection,query,where,getDocs,setDoc,deleteDoc,onSnapshot,runTransaction,serverTimestamp,increment,deleteField,arrayUnion,
   $,esc,norm,shuffle,pick,AVH,LD,clk,sleep,RETRY,toast,sfx,confetti,listen,lock,view,go,amodal,gIco,warmGames,paint,viewPlay,
   gBanner,me,upd,promoteSpecs,opt,optRow,rankHTML,isTop,celebrate,finalize,best,acOn,acVal,
   getCR:()=>CR,get CR(){return CR},get QGW(){return QGW}});
