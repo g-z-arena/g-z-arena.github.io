@@ -39,9 +39,13 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .lvw{border-color:#5a3aa0;box-shadow:0 0 30px #7a3cff44}.im .lvw::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#05030cbb 100%)}
 .im .lbh{position:absolute;top:8px;left:0;right:0;text-align:center;z-index:3;color:#fff;font:800 13px Cairo;text-shadow:0 1px 4px #000;pointer-events:none}
 .im .lbb{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.im .lbs[hidden]{display:none}
-.im.fs{position:fixed;inset:0;z-index:30;max-width:none;margin:0;padding:6px 8px;background:#05030c;display:flex;flex-direction:column;overflow:auto}
+.im.fs{position:fixed;inset:0;height:100vh;height:100dvh;width:100vw;z-index:30;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#05030c;display:flex;flex-direction:column;overflow:auto;box-sizing:border-box}
 .im.fs .vw{flex:1;min-height:0;aspect-ratio:auto;border-radius:12px}.im.fs .bar{margin-bottom:4px}
-html.imfs,html.imfs body{overflow:hidden}
+html.imfs,html.imfs body{overflow:hidden;overscroll-behavior:none}
+@media(min-width:900px){.im.fs .ab{font-size:16px;padding:12px 18px;min-width:96px}.im.fs .joy{width:150px;height:150px}.im.fs .joy i{width:62px;height:62px;margin:-31px}.im.fs .tl{font-size:14px;padding:8px 12px}}
+@media(max-height:520px){.im.fs .bar{margin-bottom:2px;gap:4px}.im.fs .bar .btn{padding:3px 8px}.im.fs .role{font-size:12px;padding:2px 8px}.im.fs .joy{width:92px;height:92px}.im.fs .joy i{width:38px;height:38px;margin:-19px}
+ .im.fs .ab{font-size:12px;padding:6px 9px;min-width:60px}.im.fs .tl{font-size:10.5px;padding:3px 6px;line-height:1.5;max-width:42%}.im.fs .ov{padding:4px}.im.fs .ov .cd{padding:8px}.im.fs .ctl{height:110px}}
+@media(max-width:480px){.im.fs .prog{min-width:70px}.im.fs .tl{max-width:55%;font-size:11px}}
 .im .vw{position:relative;width:100%;aspect-ratio:16/10;background:#05030c;border-radius:14px;overflow:hidden;border:2px solid #3a2a5a;touch-action:none}
 .im canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
 .im .ov{position:absolute;inset:0;display:grid;place-items:center;background:#05030ce6;z-index:5;padding:10px;overflow:auto}
@@ -232,8 +236,13 @@ function frame(){
   RAF=requestAnimationFrame(frame)}
 
 /* ---------- واجهة HUD والأزرار ---------- */
-function fsApply(root){root=root||$('#im');if(!root)return;root.classList.toggle('fs',FSON);document.documentElement.classList.toggle('imfs',FSON)}
-function fsOff(){document.documentElement.classList.remove('imfs')}
+let FSAN=[];
+function fsApply(root){root=root||$('#im');if(!root)return;root.classList.toggle('fs',FSON);document.documentElement.classList.toggle('imfs',FSON);
+  /* أي أب عنده transform/filter/animation بيخلّي position:fixed نسبي ليه بدل الشاشة — بنشيلها طول وقت اللعب */
+  if(FSON&&!FSAN.length)for(let e=root.parentElement;e&&e!==document.documentElement;e=e.parentElement){const cs=getComputedStyle(e);
+    if(cs.transform!=='none'||cs.filter!=='none'||(cs.backdropFilter&&cs.backdropFilter!=='none')||/transform|filter|perspective/.test(cs.willChange)||cs.perspective!=='none'||/paint|layout|strict|content/.test(cs.contain)||cs.animationName!=='none'){
+      FSAN.push([e,e.style.cssText]);const t=e.style;t.transform='none';t.filter='none';t.backdropFilter='none';t.willChange='auto';t.animation='none';t.contain='none';t.perspective='none'}}}
+function fsOff(){document.documentElement.classList.remove('imfs');FSAN.forEach(([e,c])=>{e.style.cssText=c});FSAN=[]}
 ACT.imfs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch{}};
 function build(r,st){
   const root=$('#im');if(!root)return;
