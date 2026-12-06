@@ -6,16 +6,16 @@ export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,paint,view,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
 /* ---------- ثوابت ---------- */
-const A='/assets/impostor/',AV=1;
+const A='/assets/impostor/',AV=2;
 const SPEED=64,KILL_CD=22000,KILL_R=30,REPORT_R=42,TASK_R=24,VENT_R=22,SAB_CD=38000,BRIEF=5000,MEET=45000,VOTE_AT=7000,RES=5500;
 const VIS={crew:100,imp:135,cDark:42,iDark:105};
 const COLN=['أحمر','أزرق','أخضر','أصفر','بنفسجي','برتقالي','تركواز','وردي'];
 const TASKK=['hold','seq','sw'],TASKN={hold:'اضغط وامسك',seq:'رتّب الأرقام',sw:'شغّل المفاتيح'};
 
 /* ---------- تحميل الأصول ---------- */
-let D=null,MAP=null,ROB=null,LOADING=null,MASK=null;
+let D=null,MAP=null,ROB=null,PRP=null,LOADING=null,MASK=null;
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-const load=()=>LOADING||(LOADING=Promise.all([fetch(A+'data.json?v='+AV).then(r=>r.json()),img(A+'map.png?v='+AV),img(A+'robots.png?v='+AV)]).then(([d,m,r])=>{D=d;MAP=m;ROB=r;MASK=d.mask}).catch(e=>{LOADING=null;throw e}));
+const load=()=>LOADING||(LOADING=Promise.all([fetch(A+'data.json?v='+AV).then(r=>r.json()),img(A+'map.png?v='+AV),img(A+'robots.png?v='+AV),img(A+'props.png?v='+AV)]).then(([d,m,r,pr])=>{D=d;MAP=m;ROB=r;PRP=pr;MASK=d.mask}).catch(e=>{LOADING=null;throw e}));
 
 /* ---------- CSS ---------- */
 if(!document.getElementById('imcss')){const s=document.createElement('style');s.id='imcss';s.textContent=`
@@ -50,7 +50,7 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .imend .rb{width:48px;height:48px}.imend .pl2{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #26307a55;text-align:start}.imend .pl2 b{flex:1}
 @media(prefers-reduced-motion:reduce){.im .sab{animation:none}}
 `;document.head.appendChild(s)}
-const rb=(c,sz=36,col=0,dead=false)=>`<span class="rb" style="background-size:${24*5*sz/24}px ${24*8*sz/24}px;width:${sz}px;height:${sz}px;background-position:-${(dead?3:col)*sz}px -${c*sz}px"></span>`;
+const rb=(c,sz=36,col=0,dead=false)=>`<span class="rb" style="background-size:${7*sz}px ${8*sz}px;width:${sz}px;height:${sz}px;background-position:-${(dead?6:col)*sz}px -${c*sz}px"></span>`;
 
 /* ---------- حالة اللعبة ---------- */
 const parts=st=>Object.keys(st.col||{});
@@ -67,6 +67,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ---------- حركة وتصادم ---------- */
 const tileOk=(x,y,st)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);if(ty<0||ty>=30||tx<0||tx>=48)return false;if(MASK[ty][tx]!=='1')return false;
+  if(D.solids.some(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h))return false;
   if(st&&st.sab&&st.sab.k==='doors'&&st.sab.until>Date.now()&&D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)&&!(ME&&inDoor(ME.x,ME.y)))return false;return true};
 const inDoor=(x,y)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);return D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)};
 const footOk=(x,y,st)=>tileOk(x-4,y,st)&&tileOk(x+4,y,st)&&tileOk(x-4,y-4,st)&&tileOk(x+4,y-4,st);
@@ -110,7 +111,7 @@ function frame(){
     else{if(footOk(ME.x+dx,ME.y,st))ME.x+=dx;if(footOk(ME.x,ME.y+dy,st))ME.y+=dy}
     if(Math.abs(ix)>0.2)ME.dir=ix>0?1:-1;ME.fr+=dt}
   sendPos(false);
-  const Z=Math.max(2.2,Math.min(3.6,vw/230)),lw=vw/Z,lh=vh/Z;
+  const Z=Math.max(2.2,Math.min(3,vw/300)),lw=vw/Z,lh=vh/Z;
   let cx=ME.x-lw/2,cy=ME.y-12-lh/2;cx=D.w<=lw?(D.w-lw)/2:Math.max(0,Math.min(D.w-lw,cx));cy=D.h<=lh?(D.h-lh)/2:Math.max(0,Math.min(D.h-lh,cy));
   const g=CTX;g.imageSmoothingEnabled=false;g.fillStyle='#05030c';g.fillRect(0,0,vw,vh);
   g.drawImage(MAP,0,0,D.w,D.h,-cx*Z,-cy*Z,D.w*Z,D.h*Z);
@@ -123,19 +124,20 @@ function frame(){
   /* زرار الطوارئ */
   /* جثث */
   const ghostV=meDead,vis=visR(st),ents=[];
-  const sprite=(c,col,x,y,dir,alpha,name,nameCol)=>ents.push({y,f(){const[a,b]=S(x,y);g.save();g.globalAlpha=alpha;if(dir<0){g.translate(a,0);g.scale(-1,1);g.drawImage(ROB,col*24,c*24,24,24,-12*Z,b-22*Z,24*Z,24*Z)}else g.drawImage(ROB,col*24,c*24,24,24,a-12*Z,b-22*Z,24*Z,24*Z);g.restore();
-    if(name){g.font=`700 ${Math.max(10,Z*5)}px Cairo`;g.textAlign='center';g.fillStyle='#000a';g.fillText(name,a+1,b-25*Z+1);g.fillStyle=nameCol||'#fff';g.fillText(name,a,b-25*Z)}}});
-  for(const u of Object.keys(st.dead||{})){const d=st.dead[u];if(d.g)continue;const dd=Math.hypot(d.x-ME.x,d.y-ME.y);if(ghostV||dd<=vis)sprite(st.col[u],4,d.x,d.y+8,1,1,'',null)}
+  for(const pp of D.props){if(pp.x>cx+lw||pp.x+pp.w<cx||pp.y>cy+lh||pp.y+pp.h<cy)continue;ents.push({y:pp.b,f(){const[a,b]=S(pp.x,pp.y);g.drawImage(PRP,pp.ax,pp.ay,pp.w,pp.h,a,b,pp.w*Z,pp.h*Z)}})}
+  const sprite=(c,col,x,y,dir,alpha,name,nameCol)=>ents.push({y,f(){const[a,b]=S(x,y);g.save();g.globalAlpha=alpha;if(dir<0){g.translate(a,0);g.scale(-1,1);g.drawImage(ROB,col*32,c*32,32,32,-16*Z,b-30*Z,32*Z,32*Z)}else g.drawImage(ROB,col*32,c*32,32,32,a-16*Z,b-30*Z,32*Z,32*Z);g.restore();
+    if(name){g.font=`700 ${Math.max(10,Z*5)}px Cairo`;g.textAlign='center';g.fillStyle='#000a';g.fillText(name,a+1,b-33*Z+1);g.fillStyle=nameCol||'#fff';g.fillText(name,a,b-33*Z)}}});
+  for(const u of Object.keys(st.dead||{})){const d=st.dead[u];if(d.g)continue;const dd=Math.hypot(d.x-ME.x,d.y-ME.y);if(ghostV||dd<=vis)sprite(st.col[u],6,d.x,d.y+8,1,1,'',null)}
   /* لاعبين */
-  const fr=n=>Math.floor(n*7)%2+1;
+  const fr=n=>Math.floor(n*9)%4+1;
   for(const u of parts(st)){if(u===me()||!r.players[u])continue;const p=POS[u];if(!p||p.tx==null)continue;
     const ag=Math.min(.9,(performance.now()-p.at)/1000),tx=p.tx+p.vx*ag*(p.mv?1:0),ty=p.ty+p.vy*ag*(p.mv?1:0);
     const k=Math.min(1,dt*9);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;if(p.mv)p.fr+=dt;
     const od=isDead(r,st,u),dd=Math.hypot(p.x-ME.x,p.y-ME.y);
-    if(od){if(ghostV)sprite(st.col[u],3,p.x,p.y,p.dir,.5,nameOf(r,u),'#b9c8ff');continue}
+    if(od){if(ghostV)sprite(st.col[u],5,p.x,p.y,p.dir,.5,nameOf(r,u),'#b9c8ff');continue}
     if(!ghostV&&dd>vis)continue;
     sprite(st.col[u],p.mv?fr(p.fr):0,p.x,p.y,p.dir,1,nameOf(r,u),isImp(st,me())&&isImp(st,u)?'#ff6b86':'#fff')}
-  if(meDead)sprite(st.col[me()],3,ME.x,ME.y,ME.dir,.7,nameOf(r,me()),'#b9c8ff');
+  if(meDead)sprite(st.col[me()],5,ME.x,ME.y,ME.dir,.7,nameOf(r,me()),'#b9c8ff');
   else sprite(st.col[me()],ME.mv?fr(ME.fr):0,ME.x,ME.y,ME.dir,1,nameOf(r,me()),isImp(st,me())?'#ff6b86':'#8dffc8');
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   /* ظلام + مصادر الإضاءة */
@@ -144,7 +146,7 @@ function frame(){
     dg.globalCompositeOperation='source-over';dg.fillStyle=dark?'rgba(2,1,8,.985)':'rgba(4,2,12,.93)';dg.fillRect(0,0,vw,vh);dg.globalCompositeOperation='destination-out';
     const hole=(x,y,rad,a)=>{const[px,py]=S(x,y),R=rad*Z,gr=dg.createRadialGradient(px,py,R*.25,px,py,R);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');dg.fillStyle=gr;dg.fillRect(px-R,py-R,R*2,R*2)};
     if(!dark)D.lights.forEach(L=>{if(L.x<cx-L.r||L.x>cx+lw+L.r||L.y<cy-L.r||L.y>cy+lh+L.r)return;hole(L.x,L.y,L.r*(1+Math.sin(t/(L.t==='torch'?90:140)+L.x)*.04),L.t==='fire'?.5:.38)});
-    hole(ME.x,ME.y-8,vis,1);
+    hole(ME.x,ME.y-14,vis,1);
     g.drawImage(DK,0,0);
   }
   /* واجهة خفيفة */
