@@ -39,6 +39,9 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .lvw{border-color:#5a3aa0;box-shadow:0 0 30px #7a3cff44}.im .lvw::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#05030cbb 100%)}
 .im .lbh{position:absolute;top:8px;left:0;right:0;text-align:center;z-index:3;color:#fff;font:800 13px Cairo;text-shadow:0 1px 4px #000;pointer-events:none}
 .im .lbb{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.im .lbs[hidden]{display:none}
+.im.fs{position:fixed;inset:0;z-index:30;max-width:none;margin:0;padding:6px 8px;background:#05030c;display:flex;flex-direction:column;overflow:auto}
+.im.fs .vw{flex:1;min-height:0;aspect-ratio:auto;border-radius:12px}.im.fs .bar{margin-bottom:4px}
+html.imfs,html.imfs body{overflow:hidden}
 .im .vw{position:relative;width:100%;aspect-ratio:16/10;background:#05030c;border-radius:14px;overflow:hidden;border:2px solid #3a2a5a;touch-action:none}
 .im canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
 .im .ov{position:absolute;inset:0;display:grid;place-items:center;background:#05030ce6;z-index:5;padding:10px;overflow:auto}
@@ -145,7 +148,8 @@ const tileOk=(x,y,st)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);if(ty<0||t
   if(st&&st.sab&&st.sab.k==='doors'&&st.sab.until>Date.now()&&D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)&&!(ME&&inDoor(ME.x,ME.y)))return false;return true};
 const inDoor=(x,y)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);return D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)};
 const footOk=(x,y,st)=>tileOk(x-4,y,st)&&tileOk(x+4,y,st)&&tileOk(x-4,y-4,st)&&tileOk(x+4,y-4,st);
-let DEADSEEN=false,ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=0,CV=null,CTX=null,DK=null,DKX=null,LAST=0,SENT=0,SX=0,SY=0,BUSY=null,VISP=0,LASTSIG='',KS=null;
+let BV=0,BE=0,FSON=true,DEADSEEN=false,ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=0,CV=null,CTX=null,DK=null,DKX=null,LAST=0,SENT=0,SX=0,SY=0,BUSY=null,VISP=0,LASTSIG='',KS=null;
+const bEnd=st=>BV===st.v?BE:st.v+BRIEF;
 const myIdx=(r,st)=>Math.max(0,parts(st).indexOf(me()));
 function resetMe(r,st){const sp=D.spawn[myIdx(r,st)%D.spawn.length];if(!ME||ME.v!==st.v){POS={};DEADSEEN=false}ME={x:sp.x,y:sp.y,dir:1,mv:false,fr:0,v:st.v,mv2:st.mv||0};sendPos(true)}
 function sendPos(force){const now=performance.now();if(!ME||!ctx.CR)return;
@@ -161,7 +165,7 @@ function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
     const d=ch.doc.data(),p=POS[u]||(POS[u]={x:d.x,y:d.y,fr:0});
     p.tx=d.x;p.ty=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.at=performance.now();p.dir=d.d||1;p.mv=!!d.m}),()=>{});
   listen(posStop)}
-function posStop(){if(UNS){try{UNS()}catch{}UNS=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}unbind()}
+function posStop(){if(UNS){try{UNS()}catch{}UNS=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}fsOff();unbind()}
 function bind(){if(KS)return;const dn=e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){KEYS[k]=1;if(k.startsWith('arrow'))e.preventDefault()}
     if(k==='e'){const b=$('#imuse');if(b&&!b.hidden)b.click()}if(k==='q'){const b=$('#imkill');if(b&&!b.hidden)b.click()}if(k==='r'){const b=$('#imrep');if(b&&!b.hidden)b.click()}};
   const up=e=>{delete KEYS[e.key.toLowerCase()]};KS=[dn,up];addEventListener('keydown',dn);addEventListener('keyup',up)}
@@ -171,12 +175,12 @@ function unbind(){if(!KS)return;removeEventListener('keydown',KS[0]);removeEvent
 const nameOf=(r,u)=>((r.players[u]||{}).name||'؟');
 function visR(st,ghost){const dark=st.sab&&st.sab.k==='lights'&&st.sab.until>Date.now();return Math.round((isImp(st,me())?(dark?VIS.iDark:VIS.imp):(dark?VIS.cDark:VIS.crew))*cf(st).vis)}
 function frame(){
-  if(!CV||!CV.isConnected||!D){RAF=0;walk(false);return}
+  if(!CV||!CV.isConnected||!D){RAF=0;walk(false);fsOff();return}
   const r=ctx.CR;if(!r||r.status!=='playing'||!r.state||!r.state.col){RAF=0;return}
   const st=r.state,now=performance.now(),dt=Math.min(.05,(now-LAST)/1000||.016);LAST=now;
   const vw=CV.clientWidth,vh=CV.clientHeight;if(CV.width!==vw||CV.height!==vh){CV.width=vw;CV.height=vh;DK.width=vw;DK.height=vh}
   if(!ME||ME.v!==st.v||(st.phase==='play'&&ME.mv2!==(st.mv||0)))resetMe(r,st);
-  const meDead=isDead(r,st,me()),inPlay=st.phase==='play'&&Date.now()>st.v+BRIEF&&!BUSY&&Date.now()>CUT;
+  const meDead=isDead(r,st,me()),inPlay=st.phase==='play'&&Date.now()>bEnd(st)&&!BUSY&&Date.now()>CUT;
   /* حركة */
   let ix=0,iy=0;if(inPlay){ix=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0)+JOY.x;iy=(KEYS.s||KEYS.arrowdown?1:0)-(KEYS.w||KEYS.arrowup?1:0)+JOY.y}
   let l=Math.hypot(ix,iy);ME.mv=l>0.12;walk(inPlay&&ME.mv&&!meDead);
@@ -185,7 +189,7 @@ function frame(){
     else{if(footOk(ME.x+dx,ME.y,st))ME.x+=dx;if(footOk(ME.x,ME.y+dy,st))ME.y+=dy}
     if(Math.abs(ix)>0.2)ME.dir=ix>0?1:-1;ME.fr+=dt}
   botsTick(r,st,dt);sendPos(false);
-  const Z=Math.max(2.2,Math.min(3,vw/300)),lw=vw/Z,lh=vh/Z;
+  const Z=Math.max(2.2,Math.min(4,vw/300,vh/120)),lw=vw/Z,lh=vh/Z;
   let cx=ME.x-lw/2,cy=ME.y-12-lh/2;cx=D.w<=lw?(D.w-lw)/2:Math.max(0,Math.min(D.w-lw,cx));cy=D.h<=lh?(D.h-lh)/2:Math.max(0,Math.min(D.h-lh,cy));
   const g=CTX;g.imageSmoothingEnabled=false;g.fillStyle='#05030c';g.fillRect(0,0,vw,vh);
   g.drawImage(MAP,0,0,D.w,D.h,-cx*Z,-cy*Z,D.w*Z,D.h*Z);
@@ -228,9 +232,12 @@ function frame(){
   RAF=requestAnimationFrame(frame)}
 
 /* ---------- واجهة HUD والأزرار ---------- */
+function fsApply(root){root=root||$('#im');if(!root)return;root.classList.toggle('fs',FSON);document.documentElement.classList.toggle('imfs',FSON)}
+function fsOff(){document.documentElement.classList.remove('imfs')}
+ACT.imfs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch{}};
 function build(r,st){
   const root=$('#im');if(!root)return;
-  root.innerHTML=`<div class="bar"><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span></div>
+  root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="ملء شاشة الجهاز (إخفاء شريط المتصفح)">⛶</button></div>
   <div class="vw" id="imvw"><canvas id="imcv"></canvas><div class="tl" id="imtl"></div><div class="sab" id="imsab" hidden></div>
    <div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><div class="row2"><button class="ab s" id="imsl" data-a="imsab" data-k="lights" hidden>💡 إطفاء النور</button><button class="ab s" id="imsd" data-a="imsab" data-k="doors" hidden>🚪 قفل الأبواب</button></div>
    <div class="row2"><button class="ab k" id="imkill" data-a="imkill" hidden>🔪 اقتل</button><button class="ab s" id="imvent" data-a="imvent" hidden>🕳 تهوية</button></div>
@@ -241,13 +248,13 @@ function build(r,st){
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
-  root.dataset.v=st.v;ME=null;BUSY=null;bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
+  root.dataset.v=st.v;BV=st.v;BE=(Date.now()-st.v<30000)?Date.now()+BRIEF:0;ME=null;BUSY=null;fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
 const near=(x,y,rad)=>ME&&Math.hypot(ME.x-x,ME.y-y)<=rad;
 function nearestVictim(r,st){let best=null,bd=KILL_R;for(const u of aliveL(r,st)){if(u===me()||isImp(st,u))continue;const p=POS[u];if(!p||p.x==null)continue;const d=Math.hypot(p.x-ME.x,p.y-ME.y);if(d<bd){bd=d;best=u}}return best}
 function nearBody(st){for(const u of Object.keys(st.dead||{})){const d=st.dead[u];if(!d.g&&near(d.x,d.y,REPORT_R))return u}return null}
 function nearTask(st){const mine=(st.tk&&st.tk[me()])||[],dn=(st.td&&st.td[me()])||[];for(let k=0;k<mine.length;k++){if(dn.includes(k))continue;const t=D.tasks[mine[k]];if(near(t.x,t.y,TASK_R))return k}return -1}
 function hud(r,st){
-  if(!$('#imrole'))return;const meImp=isImp(st,me()),dead=isDead(r,st,me()),now=Date.now(),inPlay=st.phase==='play'&&now>st.v+BRIEF&&!BUSY&&now>CUT;
+  if(!$('#imrole'))return;const meImp=isImp(st,me()),dead=isDead(r,st,me()),now=Date.now(),inPlay=st.phase==='play'&&now>bEnd(st)&&!BUSY&&now>CUT;
   if(dead&&!DEADSEEN&&st.phase==='play'){DEADSEEN=true;const dd=(st.dead||{})[me()]||{};if(BUSY){BUSY=null;OVK='';ovSet('','')}if(dd.by&&now-(dd.t||0)<8000)killScene(r,st,dd.by,me());toast('💀 اتقتلت! كمّل المهام كشبح عشان الأبرياء يكسبوا','bad')}
   const ro=$('#imrole');ro.className='role '+(dead?'ghost':meImp?'imp':'crew');ro.textContent=(st.pv?'🧪 ':'')+(dead?'👻 شبح — كمّل المهام!':meImp?'🔪 مخادع':'🛠 بريء');
   const nd=needN(r,st),dn=doneN(r,st);$('#improg').style.width=(nd?Math.round(dn/nd*100):0)+'%';$('#imrd').textContent=`مهام ${dn}/${nd}`;
@@ -318,7 +325,7 @@ function syncOverlays(r,st){
   if(st.phase==='meet'){const m=st.meet||{};if(MEETSEEN!==m.t0&&now-m.t0<4000){MEETSEEN=m.t0;meetScene(r,st)}return meetUI(r,st)}
   if(st.phase==='res')return resUI(r,st);
   if(BUSY)return;
-  if(now<st.v+BRIEF){if(ROLESND!==st.v){ROLESND=st.v;snd(meImp?'imp':'crew')}ovSet(roleHTML(r,st),'brief'+st.v);return}
+  if(now<bEnd(st)){if(ROLESND!==st.v){ROLESND=st.v;snd(meImp?'imp':'crew')}ovSet(roleHTML(r,st),'brief'+st.v);return}
   ovSet('','')}
 function meetUI(r,st){
   const m=st.meet||{},now=Date.now(),meDead=isDead(r,st,me()),myv=(m.vote||{})[me()],canVote=!meDead&&now>m.t0+VOTE_AT&&!myv,left=Math.max(0,Math.ceil((m.t0+MEET-now)/1000));
@@ -499,7 +506,7 @@ function wireJoy(){const joy=$('#imjoy'),kn=$('#imknob');if(!joy)return;let id=n
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end)}
-function lobbyAfter(r){if(!$('#imlcv'))return;wireJoy();JOY.x=JOY.y=0;
+function lobbyAfter(r){fsOff();if(!$('#imlcv'))return;wireJoy();JOY.x=JOY.y=0;
   load().then(()=>{const c=ctx.CR;if(!$('#imlcv')||!c||c.status!=='lobby')return;posListen(c);bind();if(!LRAF){LLAST=performance.now();LRAF=requestAnimationFrame(lframe)}}).catch(e=>toast('تعذّر تحميل اللوبي: '+((e&&e.message)||e),'bad'))}
 function lframe(){const cv=$('#imlcv'),r=ctx.CR;
   if(!cv||!D||!r||r.status!=='lobby'){LRAF=0;walk(false);return}
