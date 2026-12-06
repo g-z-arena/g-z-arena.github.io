@@ -55,20 +55,6 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;text-align:start}
 .im .pc{display:flex;gap:8px;align-items:center;background:#0b0822;border:2px solid #3a2a5a;border-radius:12px;padding:6px 8px;color:#fff;font:700 14px Cairo;cursor:pointer;min-width:0}
 .im .pc:disabled{cursor:default}.im .pc.dead{opacity:.45}.im .pc.sel{border-color:#ffb400}.im .pc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.im .pc .tag{font-size:12px}
-.im .rv{position:absolute;inset:0;background:#000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;--c:#ff1f3d;animation:rvout .6s 4.4s forwards}
-.im .rv.c{--c:#2ee5c8}
-.im .rvg{position:absolute;inset:28% -10%;background:radial-gradient(closest-side,var(--c),transparent);filter:blur(8px);opacity:.75;animation:rvg .8s ease-out both,rvp 1.1s .8s infinite alternate}
-.im .rvs{position:absolute;inset:0;opacity:.5;background:repeating-linear-gradient(90deg,transparent 0 26px,#ffffff12 26px 28px);animation:rvsl .6s linear infinite}
-.im .rvt{position:relative;z-index:2;text-align:center;animation:ksshake .5s .55s}
-.im .rvt small{display:block;color:#fffa;font:700 14px Cairo;animation:rvup .5s .1s both}
-.im .rvt b{display:block;padding-bottom:12px;font:900 clamp(46px,14vw,88px)/1 Changa;color:var(--c);text-shadow:0 0 26px var(--c),0 4px 0 #000;animation:rvslam .55s .35s cubic-bezier(.2,1.6,.4,1) both}
-.im .rvt em{display:block;font:700 15px Cairo;color:#fff;margin-top:4px;animation:rvup .5s .95s both}
-.im .rvr{position:relative;z-index:2;display:flex;gap:14px;animation:rvup .6s 1.2s both}
-.im .rvc{text-align:center}.im .rvc small{display:block;color:#fff;font:700 12px Cairo}
-.im .rvb{animation:rvbob .6s infinite alternate}.im .rv.i .rb{filter:drop-shadow(0 0 10px #ff1f3d)}.im .rv.c .rb{filter:drop-shadow(0 0 10px #2ee5c8)}
-.im .rvn{position:relative;z-index:2;color:#fffb;font:700 13px Cairo;animation:rvup .5s 1.5s both}
-@keyframes rvg{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:.75}}
-@keyframes rvp{from{opacity:.55}to{opacity:1}}
 @keyframes rvsl{to{transform:translateX(28px)}}
 @keyframes rvslam{from{transform:scale(3.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes rvup{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
@@ -99,6 +85,34 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .mtc{text-align:center;animation:rvslam .4s cubic-bezier(.2,1.6,.4,1) both;z-index:2}.im .mtr{display:flex;justify-content:center}
 .im .mtt{font:900 clamp(30px,9vw,54px) Changa;color:#ff3355;text-shadow:0 0 22px #ff1f3d,0 3px 0 #000}.im .mts{color:#fff;font:700 15px Cairo}
 
+.im .ov:has(.rv){background:#000;padding:0;overflow:hidden}
+.im .rv{position:absolute;inset:0;overflow:hidden;background:#000;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqh;--c:#ff1f3d;--c2:#6b0012;animation:rvout .5s 4.5s forwards}
+.im .rv.c{--c:#2ee5c8;--c2:#053b36}
+.im .rvx{position:absolute;left:50%;top:55%;width:230cqmax;height:230cqmax;margin:-115cqmax;background:repeating-conic-gradient(var(--c) 0 5deg,transparent 5deg 20deg);opacity:.26;-webkit-mask:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 72%);mask:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 72%);animation:rvrot 16s linear infinite,rvfi .8s both}
+.im .rvv{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,transparent 28%,var(--c2) 100%);animation:rvp 1s infinite alternate}
+.im .rvh{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0006 3px 4px)}
+.im .rvl{position:relative;z-index:2;color:#fffb;font:700 5.5cqh Cairo;animation:rvup .5s .1s both}
+.im .rvT{position:relative;z-index:2;margin-bottom:1.6cqh;font:900 22cqh/1 Changa;color:var(--c);padding:0 .1em;-webkit-text-stroke:.7cqh #000;paint-order:stroke fill;text-shadow:.9cqh .9cqh 0 var(--c2),1.8cqh 1.8cqh 0 #000,0 0 6cqh var(--c);animation:rvslam .5s .35s cubic-bezier(.2,1.7,.4,1) both,rvgl 2.6s 1.3s infinite}
+.im .rvs2{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:2cqh;animation:rvrise .7s .8s cubic-bezier(.2,1.2,.4,1) both}
+.im .rvm{position:relative;text-align:center}
+.im .rvm .rb{filter:drop-shadow(0 0 1cqh var(--c)) drop-shadow(0 0 3cqh var(--c));animation:rvbob .7s 1.5s infinite alternate}
+.im .rvm::after{content:'';position:absolute;left:8%;right:8%;bottom:-.8cqh;height:2.4cqh;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.85;z-index:-1}
+.im .rvm small{display:block;margin-top:1.4cqh;color:#fff;font:800 4.4cqh Cairo;text-shadow:0 0 1.5cqh var(--c)}
+.im .rvm.k{opacity:.92;transform:scale(.78);transform-origin:bottom}
+.im .rvsh{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border:.5cqh solid var(--c);border-radius:50%;opacity:0;animation:rvring 1.6s 1.2s infinite;z-index:-1}
+.im .rvb2{position:relative;z-index:2;font:800 6.5cqh Cairo;color:#fff;text-shadow:0 0 2cqh var(--c),0 .4cqh 0 #000;animation:rvtype 1s 1.5s steps(14) both}
+.im .rvn{position:relative;z-index:2;color:#fffc;font:700 4.4cqh Cairo;animation:rvup .5s 2s both}
+.im .rvd{position:absolute;top:0;z-index:3;width:1.3cqh;background:#c40a24;border-radius:0 0 1cqh 1cqh;height:0;animation:rvdrip 1.8s ease-in forwards}
+.im .rvp2{position:absolute;bottom:-3cqh;z-index:1;width:1cqh;height:1cqh;background:var(--c);opacity:0;animation:rvspk 2.6s linear infinite}
+@keyframes rvrot{to{transform:rotate(360deg)}}
+@keyframes rvfi{from{opacity:0}}
+@keyframes rvp{from{opacity:.55}to{opacity:1}}
+@keyframes rvrise{from{transform:translateY(30cqh) scale(.6);opacity:0;filter:brightness(4)}to{transform:none;opacity:1}}
+@keyframes rvgl{0%,90%,100%{transform:none;filter:none}93%{transform:translate(-1.2cqh,0) skewX(9deg);filter:hue-rotate(50deg)}96%{transform:translate(1.2cqh,0) skewX(-6deg)}}
+@keyframes rvring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.15);opacity:0}}
+@keyframes rvtype{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rvdrip{0%{height:0}60%{height:var(--h)}100%{height:var(--h);opacity:.0}}
+@keyframes rvspk{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120cqh) rotate(90deg);opacity:0}}
 .rb{display:inline-block;width:36px;height:36px;background-image:url(${A}robots.png?v=${AV});background-repeat:no-repeat;image-rendering:pixelated;flex:none}
 .im .tm{font:800 30px Changa;color:#ffb400}
 .imend .rb{width:48px;height:48px}.imend .pl2{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #26307a55;text-align:start}.imend .pl2 b{flex:1}
@@ -283,10 +297,14 @@ function killScene(r,st,k,v){const mine=k===me(),kc=st.col[k],vc=st.col[v];if(kc
    <div class="kst">${mine?'🔪 خلّصت على':'💀 اتقتلت على إيد'} <b>${esc(nm)}</b></div></div>`,1800);snd('kill')}
 function meetScene(r,st){const m=st.meet||{},body=!!m.b;
   scene(`<div class="ks mt"><div class="mtc"><div class="mtr">${rb(st.col[m.by]!=null?st.col[m.by]:0,80,0)}</div><div class="mtt">${body?'📢 جثة اتلاقت!':'🚨 اجتماع طارئ!'}</div><div class="mts">${esc(nameOf(r,m.by))} ${body?'بلّغ':'دوس الزرار'}</div></div></div>`,1600);snd('meet')}
-function roleHTML(r,st){const imp=isImp(st,me()),all=st.imp||[],ids=imp?all:[me()];
-  const team=ids.map(u=>`<div class="rvc"><div class="rvb">${rb(st.col[u],76,0)}</div><small>${u===me()?'إنت':esc(nameOf(r,u))}</small></div>`).join('');
-  return `<div class="rv ${imp?'i':'c'}"><div class="rvg"></div><div class="rvs"></div><div class="rvt"><small>دورك هو</small><b>${imp?'مخادع':'بريء'}</b><em>${imp?'اقتل وخرّب… وما تتكشفش':'خلّص المهام واكشف المخادع'}</em></div>
-   <div class="rvr">${team}</div><div class="rvn">${imp?(all.length>1?'إنتو '+all.length+' مخادعين':'إنت المخادع الوحيد'):'فيه '+all.length+(all.length>1?' مخادعين':' مخادع')+' وسطكم'}</div></div>`}
+function roleHTML(r,st){const imp=isImp(st,me()),all=st.imp||[],h=($('#imvw')||{}).clientHeight||320,k=Math.max(2,Math.min(5,Math.round(h*.3/32))),sz=32*k;
+  const mates=imp?all.filter(u=>u!==me()):[],nt=((st.tk&&st.tk[me()])||[]).length;
+  const dr=imp?Array.from({length:9},(_,i)=>`<i class="rvd" style="left:${6+i*11+(i%3)*2}%;--h:${8+(i*37%22)}cqh;animation-delay:${.2+(i*53%9)/10}s"></i>`).join(''):Array.from({length:14},(_,i)=>`<i class="rvp2" style="left:${4+i*7}%;animation-delay:${(i*37%20)/10}s"></i>`).join('');
+  const mk=u=>`<div class="rvm k">${rb(st.col[u],sz,0)}<small>${esc(nameOf(r,u))}</small></div>`;
+  return `<div class="rv ${imp?'i':'c'}"><div class="rvx"></div><div class="rvv"></div>${dr}<div class="rvl">دورك في الجولة هو</div><div class="rvT">${imp?'مخادع':'بريء'}</div>
+   <div class="rvs2">${mates[0]?mk(mates[0]):''}<div class="rvm">${imp?'':'<i class="rvsh"></i>'}${rb(st.col[me()],sz,0)}<small>${esc(nameOf(r,me()))}</small></div>${mates[1]?mk(mates[1]):''}</div>
+   <div class="rvb2">${imp?'اقتل وخرّب… وما تتكشفش':'خلّص المهام واكشف المخادع'}</div>
+   <div class="rvn">${imp?(mates.length?'🔪 زميلك: '+esc(mates.map(u=>nameOf(r,u)).join('، ')):'🔪 إنت المخادع الوحيد'):'🛡 فيه '+all.length+(all.length>1?' مخادعين':' مخادع')+' وسطكم • مهامك: '+nt}</div><div class="rvh"></div></div>`}
 
 function syncOverlays(r,st){
   const now=Date.now(),meImp=isImp(st,me());
