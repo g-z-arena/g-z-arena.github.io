@@ -25,7 +25,7 @@ const TASKK=['hold','seq','sw'],TASKN={hold:'اضغط وامسك',seq:'رتّب 
 /* ---------- تحميل الأصول ---------- */
 let D=null,MAP=null,ROB=null,PRP=null,LOADING=null,MASK=null;
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-const load=()=>LOADING||(LOADING=Promise.all([fetch(A+'data.json?v='+AV).then(r=>r.json()),img(A+'map.png?v='+AV),img(A+'robots.png?v='+AV),img(A+'props.png?v='+AV)]).then(([d,m,r,pr])=>{D=d;MAP=m;ROB=r;PRP=pr;MASK=d.mask}).catch(e=>{LOADING=null;throw e}));
+const load=()=>LOADING||(fetchSfx(),LOADING=Promise.all([fetch(A+'data.json?v='+AV).then(r=>r.json()),img(A+'map.png?v='+AV),img(A+'robots.png?v='+AV),img(A+'props.png?v='+AV)]).then(([d,m,r,pr])=>{D=d;MAP=m;ROB=r;PRP=pr;MASK=d.mask}).catch(e=>{LOADING=null;throw e}));
 
 /* ---------- CSS ---------- */
 if(!document.getElementById('imcss')){const s=document.createElement('style');s.id='imcss';s.textContent=`
@@ -151,7 +151,7 @@ function unbind(){if(!KS)return;removeEventListener('keydown',KS[0]);removeEvent
 const nameOf=(r,u)=>((r.players[u]||{}).name||'؟');
 function visR(st,ghost){const dark=st.sab&&st.sab.k==='lights'&&st.sab.until>Date.now();return Math.round((isImp(st,me())?(dark?VIS.iDark:VIS.imp):(dark?VIS.cDark:VIS.crew))*cf(st).vis)}
 function frame(){
-  if(!CV||!CV.isConnected||!D){RAF=0;return}
+  if(!CV||!CV.isConnected||!D){RAF=0;walk(false);return}
   const r=ctx.CR;if(!r||r.status!=='playing'||!r.state||!r.state.col){RAF=0;return}
   const st=r.state,now=performance.now(),dt=Math.min(.05,(now-LAST)/1000||.016);LAST=now;
   const vw=CV.clientWidth,vh=CV.clientHeight;if(CV.width!==vw||CV.height!==vh){CV.width=vw;CV.height=vh;DK.width=vw;DK.height=vh}
@@ -159,7 +159,7 @@ function frame(){
   const meDead=isDead(r,st,me()),inPlay=st.phase==='play'&&Date.now()>st.v+BRIEF&&!BUSY&&Date.now()>CUT;
   /* حركة */
   let ix=0,iy=0;if(inPlay){ix=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0)+JOY.x;iy=(KEYS.s||KEYS.arrowdown?1:0)-(KEYS.w||KEYS.arrowup?1:0)+JOY.y}
-  let l=Math.hypot(ix,iy);ME.mv=l>0.12;
+  let l=Math.hypot(ix,iy);ME.mv=l>0.12;walk(inPlay&&ME.mv&&!meDead);
   if(ME.mv){if(l>1){ix/=l;iy/=l}const sp=cf(st).spd*(meDead?1.25:1),dx=ix*sp*dt,dy=iy*sp*dt;ME.vx=ix*sp;ME.vy=iy*sp;
     if(meDead){ME.x=Math.max(8,Math.min(D.w-8,ME.x+dx));ME.y=Math.max(8,Math.min(D.h-4,ME.y+dy))}
     else{if(footOk(ME.x+dx,ME.y,st))ME.x+=dx;if(footOk(ME.x,ME.y+dy,st))ME.y+=dy}
@@ -233,7 +233,7 @@ function hud(r,st){
   const nd=needN(r,st),dn=doneN(r,st);$('#improg').style.width=(nd?Math.round(dn/nd*100):0)+'%';$('#imrd').textContent=`مهام ${dn}/${nd}`;
   const mine=(st.tk&&st.tk[me()])||[],md=(st.td&&st.td[me()])||[];
   $('#imtl').innerHTML=`<b>${meImp?'مهام وهمية (للتمويه)':'مهامك'}</b><br>`+mine.map((ti,k)=>`<span class="${md.includes(k)?'dn':meImp?'fk':''}">• ${esc(D.tasks[ti].n)} <small>(${esc(D.tasks[ti].r==='hall'?'الممر':{library:'المكتبة',bedroom:'غرفة النوم',lab:'المعمل',kitchen:'المطبخ',ballroom:'قاعة الرقص',crypt:'السرداب'}[D.tasks[ti].r])})</small></span>`).join('<br>');
-  const sb=$('#imsab'),sab=st.sab&&st.sab.until>now;sb.hidden=!sab;if(sab)sb.textContent=(st.sab.k==='lights'?'💡 النور مقطوع ':'🚪 الأبواب مقفولة ')+Math.ceil((st.sab.until-now)/1000)+'ث';
+  const sb=$('#imsab'),sab=st.sab&&st.sab.until>now;if(sab&&SABSEEN!==st.sab.until){SABSEEN=st.sab.until;snd('sab')}sb.hidden=!sab;if(sab)sb.textContent=(st.sab.k==='lights'?'💡 النور مقطوع ':'🚪 الأبواب مقفولة ')+Math.ceil((st.sab.until-now)/1000)+'ث';
   const show=(id,on,dis,txt)=>{const b=$('#'+id);if(!b)return;b.hidden=!on;if(on){b.disabled=!!dis;if(txt)b.textContent=txt}};
   const body=inPlay&&!dead?nearBody(st):null,tk=inPlay?nearTask(st):-1;
   const victim=inPlay&&meImp&&!dead?nearestVictim(r,st):null,kcd=Math.max(0,cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000)));
@@ -248,7 +248,7 @@ function hud(r,st){
   syncOverlays(r,st)}
 
 /* ---------- الطبقات: بداية / اجتماع / نتيجة / مهمة ---------- */
-let OVK='',CUT=0,MEETSEEN=0,ROLESND=0;
+let OVK='',CUT=0,MEETSEEN=0,ROLESND=0,SABSEEN=0,ELIMSEEN='',ENDSND=0;
 function ovSet(h,k){const vw=$('#imvw');if(!vw)return;let o=$('#imov');if(!h){if(o)o.remove();OVK='';return}
   if(OVK===k&&o){return o}OVK=k;if(!o){o=document.createElement('div');o.id='imov';o.className='ov';vw.append(o)}o.innerHTML=h;return o}
 /* ---------- أصوات المشاهد (WebAudio من عندنا — بتحترم زرار كتم الصوت) ---------- */
@@ -262,7 +262,17 @@ const SND={
   crew(a){[523,659,784,1047].forEach((f,i)=>{tn(a,f,.5,{type:'triangle',v:.1,at:.55+i*.11});tn(a,f*2,.4,{v:.025,at:.55+i*.11})});tn(a,130,1.2,{v:.12,a:.2,to:196});nz(a,.5,{f1:400,f2:3500,v:.06})},
   kill(a){nz(a,.28,{f1:500,f2:6000,v:.28,at:.1});tn(a,1500,.14,{type:'sawtooth',v:.12,at:.3,to:180});nz(a,.2,{f1:3000,f2:300,v:.3,at:.5});tn(a,110,.55,{v:.4,at:.5,to:38});tn(a,300,.4,{type:'square',v:.07,at:.52,to:70})},
   meet(a){for(let i=0;i<6;i++)tn(a,i%2?660:880,.2,{type:'square',v:.08,at:i*.2});tn(a,55,1.2,{type:'sawtooth',v:.1,to:45})}};
-const snd=k=>{const a=ctx.ac&&ctx.ac();if(a)try{SND[k](a)}catch{}};
+/* ملفات الصوت الحقيقية (assets/impostor/sfx) — لو لسه ما اتحمّلتش بنستخدم الأصوات المولّدة */
+const SFXF={role:'role_reveal',cut:'kill_cutscene',kill:'kill',bone:'bone_broke',meet:'alert',sab:'sabotage',task:'task_complete',win:'crewmate_wins',elim:'elimination',walk:'walking',vent:'vent'};
+const RAW={},BUF={};
+function fetchSfx(){Object.entries(SFXF).forEach(([k,f])=>{if(!RAW[k])RAW[k]=fetch(A+'sfx/'+f+'.mp3?v='+AV).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)})}
+function prime(){const a=ctx.ac&&ctx.ac();if(!a)return;Object.keys(RAW).forEach(k=>{if(k in BUF)return;BUF[k]=null;RAW[k].then(ab=>ab&&a.decodeAudioData(ab.slice(0))).then(b=>{if(b)BUF[k]=b;else delete BUF[k]}).catch(()=>{delete BUF[k]})})}
+addEventListener('pointerdown',prime,{passive:true});
+function play(k,o={}){const a=ctx.ac&&ctx.ac();if(!a)return null;prime();const b=BUF[k];if(!b)return null;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=!!o.loop;g.gain.value=o.v==null?.8:o.v;s.connect(g);g.connect(a.destination);s.start(a.currentTime+(o.at||0));return{s,g}}
+const SMAP={imp:['role'],crew:['role'],kill:['cut',['kill',.45],['bone',.5,.6]],meet:['meet'],sab:['sab'],task:['task'],win:['win'],elim:['elim'],vent:['vent']};
+const snd=k=>{const m=SMAP[k];let ok=false;if(m)m.forEach(x=>{const [n,at,v]=Array.isArray(x)?x:[x];if(play(n,{at,v}))ok=true});if(ok)return;const a=ctx.ac&&ctx.ac();if(a&&SND[k])try{SND[k](a)}catch{}};
+let WK=null;
+function walk(on){if(on&&!(ctx.ac&&ctx.ac()))on=false;if(on&&!WK)WK=play('walk',{loop:true,v:.3});else if(!on&&WK){try{WK.s.stop()}catch{}WK=null}}
 
 /* ---------- المشاهد السينمائية ---------- */
 function scene(h,ms){const vw=$('#imvw');if(!vw)return;vw.querySelectorAll('.ks,.rv.t').forEach(e=>e.remove());const t=document.createElement('div');t.innerHTML=h;const e=t.firstElementChild;vw.append(e);CUT=Date.now()+ms;JOY.x=JOY.y=0;setTimeout(()=>e.remove(),ms+60)}
@@ -295,7 +305,7 @@ function meetUI(r,st){
     <button class="btn ghost" data-a="imvote" data-u="skip" ${canVote?'':'disabled'}>⏭ تخطّي ${myv==='skip'?'✔':''}</button>${meDead?'<p class="muted">👻 إنت شبح — بتتفرج بس</p>':myv?'<p class="muted">✔ صوّتّ — مستني الباقي</p>':''}</div>`,'meet'+vk);
   const tm=$('#imtm');if(tm)tm.textContent=left;
   if(canVote&&o&&!o.dataset.t){o.dataset.t=1}}
-function resUI(r,st){const L=st.last||{};
+function resUI(r,st){const L=st.last||{};const ek=st.v+'_'+(st.mv||0);if(ELIMSEEN!==ek){ELIMSEEN=ek;snd('elim')}
   ovSet(`<div class="cd"><div class="muted">نتيجة التصويت</div>${L.ej?`${rb(st.col[L.ej],80,0)}<h3>${esc(nameOf(r,L.ej))} اتطرد</h3><p style="font:800 18px Changa;color:${L.imp?'#2ee59d':'#ff6b86'}">${L.imp?'✅ كان مخادع!':'❌ كان بريء…'}</p>`:`<h3>محدش اتطرد</h3><p class="muted">${L.tie?'تعادل':'الأغلبية تخطّي'}</p>`}
     <div class="muted small" style="text-align:start">${Object.entries(L.votes||{}).map(([u,t])=>`${esc(nameOf(r,u))} ← ${t==='skip'?'تخطّي':esc(nameOf(r,t))}`).join('<br>')}</div></div>`,'res'+st.v+(st.mv||0))}
 
@@ -303,7 +313,7 @@ function resUI(r,st){const L=st.last||{};
 function taskUI(slot,ti){const st=ctx.CR.state,tk=D.tasks[ti],k=TASKK[ti%3],fake=isImp(st,me());
   const done=()=>{BUSY=null;ovSet('','');if(fake){toast('🎭 مهمة وهمية — كأنك بتشتغل','ok');sfx('pop');
       return}
-    sfx('ok');const cur=((ctx.CR.state.td||{})[me()])||[];if(cur.includes(slot))return;
+    snd('task');const cur=((ctx.CR.state.td||{})[me()])||[];if(cur.includes(slot))return;
     const nd=[...cur,slot],o={['state.td.'+me()]:nd},st2={...ctx.CR.state,td:{...(ctx.CR.state.td||{}),[me()]:nd}},w=winner(ctx.CR,st2);
     if(w)endO(o,ctx.CR,w,'tasks');upd(o)};
   BUSY={slot};JOY.x=JOY.y=0;OVK='';
@@ -329,12 +339,12 @@ ACT.imkill=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||!isImp(st,me())|
   const o={['state.dead.'+v]:{x,y,t:now,by:me()},['state.lk.'+me()]:now},st2={...st,dead:{...(st.dead||{}),[v]:{x,y}}},w=winner(r,st2);
   if(w)endO(o,r,w,'kill');upd(o);ME.x=x;ME.y=y;killScene(r,st,me(),v)};
 function startMeet(by,b,extra={}){const r=ctx.CR,st=r.state,now=Date.now(),o={'state.phase':'meet','state.meet':{by,b:b||'',t0:now,vote:{}},...chatO(r,true),...extra};
-  Object.keys(st.dead||{}).forEach(u=>{if(!st.dead[u].g)o['state.dead.'+u+'.g']=1});upd(o);sfx('go')}
+  Object.keys(st.dead||{}).forEach(u=>{if(!st.dead[u].g)o['state.dead.'+u+'.g']=1});upd(o)}
 ACT.imrep=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||isDead(r,st,me()))return;const b=nearBody(st);if(!b)return;startMeet(me(),b)};
 ACT.imem=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||isDead(r,st,me())||(st.em&&st.em[me()]))return;if(!near(D.btn.x,D.btn.y,38))return;startMeet(me(),'',{['state.em.'+me()]:1})};
 ACT.imsab=el=>{const r=ctx.CR,st=r.state,now=Date.now();if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;if(now-(st.sabAt||0)<SAB_CD||(st.sab&&st.sab.until>now))return;
-  const k=el.dataset.k;upd({'state.sab':{k,until:now+(k==='lights'?22000:14000)},'state.sabAt':now});sfx('bad')};
-ACT.imvent=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;const i=D.vents.findIndex(v=>near(v.x,v.y,VENT_R));if(i<0)return;const n=D.vents[(i+1)%D.vents.length];ME.x=n.x;ME.y=n.y;sendPos(true);sfx('pop')};
+  const k=el.dataset.k;upd({'state.sab':{k,until:now+(k==='lights'?22000:14000)},'state.sabAt':now})};
+ACT.imvent=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;const i=D.vents.findIndex(v=>near(v.x,v.y,VENT_R));if(i<0)return;const n=D.vents[(i+1)%D.vents.length];ME.x=n.x;ME.y=n.y;sendPos(true);snd('vent')};
 ACT.imvote=el=>{const r=ctx.CR,st=r.state,m=st.meet||{};if(st.phase!=='meet'||isDead(r,st,me())||(m.vote||{})[me()]||Date.now()<m.t0+VOTE_AT)return;
   const u=el.dataset.u;if(u!=='skip'&&(isDead(r,st,u)||!st.col[u]))return;upd({['state.meet.vote.'+me()]:u});sfx('tap')};
 
@@ -347,7 +357,7 @@ function resolveVote(r,st){
   const o={'state.phase':'res','state.last':{ej,imp:ej?isImp(st,ej):false,tie,votes:m.vote||{},t:Date.now()}};if(ej)o['state.ej.'+ej]=1;return o}
 function tick(r){
   const st=r.state,now=Date.now();if(!st||!st.col)return;
-  if(st.phase==='end'){if(st.pv)return;lock('imf'+r.id+st.v,()=>{const res=st.res,win=(res==='imp')===isImp(st,me());if(win){confetti(60);sfx('win')}else sfx('bad');
+  if(st.phase==='end'){if(st.res==='crew'&&ENDSND!==st.v){ENDSND=st.v;snd('win')}if(st.pv)return;lock('imf'+r.id+st.v,()=>{const res=st.res,win=(res==='imp')===isImp(st,me());if(win){confetti(60);if(res!=='crew')sfx('win')}else if(res!=='crew')sfx('bad');
       deleteDoc(doc(db,'rooms',r.id,'pos',me())).catch(()=>{});
       const meImp=isImp(st,me()),tasks=((st.td||{})[me()]||[]).length,kills=Object.values(st.dead||{}).filter(d=>d.by===me()).length;
       return finalize('im'+r.id+st.v,{xp:Math.min(120,(win?(meImp?55:45):12)+tasks*5+kills*8),win,g:'imp',sc:(meImp?'مخادع':'بريء')+(win?' • فوز':'')})});return}
