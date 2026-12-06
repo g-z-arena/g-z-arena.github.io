@@ -640,6 +640,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
  .adnav button.on{box-shadow:0 6px 20px #2f7bff44}
 }
 @media(prefers-reduced-motion:reduce){#at>*,#at .list>.item,.sbars i,.adnav button,.adnav button .ai,.skp,#at .card,#at .item{animation:none!important;transition:none!important}}
+.lbme-w{margin-top:6px}.lbdots{text-align:center;color:var(--mut,#8a93c9);letter-spacing:6px;line-height:1;margin:2px 0 6px}.lbme{border:1px solid var(--gold,#ffb400);border-radius:14px}.card.lbme{text-align:center;margin-top:8px}
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -1416,6 +1417,13 @@ function viewPlay(g){return openSolo(g,g==='chess'?'بنجهّز لوحة الش
 /* ---------- المتصدرين ---------- */
 let LBC={};
 const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 انتصارات',f:'wins',d:'desc',u:' فوز'},quiz:{n:'🧠 كويز',f:'scores.quiz',d:'desc',u:' نقطة'},snake:{n:'🐍 ثعبان',f:'scores.snake',d:'desc',u:' نقطة'},reaction:{n:'⚡ رد الفعل',f:'scores.reaction',d:'asc',u:'ms'},typing:{n:'⌨️ كتابة',f:'scores.typing',d:'desc',u:' ك/د'}};
+const LBN=13;
+/* ترتيبي لو برّه أول 13 */
+async function myRankHTML(docs,t){const uid=S.user&&S.user.uid,p=S.profile;if(!uid||!p||docs.some(d=>d.id===uid))return '';
+  const v=getp(p,t.f);if(v==null||v==='')return `<div class="card lbme"><span class="muted">لسه ملعبتش هنا — العب عشان يظهر ترتيبك</span></div>`;
+  let n=null;try{n=(await getCountFromServer(query(collection(db,'users'),where(t.f,t.d==='desc'?'>':'<',v)))).data().count+1}catch(e){console.error(e)}
+  if(n==null)return '';
+  return `<div class="lbme-w"><div class="lbdots">• • •</div><div class="card" style="padding:8px 10px"><a class="lr me lbme" href="/profile/${uid}"><span class="rn">${n}</span><span class="la">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><span class="ln">${NM(p.name,p)}${VF(p)} <span class="chip">إنت</span></span><b class="lv gold">${v}${t.u}</b></a></div></div>`}
 function lbHTML(docs,t){
   if(!docs.length)return '<div class="card lbe"><div style="font-size:42px">🏆</div><p class="muted">لسه مفيش نتائج هنا — كن الأول!</p></div>';
   const uid=S.user.uid,val=u=>{const v=getp(u,t.f);return v==null?'—':v+t.u};
@@ -1433,8 +1441,8 @@ function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${p
 ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;
   const draw=h=>{const b=$('#lb'),on=document.querySelector('.tabs button.on');if(b&&on&&on.dataset.v===k)b.innerHTML=h};
   const c=LBC[k];box.innerHTML=c?c.h:SK(6);if(c&&Date.now()-c.t<30000)return;
-  let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(20)))}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
-  const h=lbHTML(s.docs,t);LBC[k]={h,t:Date.now()};draw(h)};
+  let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(LBN)))}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
+  const h=lbHTML(s.docs,t)+await myRankHTML(s.docs,t);LBC[k]={h,t:Date.now()};draw(h)};
 
 /* ---------- الفعاليات ---------- */
 const EVI={tournament:'🏆',challenge:'⚡',event:'🎉'},EVN={tournament:'بطولة',challenge:'تحدي',event:'فعالية'};
