@@ -1326,7 +1326,7 @@ ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`pl
 ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));go('/games')};
 ACT.leave=async()=>{const r=CR,m=me(),spec=isSpec(r);go('/games');
   if(spec){await updateDoc(doc(db,'rooms',r.id),{[`players.${m}`]:deleteField(),specIds:arrayRemove(m)});return}
-  const others=r.playerIds.filter(u=>u!==m&&r.players[u]);
+  const others=r.playerIds.filter(u=>u!==m&&r.players[u]&&!r.players[u].bot);
   if(!others.length){await chatPurge(r.id);await deleteDoc(doc(db,'rooms',r.id));return}
   const o={[`players.${m}`]:deleteField(),playerIds:arrayRemove(m)};
   if(r.host===m){const nh=others[Math.floor(Math.random()*others.length)];o.host=nh;o.hostName=r.players[nh].name}
