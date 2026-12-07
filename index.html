@@ -157,6 +157,7 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .nav a.on[data-k=profile] .ni svg,.nav a.on[data-k=admin] .ni svg{animation:nvuser .55s ease}
 .nav a[data-k=login]:active .ni svg{animation:nvlog .4s ease}
 @media(prefers-reduced-motion:reduce){.nav a .ni svg,.nav a.on::before{animation:none!important}}
+.hcta .btn .ms{font-size:1.45em;vertical-align:-.28em;margin-inline:5px}.hcta .btn .ms svg{stroke-width:1.8}
 /* ===== تحسين الهيدر + الفوتر ===== */
 header{background:linear-gradient(180deg,#0b1233f0,#070a1ce6);box-shadow:0 10px 28px -14px #000c}
 header::after{content:'';position:absolute;inset:auto 0 -1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#2f7bff 25%,#8b3dff 50%,var(--gold) 75%,transparent);opacity:.65}
@@ -722,7 +723,7 @@ var iv=setInterval(function(){var e=document.getElementById('bootTip');if(!e){cl
 setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.display='block'},10000)})();
 </script>
 <script src="ui.js" defer></script>
-<script src="/js/icons.js"></script>
+<script src="/js/icons.js?v=4"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1031,7 +1032,7 @@ ACT.accinv=async el=>{await deleteDoc(doc(db,'users',me(),'invites',el.dataset.v
 ACT.decinv=el=>deleteDoc(doc(db,'users',me(),'invites',el.dataset.v));
 
 /* ---------- الهيكل والراوتر ---------- */
-const NVI={home:'home',games:'sports_esports',leaderboard:'emoji_events',events:'event',shop:'shopping_bag',profile:'person',admin:'shield'};
+const NVI={home:'home',games:'ps_pad',leaderboard:'emoji_events',events:'event',shop:'shopping_bag',profile:'person',admin:'shield'};
 const NIC=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${(window.GZI&&GZI[n])||''}</svg>`;
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',shop:'🛍️',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',shop:'المتجر',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
@@ -1173,10 +1174,10 @@ function viewHome(){
   const st=[['⭐','المستوى',l],['✨','نقاط الخبرة XP',p.xp||0],['🏆','انتصارات',p.wins||0],['🎮','مرات اللعب',p.played||0]];
   view().innerHTML=`<section class="hx"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
   <div class="hc"><div class="hrow"><div class="av2 hav">${AVH(p.avatar,p.eq&&p.eq.frame)}</div><div class="hinfo"><span class="hpill">🔥 المستوى ${l}</span><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></div>
-  <div class="cta hcta"><button class="btn lg gold shine" data-a="scrollgames">🎮 العب دلوقتي</button><a class="btn lg ghost" href="/leaderboard">🏅 المتصدرين</a></div></div></section>
+  <div class="cta hcta"><button class="btn lg gold shine" data-a="scrollgames"><span class="ms">ps_pad</span> العب دلوقتي</button><a class="btn lg ghost" href="/leaderboard"><span class="ms">emoji_events</span> المتصدرين</a></div></div></section>
   <div class="qstats">${st.map(([i,t,v])=>`<div class="qs"><i>${i}</i><div><b data-n="${v}">${v}</b><span>${t}</span></div></div>`).join('')}</div>
   ${p.username?'':`<a class="card unw" href="/profile" style="display:block;text-decoration:none;color:inherit;margin-top:14px">⚠️ <b>حط اليوزرنيم بتاعك</b> عشان تضيف أصحاب ويضيفوك — دوس هنا</a>`}
-  <div class="sec" id="games"><h2>🎮 العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
+  <div class="sec" id="games"><h2><span class="ms c-gold">ps_pad</span> العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
   <div class="cols"><div><div class="sec"><h2>🔴 غرف مفتوحة</h2></div><div id="rooms" class="list"></div>
   <div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div>
   <div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div></div>`;
