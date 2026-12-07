@@ -131,6 +131,32 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .links a.on,.links a:hover{color:#fff;background:#ffffff14}
 @media(min-width:760px){header .links{display:flex}.nav{display:none}main{padding-bottom:50px}header{padding:10px 28px}}
 @media(max-width:430px){header .t{display:none}}
+/* ===== شريط التنقل السفلي: أيقونات SVG موحّدة + أنيميشن لكل أيقونة ===== */
+.nav{align-items:stretch;gap:2px}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px;color:var(--mut);position:relative;transition:color .2s,background .25s;-webkit-tap-highlight-color:transparent}
+.nav a .ni{display:grid;place-items:center;width:26px;height:26px}
+.nav a .ni svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 60%;transition:transform .25s,stroke .2s,filter .25s,color .2s}
+.nav a em{font:600 11px/1.1 Cairo;font-style:normal;white-space:nowrap}
+.nav a.on{color:#fff;background:linear-gradient(135deg,#2f7bff44,#8b3dff44)}
+.nav a.on::before{content:'';position:absolute;top:0;inset-inline:30%;height:2px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#2f7bff,var(--gold));animation:nvbar .35s ease both}
+.nav a.on .ni svg{color:var(--gold);filter:drop-shadow(0 0 6px #ffb40088)}
+.nav a:active .ni svg{transform:scale(.82)}
+@keyframes nvbar{from{transform:scaleX(0)}to{transform:none}}
+@keyframes nvhome{0%{transform:translateY(0)}35%{transform:translateY(-6px) scale(1.1)}60%{transform:translateY(0) scale(.95)}100%{transform:none}}
+@keyframes nvgame{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg) scale(1.1)}45%{transform:rotate(14deg) scale(1.1)}70%{transform:rotate(-6deg)}}
+@keyframes nvtrop{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.2) rotate(-12deg)}60%{transform:scale(1.2) rotate(10deg)}100%{transform:none}}
+@keyframes nvcal{0%{transform:perspective(60px) rotateX(0)}40%{transform:perspective(60px) rotateX(-70deg)}100%{transform:perspective(60px) rotateX(0)}}
+@keyframes nvbag{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(6deg)}}
+@keyframes nvuser{0%{transform:scale(1)}40%{transform:scale(1.25) translateY(-3px)}70%{transform:scale(.94)}100%{transform:none}}
+@keyframes nvlog{0%{transform:translateX(0)}40%{transform:translateX(5px)}100%{transform:none}}
+.nav a.on[data-k=home] .ni svg{animation:nvhome .6s ease}
+.nav a.on[data-k=games] .ni svg{animation:nvgame .7s ease}
+.nav a.on[data-k=leaderboard] .ni svg{animation:nvtrop .65s ease}
+.nav a.on[data-k=events] .ni svg{animation:nvcal .6s ease}
+.nav a.on[data-k=shop] .ni svg{animation:nvbag .65s ease}
+.nav a.on[data-k=profile] .ni svg,.nav a.on[data-k=admin] .ni svg{animation:nvuser .55s ease}
+.nav a[data-k=login]:active .ni svg{animation:nvlog .4s ease}
+@media(prefers-reduced-motion:reduce){.nav a .ni svg,.nav a.on::before{animation:none!important}}
 /* ===== تحسين الهيدر + الفوتر ===== */
 header{background:linear-gradient(180deg,#0b1233f0,#070a1ce6);box-shadow:0 10px 28px -14px #000c}
 header::after{content:'';position:absolute;inset:auto 0 -1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#2f7bff 25%,#8b3dff 50%,var(--gold) 75%,transparent);opacity:.65}
@@ -1005,6 +1031,8 @@ ACT.accinv=async el=>{await deleteDoc(doc(db,'users',me(),'invites',el.dataset.v
 ACT.decinv=el=>deleteDoc(doc(db,'users',me(),'invites',el.dataset.v));
 
 /* ---------- الهيكل والراوتر ---------- */
+const NVI={home:'home',games:'sports_esports',leaderboard:'emoji_events',events:'event',shop:'shopping_bag',profile:'person',admin:'shield'};
+const NIC=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${(window.GZI&&GZI[n])||''}</svg>`;
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',shop:'🛍️',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',shop:'المتجر',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
   const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[])];
@@ -1015,7 +1043,7 @@ function buildShell(){
   <div><h4>حسابك</h4><ul>${S.user?`<li><a href="${pth('profile')}">${NAVN.profile}</a></li><li><a href="${pth('shop')}">${NAVN.shop}</a></li>`:'<li><a href="#" data-a="authopen" data-v="login">تسجيل الدخول</a></li><li><a href="#" data-a="authopen" data-v="reg">إنشاء حساب</a></li>'}</ul></div></div>
   <div class="bt"><span>© ${new Date().getFullYear()} GZ Arena — كل الحقوق محفوظة</span></div></footer>
   <button id="totop" class="totop" aria-label="لفوق" title="لفوق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><i></i></button>
-  <nav class="nav">${ks.map(k=>`<a href="${pth(k)}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
+  <nav class="nav">${ks.map(k=>`<a href="${pth(k)}" data-k="${k}"><span class="ni">${NIC(NVI[k])}</span><em>${NAVN[k]}</em></a>`).join('')}${S.user?'':`<a href="#" data-a="authopen" data-v="login" data-k="login"><span class="ni">${NIC('login')}</span><em>دخول</em></a>`}</nav>`;
   updateHeader();sfxUI();
   const tt=$('#totop');if(tt&&!window.__tt){window.__tt=1;let on=0;const chk=()=>{const v=scrollY>420&&!document.documentElement.classList.contains('imfit')&&!document.documentElement.classList.contains('imfs');if(v!==on){on=v;const b=$('#totop');if(b)b.classList.toggle('show',v)}};addEventListener('scroll',chk,{passive:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#totop'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
 }

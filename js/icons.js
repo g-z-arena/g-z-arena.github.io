@@ -40,6 +40,11 @@ keyboard_arrow_up:'<path d="M5 15l7-7 7 7" stroke-width="2.6"/>',
 keyboard_arrow_down:'<path d="M5 9l7 7 7-7" stroke-width="2.6"/>',
 keyboard_arrow_left:'<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>',
 keyboard_arrow_right:'<path d="M9 5l7 7-7 7" stroke-width="2.6"/>',
+home:'<path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/>',
+event:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" '+F+'/>',
+shopping_bag:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+login:'<path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5M10 8l-4 4 4 4M6 12h11"/>',
 visibility:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
 window.GZI=I;
 var st=document.createElement('style');st.textContent='.ms[data-i]{width:1em;height:1em;vertical-align:-.2em;overflow:hidden}.ms[data-i] svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}';document.head.appendChild(st);
