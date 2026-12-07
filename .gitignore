@@ -1,0 +1,5 @@
+*.jks
+*.keystore
+android/
+node_modules/
+www/

@@ -1,0 +1,28 @@
+{
+  "name": "gz-arena-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GZ Arena Android app (Capacitor wrapper around the web app)",
+  "scripts": {
+    "build:www": "node app/build-www.mjs",
+    "android:prepare": "node app/build-www.mjs && npx cap add android && node app/patch-android.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/network": "^6.0.0",
+    "@capacitor/share": "^6.0.0",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "@supabase/supabase-js": "2.45.4",
+    "esbuild": "^0.21.5",
+    "firebase": "10.12.2",
+    "sharp": "^0.33.4"
+  }
+}

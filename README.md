@@ -278,6 +278,35 @@ The core of the frontend lives in `index.html`; each game is a lazy-loaded modul
 
 ---
 
+## 📱 Android app (APK)
+
+The site is wrapped as a real native Android app with **Capacitor** — web files are **bundled inside the APK** (Firebase/Supabase libraries and fonts are vendored locally), so the app opens instantly and works offline.
+
+**Offline mode** (no internet): solo games (Snake, Reaction, Typing, Quiz) and local chess (vs bot / pass-and-play) work; sign-in, rooms, leaderboards, events and the shop need internet and show a friendly “needs internet” screen. Results played offline by a signed-in player are saved on the device and **synced automatically** when the connection returns.
+
+**Native features:** splash screen, status-bar styling, haptics (button taps, win/lose), Android back-button handling, network detection, share sheet.
+
+### Build the APK (GitHub Actions)
+1. Add these repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Create a keystore once with `keytool -genkeypair -v -keystore gz.keystore -alias gzarena -keyalg RSA -keysize 2048 -validity 12000` and encode it with `base64 -w0 gz.keystore`. **Keep the keystore backed up — updates must be signed with the same key. Never commit it.**
+2. Run **Actions → Build Android APK → Run workflow** (or push a tag like `app-v1.0.0`).
+3. Download `GZ-Arena.apk` from the generated **Release** (or the run's artifact) and install it.
+
+Without the secrets the workflow still builds a *debug-signed* APK (fine for testing, but it can't update an app installed from a differently signed APK).
+
+### Files
+```text
+capacitor.config.json   # app id, splash/status-bar settings
+package.json            # Capacitor + build deps
+app/build-www.mjs       # copies the site to www/, bundles Firebase/Supabase/native bridge, vendors fonts
+app/native.js           # native bridge (splash, haptics, back button, network) → window.GZN
+app/patch-android.mjs   # version code/name + release signing in the generated Gradle project
+resources/              # icon + splash source images (generated into all Android sizes by @capacitor/assets)
+.github/workflows/android.yml
+```
+> Add `localhost` to Firebase Authentication → Settings → Authorized domains (the app runs on `https://localhost`), and make sure the Firebase Web API key has no HTTP-referrer restriction that blocks it.
+
+---
+
 ## 🩺 Diagnostics
 
 Open **`/diag`** while signed in (admins also get a shortcut button in the admin panel). It runs real checks against your own account: Firestore permissions (profile, room create/update/chat), the **shop** (read + purchase-shaped transaction without changing data) and **Supabase Realtime** (HTTP, raw WebSocket, and a broadcast send/receive round-trip with latency).
