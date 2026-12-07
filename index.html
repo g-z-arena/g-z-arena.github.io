@@ -2225,6 +2225,11 @@ ACT.diagrun=async()=>{
     tx.update(ref,{avatar:s1.data().avatar||S.profile.avatar})}));
   /* اختبار Supabase Realtime: اتصال + إرسال + استقبال */
   await run('Supabase: تحميل المكتبة',async()=>{window.__sbm=window.__sbm||await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'),new Promise((_,j)=>setTimeout(()=>j({message:'المكتبة ما اتحمّلتش في 8 ثواني (النت/حجب jsdelivr)'}),8000))])});
+  const SBU='khkipdgajuvmjfznygkp.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtoa2lwZGdhanV2bWpmem55Z2twIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODg0NjUsImV4cCI6MjExMjE2NDQ2NX0.a4BLyxSpPDdLBgv4oHPJS3fVaGGQp8UUyXbFO3Ea4P0';
+  await run('Supabase: المشروع شغّال (HTTP)',async()=>{const r=await fetch('https://'+SBU+'/rest/v1/',{headers:{apikey:SBK}});if(r.status>=500||r.status===404)throw{message:'HTTP '+r.status+' — المشروع ممكن يكون متوقّف (Paused)'};});
+  await run('Supabase: WebSocket خام',()=>new Promise((res,rej)=>{let w;const to=setTimeout(()=>{try{w.close()}catch{}rej({message:'مفيش اتصال خلال 8 ثواني'})},8000);
+    try{w=new WebSocket('wss://'+SBU+'/realtime/v1/websocket?apikey='+SBK+'&vsn=1.0.0')}catch(e){clearTimeout(to);return rej(e)}
+    w.onopen=()=>{clearTimeout(to);w.close();res()};w.onclose=e=>{clearTimeout(to);rej({message:'اتقفل — code '+e.code+(e.reason?' • '+e.reason:'')+' (1006 = الاتصال اتحجب أو Realtime مقفول)'})}}));
   if(window.__sbm){
     await run('Supabase: اتصال + إرسال واستقبال',()=>new Promise((res,rej)=>{
       const sb=window.__sbm.createClient('https://khkipdgajuvmjfznygkp.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtoa2lwZGdhanV2bWpmem55Z2twIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODg0NjUsImV4cCI6MjExMjE2NDQ2NX0.a4BLyxSpPDdLBgv4oHPJS3fVaGGQp8UUyXbFO3Ea4P0',{auth:{persistSession:false,autoRefreshToken:false}});
