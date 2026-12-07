@@ -131,6 +131,31 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .links a.on,.links a:hover{color:#fff;background:#ffffff14}
 @media(min-width:760px){header .links{display:flex}.nav{display:none}main{padding-bottom:50px}header{padding:10px 28px}}
 @media(max-width:430px){header .t{display:none}}
+/* ===== تحسين الهيدر + الفوتر ===== */
+header{background:linear-gradient(180deg,#0b1233f0,#070a1ce6);box-shadow:0 10px 28px -14px #000c}
+header::after{content:'';position:absolute;inset:auto 0 -1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#2f7bff 25%,#8b3dff 50%,var(--gold) 75%,transparent);opacity:.65}
+header>a:first-child{border-radius:12px;transition:transform .2s}header>a:first-child:hover{transform:translateY(-1px)}
+header img{box-shadow:0 0 0 1px #ffffff22,0 4px 16px #2f7bff66}
+.links a{position:relative;transition:color .2s,background .2s}
+.links a.on{color:#fff;background:#ffffff12}
+.links a.on::after{content:'';position:absolute;inset:auto 14px 2px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2f7bff,var(--gold))}
+#hd a.chip{background:linear-gradient(135deg,#2f7bff33,#8b3dff33);border-color:#4c5bd6;padding:4px 12px;font-weight:700;transition:filter .2s}#hd a.chip:hover{filter:brightness(1.2)}
+@media(max-width:759px){header{padding:8px 12px}}
+main{padding-bottom:18px}main:has(#rzb){padding-bottom:96px}@media(min-width:760px){main:has(#rzb){padding-bottom:50px}}
+.gzf{margin-top:34px;border-top:1px solid var(--line);background:linear-gradient(180deg,transparent,#04061a 35%);padding:30px 16px calc(92px + env(safe-area-inset-bottom));color:var(--mut)}
+main:has(#rzb)+.gzf{display:none}
+.gzf .in{max-width:1080px;margin:auto;display:grid;gap:26px;grid-template-columns:1fr 1fr}
+.gzf .br{grid-column:1/-1}
+.gzf .br .lg2{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gzf .br .lg2 img{width:40px;height:40px;border-radius:11px;box-shadow:0 4px 16px #2f7bff55}
+.gzf .br b{font:800 20px Changa;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gzf .br p{margin:0;font-size:13px;line-height:1.8;max-width:420px}
+.gzf h4{margin:0 0 10px;color:#fff;font:700 14px Cairo}
+.gzf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gzf li a{color:var(--mut);text-decoration:none;font-size:13px;transition:color .2s,padding .2s}.gzf li a:hover{color:#fff;padding-inline-start:4px}
+.gzf .bt{max-width:1080px;margin:24px auto 0;padding-top:14px;border-top:1px solid #ffffff12;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;font-size:12px}
+.gzf .bt .up{background:none;border:1px solid var(--line);color:inherit;border-radius:99px;padding:3px 12px;cursor:pointer;font:600 12px Cairo}.gzf .bt .up:hover{color:#fff;border-color:#4c5bd6}
+@media(min-width:760px){.gzf{padding:40px 28px 22px}.gzf .in{grid-template-columns:1.6fr 1fr 1fr}.gzf .br{grid-column:auto}}
+
 .land{position:relative;text-align:center;padding:34px 10px 10px}
 .land .glow{position:absolute;inset:-60px 0 auto 0;height:420px;background:radial-gradient(closest-side,#8b3dff55,transparent);z-index:-1}
 .land img{width:min(210px,52vw);border-radius:34px;box-shadow:0 0 60px #8b3dffaa,0 0 130px #2f7bff55;animation:fl 4s ease-in-out infinite}
@@ -976,6 +1001,10 @@ function buildShell(){
   const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[]),...(S.admin?['admin']:[])];
   $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
   <main id="view"></main>
+  <footer class="gzf"><div class="in"><div class="br"><div class="lg2">${LOGOH()}<b>GZ ARENA</b></div><p>منصّة ألعاب عربية: العب مع صحابك، اكسب نقاط، واتنافس على قايمة المتصدرين.</p></div>
+  <div><h4>الموقع</h4><ul>${['home','games','leaderboard','events'].map(k=>`<li><a href="${pth(k)}">${NAVN[k]}</a></li>`).join('')}</ul></div>
+  <div><h4>حسابك</h4><ul>${S.user?`<li><a href="${pth('profile')}">${NAVN.profile}</a></li><li><a href="${pth('shop')}">${NAVN.shop}</a></li>`:'<li><a href="#" data-a="authopen" data-v="login">تسجيل الدخول</a></li><li><a href="#" data-a="authopen" data-v="reg">إنشاء حساب</a></li>'}</ul></div></div>
+  <div class="bt"><span>© ${new Date().getFullYear()} GZ Arena — كل الحقوق محفوظة</span><button class="up" onclick="scrollTo({top:0,behavior:'smooth'})">⬆ لفوق</button></div></footer>
   <nav class="nav">${ks.map(k=>`<a href="${pth(k)}"><span>${NAVI[k]}</span>${NAVN[k]}</a>`).join('')}${S.user?'':'<a href="#" data-a="authopen" data-v="login"><span>🔑</span>دخول</a>'}</nav>`;
   updateHeader();sfxUI();
 }
