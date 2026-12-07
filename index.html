@@ -2227,12 +2227,12 @@ ACT.diagrun=async()=>{
   await run('Supabase: تحميل المكتبة',async()=>{window.__sbm=window.__sbm||await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'),new Promise((_,j)=>setTimeout(()=>j({message:'المكتبة ما اتحمّلتش في 8 ثواني (النت/حجب jsdelivr)'}),8000))])});
   if(window.__sbm){
     await run('Supabase: اتصال + إرسال واستقبال',()=>new Promise((res,rej)=>{
-      const sb=window.__sbm.createClient('https://khkipdgajuvmjfznygkp.supabase.co','sb_publishable_H3PkYSaYFS_9y-9sn0e3zQ_2zjAw2iP',{auth:{persistSession:false,autoRefreshToken:false}});
+      const sb=window.__sbm.createClient('https://khkipdgajuvmjfznygkp.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtoa2lwZGdhanV2bWpmem55Z2twIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODg0NjUsImV4cCI6MjExMjE2NDQ2NX0.a4BLyxSpPDdLBgv4oHPJS3fVaGGQp8UUyXbFO3Ea4P0',{auth:{persistSession:false,autoRefreshToken:false}});
       const ch=sb.channel('gz-test-'+Math.random().toString(36).slice(2),{config:{broadcast:{self:true}}});let t0=0;
       const fin=(f,v)=>{clearTimeout(to);try{sb.removeChannel(ch)}catch{}f(v)};
       const to=setTimeout(()=>fin(rej,{message:'مفيش رد خلال 8 ثواني — Realtime مش مفعّل أو الاتصال محجوب'}),8000);
       ch.on('broadcast',{event:'t'},()=>{const ms=Math.round(performance.now()-t0);log(true,'Supabase: زمن الرد '+ms+'ms');fin(res)})
-        .subscribe(st=>{if(st==='SUBSCRIBED'){t0=performance.now();ch.send({type:'broadcast',event:'t',payload:{a:1}})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')fin(rej,{message:'حالة القناة: '+st})})}))}
+        .subscribe((st,err)=>{if(st==='SUBSCRIBED'){t0=performance.now();ch.send({type:'broadcast',event:'t',payload:{a:1}})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')fin(rej,{message:'حالة القناة: '+st+(err?' — '+(err.message||err):'')})})}))}
   const bad=out.filter(x=>x.includes('❌')).length;
   if(box())box().innerHTML+=`<p class="${bad?'':'muted'}" style="margin-top:10px">${bad?'⚠️ '+bad+' عملية فشلت — ابعتلي صورة من النتيجة دي. (لو الكود resource-exhausted يبقى حصة Firestore اليومية خلصت وبتتجدد تلقائي)':'🎉 كل العمليات اشتغلت.'}</p>`};
 </script>

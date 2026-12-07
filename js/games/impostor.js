@@ -178,7 +178,7 @@ function sendPos(force){const now=performance.now();if(!ME||!ctx.CR)return;
 let UNS=null,PRID=null,RT=null,RTFB=false;
 /* مواقع اللاعبين بتتبعت عبر Supabase Realtime (Broadcast) — مؤقتة ومش بتتخزّن، فمفيش أي قراءة/كتابة على Firestore.
    لو Supabase ماتحمّلش بنرجع تلقائيًا للطريقة القديمة (Firestore). */
-const SB_URL='https://khkipdgajuvmjfznygkp.supabase.co',SB_KEY='sb_publishable_H3PkYSaYFS_9y-9sn0e3zQ_2zjAw2iP';
+const SB_URL='https://khkipdgajuvmjfznygkp.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtoa2lwZGdhanV2bWpmem55Z2twIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODg0NjUsImV4cCI6MjExMjE2NDQ2NX0.a4BLyxSpPDdLBgv4oHPJS3fVaGGQp8UUyXbFO3Ea4P0';
 function onPos(d){const u=d&&d.u;if(!u||u===me())return;const p=POS[u]||(POS[u]={x:d.x,y:d.y,fr:0});
   p.tx=d.x;p.ty=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.at=performance.now();p.dir=d.d||1;p.mv=!!d.m}
 function rtOpen(rid){return import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm').then(m=>new Promise(res=>{
