@@ -177,6 +177,11 @@ main:has(#rzb)+.gzf{display:none}
 .gzf .br b{font:800 20px Changa;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .gzf .br p{margin:0;font-size:13px;line-height:1.8;max-width:420px}
 .gzf .gzgh{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#0d1117;border:1px solid #30363d;color:#fff;text-decoration:none;font:700 13px Cairo,sans-serif;direction:ltr;transition:border-color .2s,transform .2s,box-shadow .2s}.gzf .gzgh:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 18px -8px var(--gold)}.gzf .gzgh .ms{color:var(--gold);font-size:1.1em}
+.gzf .gzsp{display:inline-flex;align-items:center;gap:9px;margin:14px 8px 0 0;padding:9px 17px;border:1px solid #a855f766;border-radius:13px;background:linear-gradient(110deg,#25134d,#111b42 58%,#26134b);color:#fff;text-decoration:none;font:800 14px Cairo,sans-serif;direction:ltr;box-shadow:0 5px 22px #8b3dff25,inset 0 1px #ffffff16;transition:transform .22s,border-color .22s,box-shadow .22s,filter .22s;position:relative;overflow:hidden}
+.gzf .gzsp:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#ffffff17 48%,transparent 72%);transform:translateX(-120%);transition:transform .65s}
+.gzf .gzsp:hover{transform:translateY(-3px);border-color:#c084fc;box-shadow:0 9px 28px #8b3dff55,0 0 18px #8b3dff22;filter:brightness(1.12)}.gzf .gzsp:hover:before{transform:translateX(120%)}.gzf .gzsp:active{transform:scale(.97)}.gzf .gzsp .heart{font-size:19px;color:#d8a4ff;filter:drop-shadow(0 0 7px #a855f7aa);animation:spheart 2.8s ease-in-out infinite}
+@keyframes spheart{0%,100%{transform:scale(1)}8%{transform:scale(1.18)}16%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gzf .gzsp,.gzf .gzsp:before,.gzf .gzsp .heart{animation:none!important;transition:none!important}}
 .gzf h4{margin:0 0 10px;color:#fff;font:700 14px Cairo}
 .gzf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .gzf li a{color:var(--mut);text-decoration:none;font-size:13px;transition:color .2s,padding .2s}.gzf li a:hover{color:#fff;padding-inline-start:4px}
@@ -704,6 +709,27 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 @media(prefers-reduced-motion:reduce){#at>*,#at .list>.item,.sbars i,.adnav button,.adnav button .ai,.skp,#at .card,#at .item{animation:none!important;transition:none!important}}
 .lbme-w{margin-top:6px}.lbdots{text-align:center;color:var(--mut,#8a93c9);letter-spacing:6px;line-height:1;margin:2px 0 6px}.lbme{border:1px solid var(--gold,#ffb400);border-radius:14px}.card.lbme{text-align:center;margin-top:8px}
 .mkc{display:grid;gap:10px}.mkc .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px}.mkc .btn small{font:600 12px Cairo;opacity:.85}
+
+.sp-page{max-width:920px;margin:0 auto;padding:22px 0 36px}
+.sp-hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:42px 18px 32px;border:1px solid #493a91;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#8b3dff35,transparent 58%),linear-gradient(145deg,#121a43,#0b102b 65%,#171039);box-shadow:0 18px 60px #05081788}
+.sp-orbit{position:absolute;z-index:-1;width:270px;height:270px;border:1px solid #8b5cf655;border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);pointer-events:none}.sp-orbit-a{animation:sporbit 18s linear infinite}.sp-orbit-b{width:350px;height:350px;border-color:#2f7bff33;animation:sporbit 25s linear infinite reverse}
+@keyframes sporbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sp-mark{width:76px;height:76px;margin:0 auto 14px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#34206b,#121a43);border:1px solid #b78cff88;box-shadow:0 0 35px #8b3dff55;font-size:36px;animation:spfloat 3.5s ease-in-out infinite}
+@keyframes spfloat{50%{transform:translateY(-5px) rotate(3deg)}}
+.sp-kicker{font:800 11px Changa;letter-spacing:2px;color:#b8a0ff}.sp-hero h1{font:800 clamp(25px,5vw,38px)/1.45 Changa;margin:10px auto;max-width:680px;background:linear-gradient(90deg,#fff,#d8c4ff 55%,#8dbdff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-hero p{max-width:650px;margin:0 auto;color:#aeb8e9;line-height:2;font-size:14px}.sp-glowline{height:2px;width:min(230px,65%);margin:24px auto 0;background:linear-gradient(90deg,transparent,#8b5cf6,#4aa0ff,transparent);box-shadow:0 0 18px #8b3dff99}
+.sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.sp-card{position:relative;overflow:hidden;border:1px solid #344078;border-radius:20px;padding:22px;background:linear-gradient(150deg,#151e49ef,#0d1433f5);box-shadow:0 12px 34px #02061755;transition:transform .22s,border-color .22s,box-shadow .22s}
+.sp-card:hover{transform:translateY(-3px);border-color:#7963d8;box-shadow:0 18px 38px #070b2588,0 0 24px #7548d522}.sp-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#ff8a24,#a855f7,#398bff)}
+.sp-card-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#ffffff0d;border:1px solid #ffffff1c;font-size:25px;margin-bottom:12px}
+.sp-label{font:700 11px Cairo;color:#a9b4e8}.sp-card h2{font:800 22px Changa;margin:5px 0 8px;color:#fff}.sp-card p{color:#aeb8e9;font-size:13px;line-height:1.9;min-height:52px}
+.sp-number{margin:15px 0;padding:13px 12px;border:1px dashed #a855f788;border-radius:13px;background:#080e28;color:#fff;font:800 clamp(19px,3vw,25px) Cairo;letter-spacing:1px;text-align:center;text-shadow:0 0 14px #a855f766}
+.sp-actions{display:flex;gap:8px;flex-wrap:wrap}.sp-actions .btn{flex:1;min-width:120px;text-align:center}.sp-orange{background:linear-gradient(135deg,#ff9b32,#f56a16);color:#291300;box-shadow:0 7px 20px #f9731633}.sp-copy{background:linear-gradient(135deg,#5435a6,#7839c9);color:#fff;box-shadow:0 7px 20px #8b3dff33}
+.sp-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;background:linear-gradient(135deg,#128c61,#20b77b);box-shadow:0 7px 20px #10b98133}.sp-wa-number{margin-top:13px;color:#9eabd9;text-align:center;direction:ltr;font-size:13px}
+.sp-thanks{text-align:center;color:#c9c3ed;font:600 13px Cairo;margin:22px 0 8px}.sp-thanks span{color:#a78bfa;margin:0 5px}.sp-back{text-align:center;margin-top:18px}
+@media(max-width:620px){.sp-page{padding-top:10px}.sp-hero{padding:32px 15px 25px;border-radius:20px}.sp-grid{grid-template-columns:1fr}.sp-card{padding:19px}.sp-card p{min-height:0}.sp-actions{flex-direction:column}.sp-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.sp-orbit,.sp-mark{animation:none!important}.sp-card{transition:none!important}}
+
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -1040,7 +1066,7 @@ function buildShell(){
   const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[])];
   $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
   <main id="view"></main>
-  <footer class="gzf"><div class="in"><div class="br"><div class="lg2">${LOGOH()}<b>GZ ARENA</b></div><p>منصّة ألعاب عربية: العب مع صحابك، اكسب نقاط، واتنافس على قايمة المتصدرين.</p><a class="gzgh" href="https://github.com/g-z-arena/g-z-arena.github.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.921.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Star us on GitHub</span><span class="ms">star</span></a></div>
+  <footer class="gzf"><div class="in"><div class="br"><div class="lg2">${LOGOH()}<b>GZ ARENA</b></div><p>منصّة ألعاب عربية: العب مع صحابك، اكسب نقاط، واتنافس على قايمة المتصدرين.</p><a class="gzgh" href="https://github.com/g-z-arena/g-z-arena.github.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.921.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Star us on GitHub</span><span class="ms">star</span></a><a class="gzsp" href="/sponsor" target="_blank" rel="noopener noreferrer" aria-label="Sponsor Us — ادعم فريق GZ Arena"><span class="heart" aria-hidden="true">💜</span><span>Sponsor Us</span></a></div>
   <div><h4>الموقع</h4><ul>${['home','games','leaderboard','events'].map(k=>`<li><a href="${pth(k)}">${NAVN[k]}</a></li>`).join('')}</ul></div>
   <div><h4>حسابك</h4><ul>${S.user?`<li><a href="${pth('profile')}">${NAVN.profile}</a></li><li><a href="${pth('shop')}">${NAVN.shop}</a></li>`:'<li><a href="#" data-a="authopen" data-v="login">تسجيل الدخول</a></li><li><a href="#" data-a="authopen" data-v="reg">إنشاء حساب</a></li>'}</ul></div></div>
   <div class="bt"><span>© ${new Date().getFullYear()} GZ Arena — كل الحقوق محفوظة</span></div></footer>
@@ -1055,24 +1081,36 @@ const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
-const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات'};
+const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات',sponsor:'ادعمنا'};
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
   history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
+function viewSponsor(){
+  view().innerHTML=`<section class="sp-page">
+    <div class="sp-hero"><div class="sp-orbit sp-orbit-a"></div><div class="sp-orbit sp-orbit-b"></div><div class="sp-mark">💜</div><span class="sp-kicker">GZ ARENA COMMUNITY</span><h1>ادعم الساحة، وخلّينا نكمّل المشوار!</h1><p>كل دعم بيساعد فريق GZ Arena يطوّر المنصّة، يضيف ألعاب جديدة، ويحسّن تجربة اللعب لكل أفراد المجتمع.</p><div class="sp-glowline"></div></div>
+    <div class="sp-grid">
+      <article class="sp-card sp-wallet"><div class="sp-card-icon">🧡</div><span class="sp-label">وسيلة الدعم الحالية</span><h2>Orange Cash</h2><p>تقدر تدعم فريق العمل عن طريق تحويل المبلغ على محفظة أورنج كاش:</p><div class="sp-number" dir="ltr">+201223093974</div><div class="sp-actions"><a class="btn sp-orange" href="tel:+201223093974">اتصل بالرقم</a><button class="btn sp-copy" data-a="spcopy">نسخ الرقم <span aria-hidden="true">⧉</span></button></div></article>
+      <article class="sp-card sp-contact"><div class="sp-card-icon">💬</div><span class="sp-label">محتاج مساعدة؟</span><h2>تواصل معانا على واتساب</h2><p>لو عندك استفسار عن الدعم أو حابب تتواصل مع فريق العمل، ابعتلنا رسالة مباشرة.</p><a class="btn sp-wa" href="https://wa.me/201223093974" target="_blank" rel="noopener noreferrer">ابدأ محادثة واتساب <span aria-hidden="true">↗</span></a><div class="sp-wa-number" dir="ltr">01223093974</div></article>
+    </div>
+    <div class="sp-thanks"><span>✦</span> شكرًا لوقوفك جنب فريق GZ Arena — وجودك ودعمك بيفرقوا معانا <span>✦</span></div>
+    <div class="sp-back"><a class="btn ghost" href="/">العودة إلى الساحة</a></div>
+  </section>`;
+}
+ACT.spcopy=async()=>{try{await navigator.clipboard.writeText('+201223093974');toast('تم نسخ رقم المحفظة 💜','ok')}catch{toast('انسخ الرقم يدويًا: +201223093974','bad')}};
 function view404(){document.title='404 • GZ Arena';
   view().innerHTML=`<div class="nf"><div class="nf-code"><span>4</span><i class="nf-orb">${LOGOH()}</i><span>4</span></div><h2>الصفحة دي خرجت من الساحة!</h2><p class="muted">اللينك مش موجود أو اتنقل — ممكن تكون الغرفة اتقفلت أو الرابط فيه غلطة.</p><code class="nf-path" dir="ltr">${esc(location.pathname)}</code><div class="row" style="justify-content:center;gap:10px;margin-top:18px"><a class="btn gold" href="/">🏠 الرئيسية</a><a class="btn ghost" href="/games">🎮 الألعاب</a><a class="btn ghost" href="/leaderboard">🏅 المتصدرين</a></div></div>`;window.scrollTo(0,0)}
-const SEG_MAX={home:0,shop:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1,diag:0};
+const SEG_MAX={home:0,shop:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1,diag:0,sponsor:0};
 function route(){
   cleanup();if(!view())return;
   if(S.user&&!S.profile)return;
   if(S.user){const nx=sessionStorage.getItem('gz_next');if(nx){sessionStorage.removeItem('gz_next');history.replaceState(null,'',nx)}}
   const seg=location.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
   const page=seg[0]||'home',arg=seg[1];
-  const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,shop:viewShop,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag};
+  const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,shop:viewShop,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag,sponsor:viewSponsor};
   const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing','chess'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));
   if(bad){view404();return}
-  if(!S.user&&page!=='home'){sessionStorage.setItem('gz_next',location.pathname+location.search);history.replaceState(null,'','/');showAuth('login');toast('🔒 سجّل دخولك الأول عشان تدخل','bad');return route()}
+  if(!S.user&&!['home','sponsor'].includes(page)){sessionStorage.setItem('gz_next',location.pathname+location.search);history.replaceState(null,'','/');showAuth('login');toast('🔒 سجّل دخولك الأول عشان تدخل','bad');return route()}
   const nav=['room','play','quiz'].includes(page)?'games':page;
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===pth(nav)));
   document.title=PAGE_T[page]?PAGE_T[page]+' • GZ Arena':HOME_TITLE;
