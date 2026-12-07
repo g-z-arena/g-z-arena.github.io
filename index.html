@@ -1661,13 +1661,38 @@ const pkAdmin=()=>`<div class="card"><b>📦 إنشاء حزمة أفاتارا�
   <div class="row"><input id="pk-price" type="number" min="1" placeholder="سعر الحزمة (GZ)"><input id="pk-single" type="number" min="1" placeholder="سعر الأفاتار لوحده"><select id="pk-rar">${Object.entries(RAR).map(([k,a])=>`<option value="${k}">${a[0]}</option>`).join('')}</select></div>
   <label class="muted" style="display:flex;gap:8px;align-items:center"><input id="pk-fam" type="checkbox"> ⭐ حزمة لعبة مشهورة (بتدّي شارة مميزة في البروفايل)</label>
   <input id="pk-perk" placeholder="نص الشارة (مثال: عاشق بوبي) — للمشهورة" maxlength="24">
-  <div class="row"><button class="btn gold" data-a="pkmake">📦 إنشاء الحزمة</button><button class="btn ghost" data-a="pkseed">📦 تهيئة الحزم الرسمية</button></div></div>
+  <div class="row"><button class="btn gold" data-a="pkmake">📦 إنشاء الحزمة</button><button class="btn ghost" data-a="pkseed">📦 تهيئة الحزم الرسمية</button></div><div class="row"><button class="btn ghost" data-a="avdiag">🔎 فحص صور وحزم الأفاتارات</button></div><div id="avdiag-result"></div></div>
   <div class="card"><b>🎁 هدايا المستويات</b><div class="muted">${lvrList().length?lvrList().map(([L,f])=>'Lv '+L+' ← '+esc(f)).join(' • '):'لسه مفيش هدايا'}</div>
   <div class="row"><label class="muted" style="flex:1">كل كام مستوى<input id="lr-step" type="number" min="1" value="5"></label></div>
   <textarea id="lr-list" dir="ltr" rows="5" placeholder="اسم ملف في كل سطر (هيتوزعوا عند كل N مستوى)، أو '10 file.png' لتحديد المستوى بنفسك">${lvrList().map(([L,f])=>L+' '+f).join('\n')}</textarea>
   <div class="row"><button class="btn gold" data-a="lrsave">💾 حفظ الهدايا</button><button class="btn ghost" data-a="lrseed">🎁 تهيئة الهدايا الرسمية</button></div></div>`;
 const pkStem=f=>f.replace(/\.\w+$/,'').replace(/[-_]+/g,' ').slice(0,24);
 const shImgOk=f=>new Promise(rs=>{const i=new Image();i.onload=()=>rs(true);i.onerror=()=>rs(false);i.src=AVDIR+'shop/'+f});
+/* أداة فحص مؤقتة للصور المرتبطة بحزم المتجر — قراءة فقط */
+const avDiagImage=f=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=AVDIR+f});
+ACT.avdiag=async()=>{
+  if(!S.admin)return;
+  const out=$('#avdiag-result');if(!out)return;
+  out.innerHTML='<div class="muted">جارٍ فحص ملفات الصور المرتبطة بعناصر المتجر…</div>';
+  try{
+    await warmShop(true);
+    const rows=[];
+    Object.values(SHOPC).forEach(x=>{
+      if(x.type==='pack'&&Array.isArray(x.av))x.av.forEach(v=>{const f=avFile(v);rows.push({item:x.name||x.id,id:x.id,type:'حزمة',ref:String(v),file:f})});
+      else if(x.type==='avatar'){const f=avFile('img:sh/'+String(x.file||''));rows.push({item:x.name||x.id,id:x.id,type:'أفاتار',ref:String(x.file||''),file:f})}
+    });
+    let cursor=0,missing=0;
+    const results=new Array(rows.length);
+    const worker=async()=>{while(true){const i=cursor++;if(i>=rows.length)return;const x=rows[i];const ok=!!x.file&&await avDiagImage(x.file);results[i]={...x,ok};if(!ok)missing++}};
+    await Promise.all(Array.from({length:Math.min(8,rows.length)},worker));
+    const report=results.map(x=>(x.ok?'OK':'MISSING')+' | '+x.type+' | '+x.item+' | '+x.id+' | '+x.ref+' | '+(x.file||'اسم غير صالح')).join('\n');
+    const escDiag=s=>esc(String(s??''));
+    out.innerHTML='<div class="card"><b>نتيجة فحص الصور</b><div class="muted">'+results.length+' مرجع صورة • '+(results.length-missing)+' يعمل • '+missing+' غير موجود أو غير قابل للتحميل</div><div style="max-height:420px;overflow:auto;margin-top:10px"><div class="list">'+results.map(x=>'<div class="item"><div class="g"><b>'+escDiag(x.item)+'</b><div class="muted" dir="ltr">'+escDiag(x.ref)+' → '+escDiag(x.file||'اسم غير صالح')+'</div></div><b style="color:'+(x.ok?'#16c79a':'#ff6878')+'">'+(x.ok?'موجود':'غير موجود')+'</b></div>').join('')+'</div></div><button class="btn ghost" data-a="avdiagcopy">📋 نسخ التقرير</button></div>';
+    window.__gzAvDiagReport=report;
+    toast('اكتمل الفحص: '+missing+' صورة غير موجودة',missing?'bad':'ok');
+  }catch(e){out.innerHTML='<div class="muted">تعذر إكمال الفحص: '+esc(String(e&&e.message||e))+'</div>'}
+};
+ACT.avdiagcopy=async()=>{if(!S.admin||!window.__gzAvDiagReport)return;const ok=await copyText(window.__gzAvDiagReport);toast(ok?'تم نسخ تقرير الصور':'تعذر النسخ','ok')};
 async function pkCreate({name,icon,rows,price,single,rarity,fam,perk}){
   const id='pk_'+Date.now().toString(36)+((Math.random()*1296)|0).toString(36),b=writeBatch(db),t=Date.now();
   b.set(doc(db,'shop',id),{type:'pack',name,icon,price,rarity,fam:!!fam,perk:fam?perk:'',av:rows.map(r=>'img:sh/'+r[0]),file:'',ord:50,sale:0,saleUntil:0,until:0,stock:0,on:true,sold:0,t});
