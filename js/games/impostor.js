@@ -41,7 +41,8 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .lbb{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.im .lbs[hidden]{display:none}
 .im.fs{position:fixed;inset:0;height:100vh;height:100dvh;width:100vw;z-index:30;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#05030c;display:flex;flex-direction:column;overflow:auto;box-sizing:border-box}
 .im.fs .vw{flex:1;min-height:0;aspect-ratio:auto;border-radius:12px}.im.fs .bar{margin-bottom:4px}
-html.imfs,html.imfs body{overflow:hidden;overscroll-behavior:none}
+html.imfs,html.imfs body,html.imfit,html.imfit body{overflow:hidden;overscroll-behavior:none}
+.im.fit{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;max-width:none}.im.fit .vw{flex:1;min-height:0;aspect-ratio:auto}
 @media(min-width:900px){.im.fs .ab{font-size:16px;padding:12px 18px;min-width:96px}.im.fs .joy{width:150px;height:150px}.im.fs .joy i{width:62px;height:62px;margin:-31px}.im.fs .tl{font-size:14px;padding:8px 12px}}
 @media(max-height:520px){.im.fs .bar{margin-bottom:2px;gap:4px}.im.fs .bar .btn{padding:3px 8px}.im.fs .role{font-size:12px;padding:2px 8px}.im.fs .joy{width:92px;height:92px}.im.fs .joy i{width:38px;height:38px;margin:-19px}
  .im.fs .ab{font-size:12px;padding:6px 9px;min-width:60px}.im.fs .tl{font-size:10.5px;padding:3px 6px;line-height:1.5;max-width:42%}.im.fs .ov{padding:4px}.im.fs .ov .cd{padding:8px}.im.fs .ctl{height:110px}}
@@ -98,34 +99,34 @@ html.imfs,html.imfs body{overflow:hidden;overscroll-behavior:none}
 .im .mtc{text-align:center;animation:rvslam .4s cubic-bezier(.2,1.6,.4,1) both;z-index:2}.im .mtr{display:flex;justify-content:center}
 .im .mtt{font:900 clamp(30px,9vw,54px) Changa;color:#ff3355;text-shadow:0 0 22px #ff1f3d,0 3px 0 #000}.im .mts{color:#fff;font:700 15px Cairo}
 
-.im .ov:has(.rv){background:#000;padding:0;overflow:hidden}
-.im .rv{position:absolute;inset:0;overflow:hidden;background:#000;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqh;--c:#ff1f3d;--c2:#6b0012;animation:rvout .5s 4.5s forwards}
-.im .rv.c{--c:#2ee5c8;--c2:#053b36}
-.im .rvx{position:absolute;left:50%;top:55%;width:230cqmax;height:230cqmax;margin:-115cqmax;background:repeating-conic-gradient(var(--c) 0 5deg,transparent 5deg 20deg);opacity:.26;-webkit-mask:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 72%);mask:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 72%);animation:rvrot 16s linear infinite,rvfi .8s both}
+.im .ov:has(.rolev){background:#000;padding:0;overflow:hidden}
+.im .rolev{position:absolute;inset:0;overflow:hidden;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);--c:#ff1f3d;--c2:#6b0012;animation:rvout .5s 4.5s forwards}
+.im .rolev.c{--c:#2ee5c8;--c2:#053b36}
+.im .rvx{position:absolute;left:50%;top:55%;width:calc(var(--u)*368.0);height:calc(var(--u)*368.0);margin:calc(var(--u)*-184.0);background:repeating-conic-gradient(var(--c) 0 5deg,transparent 5deg 20deg);opacity:.26;-webkit-mask:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 72%);mask:radial-gradient(closest-side,transparent 8%,#000 40%,transparent 72%);animation:rvrot 16s linear infinite,rvfi .8s both}
 .im .rvv{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 58%,transparent 28%,var(--c2) 100%);animation:rvp 1s infinite alternate}
 .im .rvh{position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0006 3px 4px)}
-.im .rvl{position:relative;z-index:2;color:#fffb;font:700 5.5cqh Cairo;animation:rvup .5s .1s both}
-.im .rvT{position:relative;z-index:2;margin-bottom:1.6cqh;font:900 22cqh/1 Changa;color:var(--c);padding:0 .1em;-webkit-text-stroke:.7cqh #000;paint-order:stroke fill;text-shadow:.9cqh .9cqh 0 var(--c2),1.8cqh 1.8cqh 0 #000,0 0 6cqh var(--c);animation:rvslam .5s .35s cubic-bezier(.2,1.7,.4,1) both,rvgl 2.6s 1.3s infinite}
-.im .rvs2{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:2cqh;animation:rvrise .7s .8s cubic-bezier(.2,1.2,.4,1) both}
+.im .rvl{position:relative;z-index:2;color:#fffb;font:700 calc(var(--u)*5.5) Cairo;animation:rvup .5s .1s backwards}
+.im .rvT{position:relative;z-index:2;margin-bottom:calc(var(--u)*1.6);font:900 calc(var(--u)*22)/1 Changa;color:var(--c);padding:0 .1em;-webkit-text-stroke:.calc(var(--u)*7) #000;paint-order:stroke fill;text-shadow:.calc(var(--u)*9) .calc(var(--u)*9) 0 var(--c2),calc(var(--u)*1.8) calc(var(--u)*1.8) 0 #000,0 0 calc(var(--u)*6) var(--c);animation:rvslam .5s .35s cubic-bezier(.2,1.7,.4,1) backwards,rvgl 2.6s 1.3s infinite}
+.im .rvs2{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*2);animation:rvrise .7s .8s cubic-bezier(.2,1.2,.4,1) backwards}
 .im .rvm{position:relative;text-align:center}
-.im .rvm .rb{filter:drop-shadow(0 0 1cqh var(--c)) drop-shadow(0 0 3cqh var(--c));animation:rvbob .7s 1.5s infinite alternate}
-.im .rvm::after{content:'';position:absolute;left:8%;right:8%;bottom:-.8cqh;height:2.4cqh;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.85;z-index:-1}
-.im .rvm small{display:block;margin-top:1.4cqh;color:#fff;font:800 4.4cqh Cairo;text-shadow:0 0 1.5cqh var(--c)}
+.im .rvm .rb{filter:drop-shadow(0 0 calc(var(--u)*1) var(--c)) drop-shadow(0 0 calc(var(--u)*3) var(--c));animation:rvbob .7s 1.5s infinite alternate}
+.im .rvm::after{content:'';position:absolute;left:8%;right:8%;bottom:-.calc(var(--u)*8);height:calc(var(--u)*2.4);border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.85;z-index:-1}
+.im .rvm small{display:block;margin-top:calc(var(--u)*1.4);color:#fff;font:800 calc(var(--u)*4.4) Cairo;text-shadow:0 0 calc(var(--u)*1.5) var(--c)}
 .im .rvm.k{opacity:.92;transform:scale(.78);transform-origin:bottom}
-.im .rvsh{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border:.5cqh solid var(--c);border-radius:50%;opacity:0;animation:rvring 1.6s 1.2s infinite;z-index:-1}
-.im .rvb2{position:relative;z-index:2;font:800 6.5cqh Cairo;color:#fff;text-shadow:0 0 2cqh var(--c),0 .4cqh 0 #000;animation:rvtype 1s 1.5s steps(14) both}
-.im .rvn{position:relative;z-index:2;color:#fffc;font:700 4.4cqh Cairo;animation:rvup .5s 2s both}
-.im .rvd{position:absolute;top:0;z-index:3;width:1.3cqh;background:#c40a24;border-radius:0 0 1cqh 1cqh;height:0;animation:rvdrip 1.8s ease-in forwards}
-.im .rvp2{position:absolute;bottom:-3cqh;z-index:1;width:1cqh;height:1cqh;background:var(--c);opacity:0;animation:rvspk 2.6s linear infinite}
+.im .rvsh{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border:.calc(var(--u)*5) solid var(--c);border-radius:50%;opacity:0;animation:rvring 1.6s 1.2s infinite;z-index:-1}
+.im .rvb2{position:relative;z-index:2;font:800 calc(var(--u)*6.5) Cairo;color:#fff;text-shadow:0 0 calc(var(--u)*2) var(--c),0 .calc(var(--u)*4) 0 #000;animation:rvtype 1s 1.5s steps(14) backwards}
+.im .rvn{position:relative;z-index:2;color:#fffc;font:700 calc(var(--u)*4.4) Cairo;animation:rvup .5s 2s backwards}
+.im .rvd{position:absolute;top:0;z-index:3;width:calc(var(--u)*1.3);background:#c40a24;border-radius:0 0 calc(var(--u)*1) calc(var(--u)*1);height:0;animation:rvdrip 1.8s ease-in forwards}
+.im .rvp2{position:absolute;bottom:calc(var(--u)*-3);z-index:1;width:calc(var(--u)*1);height:calc(var(--u)*1);background:var(--c);opacity:0;animation:rvspk 2.6s linear infinite}
 @keyframes rvrot{to{transform:rotate(360deg)}}
 @keyframes rvfi{from{opacity:0}}
 @keyframes rvp{from{opacity:.55}to{opacity:1}}
-@keyframes rvrise{from{transform:translateY(30cqh) scale(.6);opacity:0;filter:brightness(4)}to{transform:none;opacity:1}}
-@keyframes rvgl{0%,90%,100%{transform:none;filter:none}93%{transform:translate(-1.2cqh,0) skewX(9deg);filter:hue-rotate(50deg)}96%{transform:translate(1.2cqh,0) skewX(-6deg)}}
+@keyframes rvrise{from{transform:translateY(calc(var(--u)*30)) scale(.6);opacity:0;filter:brightness(4)}to{transform:none;opacity:1}}
+@keyframes rvgl{0%,90%,100%{transform:none;filter:none}93%{transform:translate(calc(var(--u)*-1.2),0) skewX(9deg);filter:hue-rotate(50deg)}96%{transform:translate(calc(var(--u)*1.2),0) skewX(-6deg)}}
 @keyframes rvring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.15);opacity:0}}
 @keyframes rvtype{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
 @keyframes rvdrip{0%{height:0}60%{height:var(--h)}100%{height:var(--h);opacity:.0}}
-@keyframes rvspk{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120cqh) rotate(90deg);opacity:0}}
+@keyframes rvspk{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(calc(var(--u)*-120)) rotate(90deg);opacity:0}}
 .rb{display:inline-block;width:36px;height:36px;background-image:url(${A}robots.png?v=${AV});background-repeat:no-repeat;image-rendering:pixelated;flex:none}
 .im .tm{font:800 30px Changa;color:#ffb400}
 .imend .rb{width:48px;height:48px}.imend .pl2{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #26307a55;text-align:start}.imend .pl2 b{flex:1}
@@ -152,7 +153,7 @@ const tileOk=(x,y,st)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);if(ty<0||t
   if(st&&st.sab&&st.sab.k==='doors'&&st.sab.until>Date.now()&&D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)&&!(ME&&inDoor(ME.x,ME.y)))return false;return true};
 const inDoor=(x,y)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);return D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)};
 const footOk=(x,y,st)=>tileOk(x-4,y,st)&&tileOk(x+4,y,st)&&tileOk(x-4,y-4,st)&&tileOk(x+4,y-4,st);
-let BV=0,BE=0,FSON=true,DEADSEEN=false,ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=0,CV=null,CTX=null,DK=null,DKX=null,LAST=0,SENT=0,SX=0,SY=0,BUSY=null,VISP=0,LASTSIG='',KS=null;
+let BV=0,BE=0,DEADSEEN=false,ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=0,CV=null,CTX=null,DK=null,DKX=null,LAST=0,SENT=0,SX=0,SY=0,BUSY=null,VISP=0,LASTSIG='',KS=null;
 const bEnd=st=>BV===st.v?BE:st.v+BRIEF;
 const myIdx=(r,st)=>Math.max(0,parts(st).indexOf(me()));
 function resetMe(r,st){const sp=D.spawn[myIdx(r,st)%D.spawn.length];if(!ME||ME.v!==st.v){POS={};DEADSEEN=false}ME={x:sp.x,y:sp.y,dir:1,mv:false,fr:0,v:st.v,mv2:st.mv||0};sendPos(true)}
@@ -257,17 +258,23 @@ function frame(){
   RAF=requestAnimationFrame(frame)}
 
 /* ---------- واجهة HUD والأزرار ---------- */
-let FSAN=[];
-function fsApply(root){root=root||$('#im');if(!root)return;root.classList.toggle('fs',FSON);document.documentElement.classList.toggle('imfs',FSON);
-  /* أي أب عنده transform/filter/animation بيخلّي position:fixed نسبي ليه بدل الشاشة — بنشيلها طول وقت اللعب */
-  if(FSON&&!FSAN.length)for(let e=root.parentElement;e&&e!==document.documentElement;e=e.parentElement){const cs=getComputedStyle(e);
-    if(cs.transform!=='none'||cs.filter!=='none'||(cs.backdropFilter&&cs.backdropFilter!=='none')||/transform|filter|perspective/.test(cs.willChange)||cs.perspective!=='none'||/paint|layout|strict|content/.test(cs.contain)||cs.animationName!=='none'){
-      FSAN.push([e,e.style.cssText]);const t=e.style;t.transform='none';t.filter='none';t.backdropFilter='none';t.willChange='auto';t.animation='none';t.contain='none';t.perspective='none'}}}
-function fsOff(){document.documentElement.classList.remove('imfs');FSAN.forEach(([e,c])=>{e.style.cssText=c});FSAN=[]}
-ACT.imfs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch{}};
+let FSAN=[],FSM='';try{FSM=localStorage.getItem('gz_imfs')||''}catch{}
+/* وضع العرض: fit = اللعبة بتملا اللي تحت الهيدر والريأكشنز (الشريط يفضل ظاهر) • full = ملء الشاشة كلها. تلقائي: لو المساحة صغيرة (موبايل أفقي) full */
+function fsMode(root){if(FSM==='full'||FSM==='fit')return FSM;const t=root?root.getBoundingClientRect().top:0;return innerHeight-Math.max(0,t)<360?'full':'fit'}
+function fsApply(root){root=root||$('#im');if(!root)return;const H=document.documentElement;
+  if(!root.classList.contains('fs')&&!FSAN.length)window.scrollTo(0,0);
+  const m=fsMode(root);root.classList.toggle('fs',m==='full');root.classList.toggle('fit',m==='fit');H.classList.toggle('imfs',m==='full');H.classList.toggle('imfit',m==='fit');
+  if(m==='full'){root.style.height='';
+    if(!FSAN.length)for(let e=root.parentElement;e&&e!==H;e=e.parentElement){const cs=getComputedStyle(e);
+      if(cs.transform!=='none'||cs.filter!=='none'||(cs.backdropFilter&&cs.backdropFilter!=='none')||/transform|filter|perspective/.test(cs.willChange)||cs.perspective!=='none'||/paint|layout|strict|content/.test(cs.contain)||cs.animationName!=='none'){
+        FSAN.push([e,e.style.cssText]);const t=e.style;t.transform='none';t.filter='none';t.backdropFilter='none';t.willChange='auto';t.animation='none';t.contain='none';t.perspective='none'}}}
+  else{FSAN.forEach(([e,c])=>{e.style.cssText=c});FSAN=[];root.style.height=Math.max(300,innerHeight-Math.max(0,root.getBoundingClientRect().top)-8)+'px'}}
+addEventListener('resize',()=>{const r=$('#im');if(r&&r.isConnected)fsApply(r)});
+function fsOff(){const H=document.documentElement;H.classList.remove('imfs','imfit');FSAN.forEach(([e,c])=>{e.style.cssText=c});FSAN=[]}
+ACT.imfs=()=>{const r=$('#im');FSM=fsMode(r)==='fit'?'full':'fit';try{localStorage.setItem('gz_imfs',FSM)}catch{}fsApply(r);try{if(FSM==='full'&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(FSM==='fit'&&document.fullscreenElement)document.exitFullscreen()}catch{}};
 function build(r,st){
   const root=$('#im');if(!root)return;
-  root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="ملء شاشة الجهاز (إخفاء شريط المتصفح)">⛶</button></div>
+  root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
   <div class="vw" id="imvw"><canvas id="imcv"></canvas><div class="tl" id="imtl"></div><div class="sab" id="imsab" hidden></div>
    <div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><div class="row2"><button class="ab s" id="imsl" data-a="imsab" data-k="lights" hidden>💡 إطفاء النور</button><button class="ab s" id="imsd" data-a="imsab" data-k="doors" hidden>🚪 قفل الأبواب</button></div>
    <div class="row2"><button class="ab k" id="imkill" data-a="imkill" hidden>🔪 اقتل</button><button class="ab s" id="imvent" data-a="imvent" hidden>🕳 تهوية</button></div>
@@ -332,7 +339,7 @@ let WK=null;
 function walk(on){if(on&&!(ctx.ac&&ctx.ac()))on=false;if(on&&!WK)WK=play('walk',{loop:true,v:.3});else if(!on&&WK){try{WK.s.stop()}catch{}WK=null}}
 
 /* ---------- المشاهد السينمائية ---------- */
-function scene(h,ms){const vw=$('#imvw');if(!vw)return;vw.querySelectorAll('.ks,.rv.t').forEach(e=>e.remove());const t=document.createElement('div');t.innerHTML=h;const e=t.firstElementChild;vw.append(e);CUT=Date.now()+ms;JOY.x=JOY.y=0;setTimeout(()=>e.remove(),ms+60)}
+function scene(h,ms){const vw=$('#imvw');if(!vw)return;vw.querySelectorAll('.ks').forEach(e=>e.remove());const t=document.createElement('div');t.innerHTML=h;const e=t.firstElementChild;vw.append(e);CUT=Date.now()+ms;JOY.x=JOY.y=0;setTimeout(()=>e.remove(),ms+60)}
 const KNIFE='<svg class="ksn" viewBox="0 0 44 16" width="70" height="26"><path d="M1 8 L27 1 L32 8 L27 13Z" fill="#e8f0ff" stroke="#9fb4ff" stroke-width="1"/><path d="M4 8 L26 3" stroke="#fff" stroke-width="1.2"/><rect x="30" y="4.5" width="12" height="7" rx="2" fill="#5a2a1a"/><rect x="29" y="3" width="3" height="10" fill="#c97a00"/></svg>';
 function killScene(r,st,k,v){const mine=k===me(),kc=st.col[k],vc=st.col[v];if(kc==null||vc==null)return;
   const nm=nameOf(r,mine?v:k);
@@ -342,9 +349,9 @@ function meetScene(r,st){const m=st.meet||{},body=!!m.b;
   scene(`<div class="ks mt"><div class="mtc"><div class="mtr">${rb(st.col[m.by]!=null?st.col[m.by]:0,80,0)}</div><div class="mtt">${body?'📢 جثة اتلاقت!':'🚨 اجتماع طارئ!'}</div><div class="mts">${esc(nameOf(r,m.by))} ${body?'بلّغ':'دوس الزرار'}</div></div></div>`,1600);snd('meet')}
 function roleHTML(r,st){const imp=isImp(st,me()),all=st.imp||[],h=($('#imvw')||{}).clientHeight||320,k=Math.max(2,Math.min(5,Math.round(h*.3/32))),sz=32*k;
   const mates=imp?all.filter(u=>u!==me()):[],nt=((st.tk&&st.tk[me()])||[]).length;
-  const dr=imp?Array.from({length:9},(_,i)=>`<i class="rvd" style="left:${6+i*11+(i%3)*2}%;--h:${8+(i*37%22)}cqh;animation-delay:${.2+(i*53%9)/10}s"></i>`).join(''):Array.from({length:14},(_,i)=>`<i class="rvp2" style="left:${4+i*7}%;animation-delay:${(i*37%20)/10}s"></i>`).join('');
+  const dr=imp?Array.from({length:9},(_,i)=>`<i class="rvd" style="left:${6+i*11+(i%3)*2}%;--h:calc(var(--u)*${8+(i*37%22)});animation-delay:${.2+(i*53%9)/10}s"></i>`).join(''):Array.from({length:14},(_,i)=>`<i class="rvp2" style="left:${4+i*7}%;animation-delay:${(i*37%20)/10}s"></i>`).join('');
   const mk=u=>`<div class="rvm k">${rb(st.col[u],sz,0)}<small>${esc(nameOf(r,u))}</small></div>`;
-  return `<div class="rv ${imp?'i':'c'}"><div class="rvx"></div><div class="rvv"></div>${dr}<div class="rvl">دورك في الجولة هو</div><div class="rvT">${imp?'مخادع':'بريء'}</div>
+  return `<div class="rolev ${imp?'i':'c'}" style="--u:${(h/100).toFixed(2)}px"><div class="rvx"></div><div class="rvv"></div>${dr}<div class="rvl">دورك في الجولة هو</div><div class="rvT">${imp?'مخادع':'بريء'}</div>
    <div class="rvs2">${mates[0]?mk(mates[0]):''}<div class="rvm">${imp?'':'<i class="rvsh"></i>'}${rb(st.col[me()],sz,0)}<small>${esc(nameOf(r,me()))}</small></div>${mates[1]?mk(mates[1]):''}</div>
    <div class="rvb2">${imp?'اقتل وخرّب… وما تتكشفش':'خلّص المهام واكشف المخادع'}</div>
    <div class="rvn">${imp?(mates.length?'🔪 زميلك: '+esc(mates.map(u=>nameOf(r,u)).join('، ')):'🔪 إنت المخادع الوحيد'):'🛡 فيه '+all.length+(all.length>1?' مخادعين':' مخادع')+' وسطكم • مهامك: '+nt}</div><div class="rvh"></div></div>`}
