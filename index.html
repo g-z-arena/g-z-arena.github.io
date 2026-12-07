@@ -149,6 +149,7 @@ main:has(#rzb)+.gzf{display:none}
 .gzf .br .lg2{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gzf .br .lg2 img{width:40px;height:40px;border-radius:11px;box-shadow:0 4px 16px #2f7bff55}
 .gzf .br b{font:800 20px Changa;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .gzf .br p{margin:0;font-size:13px;line-height:1.8;max-width:420px}
+.gzf .gh{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 16px;border-radius:12px;background:#0d1117;border:1px solid #30363d;color:#fff;text-decoration:none;font:700 13px Cairo,sans-serif;direction:ltr;transition:border-color .2s,transform .2s,box-shadow .2s}.gzf .gh:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 18px -8px var(--gold)}.gzf .gh .ms{color:var(--gold);font-size:1.1em}
 .gzf h4{margin:0 0 10px;color:#fff;font:700 14px Cairo}
 .gzf ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .gzf li a{color:var(--mut);text-decoration:none;font-size:13px;transition:color .2s,padding .2s}.gzf li a:hover{color:#fff;padding-inline-start:4px}
@@ -998,10 +999,10 @@ ACT.decinv=el=>deleteDoc(doc(db,'users',me(),'invites',el.dataset.v));
 /* ---------- الهيكل والراوتر ---------- */
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',shop:'🛍️',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',shop:'المتجر',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
-  const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[]),...(S.admin?['admin']:[])];
+  const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[])];
   $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
   <main id="view"></main>
-  <footer class="gzf"><div class="in"><div class="br"><div class="lg2">${LOGOH()}<b>GZ ARENA</b></div><p>منصّة ألعاب عربية: العب مع صحابك، اكسب نقاط، واتنافس على قايمة المتصدرين.</p></div>
+  <footer class="gzf"><div class="in"><div class="br"><div class="lg2">${LOGOH()}<b>GZ ARENA</b></div><p>منصّة ألعاب عربية: العب مع صحابك، اكسب نقاط، واتنافس على قايمة المتصدرين.</p><a class="gh" href="https://github.com/g-z-arena/g-z-arena.github.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.921.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Star us on GitHub</span><span class="ms">star</span></a></div>
   <div><h4>الموقع</h4><ul>${['home','games','leaderboard','events'].map(k=>`<li><a href="${pth(k)}">${NAVN[k]}</a></li>`).join('')}</ul></div>
   <div><h4>حسابك</h4><ul>${S.user?`<li><a href="${pth('profile')}">${NAVN.profile}</a></li><li><a href="${pth('shop')}">${NAVN.shop}</a></li>`:'<li><a href="#" data-a="authopen" data-v="login">تسجيل الدخول</a></li><li><a href="#" data-a="authopen" data-v="reg">إنشاء حساب</a></li>'}</ul></div></div>
   <div class="bt"><span>© ${new Date().getFullYear()} GZ Arena — كل الحقوق محفوظة</span><button class="up" onclick="scrollTo({top:0,behavior:'smooth'})">⬆ لفوق</button></div></footer>
@@ -1553,7 +1554,7 @@ async function viewProfile(uid){
     <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>${xpBar(p)}${mine?`<div class="muted">💰 رصيدك: <b>${gzT(gzBal(p))}</b> • <b>${bal(p)}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
     <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
-    <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button></div></div>
+    <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button>${mine&&S.admin?'<a class="btn ghost" href="/admin" style="text-decoration:none;border-color:#4c5bd6">⚙️ لوحة الأدمن</a>':''}</div></div>
   ${mine?unCardHTML(p)+'<div class="card" id="frc"></div>':'<div class="card center" id="frb"></div>'}
   <div class="card"><b>🏷️ الألقاب</b><div>${TITLES.map(t=>{const on=t.ok(p);return `<span class="badge ${on?'':'lock'}" title="${t.d}">${t.n}${on?'':' — '+t.d}</span>`}).join('')}</div></div>
   <div class="card"><b>🎮 أفضل 3 ألعاب</b>${st.top.map(([k,v],i)=>`<div class="item"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><span style="font-size:26px">${GI[k]}</span><div class="g"><b>${GN[k]}</b><div class="muted">${v.p} مرة لعب • ${WING.has(k)?(v.w||0)+' فوز':bestTxt(k,p)}</div></div></div>`).join('')||'<p class="muted">العب كام لعبة وهتظهر هنا ألعابك المفضلة</p>'}</div>
