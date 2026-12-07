@@ -1554,7 +1554,8 @@ const shAvail=x=>x.on!==false&&!shExpired(x)&&shLeft(x)>0;
 const packAv=x=>(x.av||[]).filter(v=>avFile(v)),shPk=(x,n)=>`<span class="pkg">${packAv(x).slice(0,n).map(v=>AVH(v)).join('')}</span>`;
 const shPrev=(x,p)=>x.type==='pack'?shPk(x,4):x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='color'?`<span class="nmc shnm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
 const shMini=x=>x.type==='pack'?`<span class="shp sm">${x.icon||'📦'}</span>`:x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
-const shItems=()=>Object.values(SHOPC).sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(+a.price||0)-(+b.price||0));
+const isPlaceholderAv=f=>/^ph-/i.test(String(f||'').split('/').pop());
+const shItems=()=>Object.values(SHOPC).filter(x=>!(x.type==='avatar'&&isPlaceholderAv(x.file))&&!(x.type==='pack'&&(x.av||[]).some(isPlaceholderAv))).sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(+a.price||0)-(+b.price||0));
 async function viewShop(){
   view().innerHTML=SK(1,'h')+SK(4);
   await warmShop(true);
