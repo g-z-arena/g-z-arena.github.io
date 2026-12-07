@@ -7,6 +7,10 @@ const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,paint,view,db,doc,col
 
 /* ---------- ثوابت ---------- */
 const A='/assets/impostor/',AV=2;
+/* ساعة موحّدة: ساعات الأجهزة ممكن تكون غلط (أيام/ساعات) فكانت العدّادات بتطلع أرقام ضخمة. بناخد الوقت الحقيقي من هيدر Date بتاع سيرفر الموقع ونصحّح بيه */
+let SKEW=0;const NOW=()=>Date.now()+SKEW;
+const syncClock=async()=>{try{const t0=Date.now(),r=await fetch(location.origin+'/?_t='+t0,{method:'HEAD',cache:'no-store'}),d=r.headers.get('date'),t1=Date.now();if(d){const sv=new Date(d).getTime();if(sv>0)SKEW=sv+(t1-t0)/2-t1}}catch{}};
+syncClock();setInterval(syncClock,300000);
 const KILL_R=30,REPORT_R=42,TASK_R=24,VENT_R=22,SAB_CD=38000,BRIEF=5000,MEET=45000,VOTE_AT=7000,RES=5500;
 const VIS={crew:100,imp:135,cDark:42,iDark:105};
 /* إعدادات الهوست (بتتثبّت في state.cfg أول الجولة) */
@@ -150,7 +154,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 /* ---------- حركة وتصادم ---------- */
 const tileOk=(x,y,st)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);if(ty<0||ty>=30||tx<0||tx>=48)return false;if(MASK[ty][tx]!=='1')return false;
   if(D.solids.some(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h))return false;
-  if(st&&st.sab&&st.sab.k==='doors'&&st.sab.until>Date.now()&&D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)&&!(ME&&inDoor(ME.x,ME.y)))return false;return true};
+  if(st&&st.sab&&st.sab.k==='doors'&&st.sab.until>NOW()&&D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)&&!(ME&&inDoor(ME.x,ME.y)))return false;return true};
 const inDoor=(x,y)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);return D.doors.some(d=>tx>=d.x&&tx<d.x+d.w&&ty>=d.y&&ty<d.y+d.h)};
 const footOk=(x,y,st)=>tileOk(x-4,y,st)&&tileOk(x+4,y,st)&&tileOk(x-4,y-4,st)&&tileOk(x+4,y-4,st);
 let BV=0,BE=0,DEADSEEN=false,ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=0,CV=null,CTX=null,DK=null,DKX=null,LAST=0,SENT=0,SX=0,SY=0,BUSY=null,VISP=0,LASTSIG='',KS=null;
@@ -170,7 +174,7 @@ function sendPos(force){const now=performance.now();if(!ME||!ctx.CR)return;
   if(ctx.CR.pv)return;
   const pl={x:Math.round(ME.x),y:Math.round(ME.y),vx:Math.round(vx),vy:Math.round(vy),d:ME.dir,m:ME.mv?1:0};
   if(RT&&RT.rid===ctx.CR.id){try{RT.ch.send({type:'broadcast',event:'p',payload:{u:me(),...pl}})}catch{}}
-  else if(RTFB)setDoc(doc(db,'rooms',ctx.CR.id,'pos',me()),{...pl,t:Date.now()}).catch(()=>{})}
+  else if(RTFB)setDoc(doc(db,'rooms',ctx.CR.id,'pos',me()),{...pl,t:NOW()}).catch(()=>{})}
 let UNS=null,PRID=null,RT=null,RTFB=false;
 /* مواقع اللاعبين بتتبعت عبر Supabase Realtime (Broadcast) — مؤقتة ومش بتتخزّن، فمفيش أي قراءة/كتابة على Firestore.
    لو Supabase ماتحمّلش بنرجع تلقائيًا للطريقة القديمة (Firestore). */
@@ -199,14 +203,14 @@ function unbind(){if(!KS)return;removeEventListener('keydown',KS[0]);removeEvent
 
 /* ---------- الرسم ---------- */
 const nameOf=(r,u)=>((r.players[u]||{}).name||'؟');
-function visR(st,ghost){const dark=st.sab&&st.sab.k==='lights'&&st.sab.until>Date.now();return Math.round((isImp(st,me())?(dark?VIS.iDark:VIS.imp):(dark?VIS.cDark:VIS.crew))*cf(st).vis)}
+function visR(st,ghost){const dark=st.sab&&st.sab.k==='lights'&&st.sab.until>NOW();return Math.round((isImp(st,me())?(dark?VIS.iDark:VIS.imp):(dark?VIS.cDark:VIS.crew))*cf(st).vis)}
 function frame(){
   if(!CV||!CV.isConnected||!D){RAF=0;walk(false);fsOff();return}
   const r=ctx.CR;if(!r||r.status!=='playing'||!r.state||!r.state.col){RAF=0;return}
   const st=r.state,now=performance.now(),dt=Math.min(.05,(now-LAST)/1000||.016);LAST=now;
   const vw=CV.clientWidth,vh=CV.clientHeight;if(CV.width!==vw||CV.height!==vh){CV.width=vw;CV.height=vh;DK.width=vw;DK.height=vh}
   if(!ME||ME.v!==st.v||(st.phase==='play'&&ME.mv2!==(st.mv||0)))resetMe(r,st);
-  const meDead=isDead(r,st,me()),inPlay=st.phase==='play'&&Date.now()>bEnd(st)&&!BUSY&&Date.now()>CUT;
+  const meDead=isDead(r,st,me()),inPlay=st.phase==='play'&&NOW()>bEnd(st)&&!BUSY&&NOW()>CUT;
   /* حركة */
   let ix=0,iy=0;if(inPlay){ix=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0)+JOY.x;iy=(KEYS.s||KEYS.arrowdown?1:0)-(KEYS.w||KEYS.arrowup?1:0)+JOY.y}
   let l=Math.hypot(ix,iy);ME.mv=l>0.12;walk(inPlay&&ME.mv&&!meDead);
@@ -219,7 +223,7 @@ function frame(){
   let cx=ME.x-lw/2,cy=ME.y-12-lh/2;cx=D.w<=lw?(D.w-lw)/2:Math.max(0,Math.min(D.w-lw,cx));cy=D.h<=lh?(D.h-lh)/2:Math.max(0,Math.min(D.h-lh,cy));
   const g=CTX;g.imageSmoothingEnabled=false;g.fillStyle='#05030c';g.fillRect(0,0,vw,vh);
   g.drawImage(MAP,0,0,D.w,D.h,-cx*Z,-cy*Z,D.w*Z,D.h*Z);
-  const S=(x,y)=>[(x-cx)*Z,(y-cy)*Z],t=Date.now();
+  const S=(x,y)=>[(x-cx)*Z,(y-cy)*Z],t=NOW();
   /* أبواب مقفولة */
   if(st.sab&&st.sab.k==='doors'&&st.sab.until>t){g.fillStyle='#8a0f24dd';D.doors.forEach(d=>{const[a,b]=S(d.x*16,d.y*16);g.fillRect(a,b,d.w*16*Z,d.h*16*Z);g.fillStyle='#ff5a70';g.fillRect(a,b+d.h*8*Z-2,d.w*16*Z,4);g.fillStyle='#8a0f24dd'})}
   /* مهامّي */
@@ -274,7 +278,7 @@ function fsOff(){const H=document.documentElement;H.classList.remove('imfs','imf
 ACT.imfs=()=>{const r=$('#im');FSM=fsMode(r)==='fit'?'full':'fit';try{localStorage.setItem('gz_imfs',FSM)}catch{}fsApply(r);try{if(FSM==='full'&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(FSM==='fit'&&document.fullscreenElement)document.exitFullscreen()}catch{}};
 function build(r,st){
   const root=$('#im');if(!root)return;
-  root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت">🔊</button><button class="btn ghost sm" data-a="imfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
+  root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
   <div class="vw" id="imvw"><canvas id="imcv"></canvas><div class="tl" id="imtl"></div><div class="sab" id="imsab" hidden></div>
    <div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><div class="row2"><button class="ab s" id="imsl" data-a="imsab" data-k="lights" hidden>💡 إطفاء النور</button><button class="ab s" id="imsd" data-a="imsab" data-k="doors" hidden>🚪 قفل الأبواب</button></div>
    <div class="row2"><button class="ab k" id="imkill" data-a="imkill" hidden>🔪 اقتل</button><button class="ab s" id="imvent" data-a="imvent" hidden>🕳 تهوية</button></div>
@@ -285,13 +289,13 @@ function build(r,st){
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
-  root.dataset.v=st.v;BV=st.v;BE=(Date.now()-st.v<30000)?Date.now()+BRIEF:0;ME=null;BUSY=null;fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
+  root.dataset.v=st.v;BV=st.v;BE=(NOW()-st.v<30000)?NOW()+BRIEF:0;ME=null;BUSY=null;fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
 const near=(x,y,rad)=>ME&&Math.hypot(ME.x-x,ME.y-y)<=rad;
 function nearestVictim(r,st){let best=null,bd=KILL_R;for(const u of aliveL(r,st)){if(u===me()||isImp(st,u))continue;const p=POS[u];if(!p||p.x==null)continue;const d=Math.hypot(p.x-ME.x,p.y-ME.y);if(d<bd){bd=d;best=u}}return best}
 function nearBody(st){for(const u of Object.keys(st.dead||{})){const d=st.dead[u];if(!d.g&&near(d.x,d.y,REPORT_R))return u}return null}
 function nearTask(st){const mine=(st.tk&&st.tk[me()])||[],dn=(st.td&&st.td[me()])||[];for(let k=0;k<mine.length;k++){if(dn.includes(k))continue;const t=D.tasks[mine[k]];if(near(t.x,t.y,TASK_R))return k}return -1}
 function hud(r,st){
-  if(!$('#imrole'))return;const meImp=isImp(st,me()),dead=isDead(r,st,me()),now=Date.now(),inPlay=st.phase==='play'&&now>bEnd(st)&&!BUSY&&now>CUT;
+  if(!$('#imrole'))return;const meImp=isImp(st,me()),dead=isDead(r,st,me()),now=NOW(),inPlay=st.phase==='play'&&now>bEnd(st)&&!BUSY&&now>CUT;
   if(dead&&!DEADSEEN&&st.phase==='play'){DEADSEEN=true;const dd=(st.dead||{})[me()]||{};if(BUSY){BUSY=null;OVK='';ovSet('','')}if(dd.by&&now-(dd.t||0)<8000)killScene(r,st,dd.by,me());toast('💀 اتقتلت! كمّل المهام كشبح عشان الأبرياء يكسبوا','bad')}
   const ro=$('#imrole');ro.className='role '+(dead?'ghost':meImp?'imp':'crew');ro.textContent=(st.pv?'🧪 ':'')+(dead?'👻 شبح — كمّل المهام!':meImp?'🔪 مخادع':'🛠 بريء');
   const nd=needN(r,st),dn=doneN(r,st);$('#improg').style.width=(nd?Math.round(dn/nd*100):0)+'%';$('#imrd').textContent=`مهام ${dn}/${nd}`;
@@ -300,7 +304,7 @@ function hud(r,st){
   const sb=$('#imsab'),sab=st.sab&&st.sab.until>now;if(sab&&SABSEEN!==st.sab.until){SABSEEN=st.sab.until;snd('sab')}sb.hidden=!sab;if(sab)sb.textContent=(st.sab.k==='lights'?'💡 النور مقطوع ':'🚪 الأبواب مقفولة ')+Math.ceil((st.sab.until-now)/1000)+'ث';
   const show=(id,on,dis,txt)=>{const b=$('#'+id);if(!b)return;b.hidden=!on;if(on){b.disabled=!!dis;if(txt)b.textContent=txt}};
   const body=inPlay&&!dead?nearBody(st):null,tk=inPlay?nearTask(st):-1;
-  const victim=inPlay&&meImp&&!dead?nearestVictim(r,st):null,kcd=Math.max(0,cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000)));
+  const victim=inPlay&&meImp&&!dead?nearestVictim(r,st):null,kcd=Math.min(cf(st).kcd,Math.max(0,cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000))));
   show('imuse',inPlay&&tk>=0,false);
   show('imkill',inPlay&&meImp&&!dead,!victim||kcd>0,kcd>0?`🔪 ${Math.ceil(kcd/1000)}`:'🔪 اقتل');
   const vv=D.vents.findIndex(v=>near(v.x,v.y,VENT_R));show('imvent',inPlay&&meImp&&!dead&&vv>=0,false);
@@ -339,7 +343,7 @@ let WK=null;
 function walk(on){if(on&&!(ctx.ac&&ctx.ac()))on=false;if(on&&!WK)WK=play('walk',{loop:true,v:.3});else if(!on&&WK){try{WK.s.stop()}catch{}WK=null}}
 
 /* ---------- المشاهد السينمائية ---------- */
-function scene(h,ms){const vw=$('#imvw');if(!vw)return;vw.querySelectorAll('.ks').forEach(e=>e.remove());const t=document.createElement('div');t.innerHTML=h;const e=t.firstElementChild;vw.append(e);CUT=Date.now()+ms;JOY.x=JOY.y=0;setTimeout(()=>e.remove(),ms+60)}
+function scene(h,ms){const vw=$('#imvw');if(!vw)return;vw.querySelectorAll('.ks').forEach(e=>e.remove());const t=document.createElement('div');t.innerHTML=h;const e=t.firstElementChild;vw.append(e);CUT=NOW()+ms;JOY.x=JOY.y=0;setTimeout(()=>e.remove(),ms+60)}
 const KNIFE='<svg class="ksn" viewBox="0 0 44 16" width="70" height="26"><path d="M1 8 L27 1 L32 8 L27 13Z" fill="#e8f0ff" stroke="#9fb4ff" stroke-width="1"/><path d="M4 8 L26 3" stroke="#fff" stroke-width="1.2"/><rect x="30" y="4.5" width="12" height="7" rx="2" fill="#5a2a1a"/><rect x="29" y="3" width="3" height="10" fill="#c97a00"/></svg>';
 function killScene(r,st,k,v){const mine=k===me(),kc=st.col[k],vc=st.col[v];if(kc==null||vc==null)return;
   const nm=nameOf(r,mine?v:k);
@@ -357,7 +361,7 @@ function roleHTML(r,st){const imp=isImp(st,me()),all=st.imp||[],h=($('#imvw')||{
    <div class="rvn">${imp?(mates.length?'🔪 زميلك: '+esc(mates.map(u=>nameOf(r,u)).join('، ')):'🔪 إنت المخادع الوحيد'):'🛡 فيه '+all.length+(all.length>1?' مخادعين':' مخادع')+' وسطكم • مهامك: '+nt}</div><div class="rvh"></div></div>`}
 
 function syncOverlays(r,st){
-  const now=Date.now(),meImp=isImp(st,me());
+  const now=NOW(),meImp=isImp(st,me());
   if(BUSY&&st.phase!=='play'){BUSY=null}
   if(st.phase==='meet'){const m=st.meet||{};if(MEETSEEN!==m.t0&&now-m.t0<4000){MEETSEEN=m.t0;meetScene(r,st)}return meetUI(r,st)}
   if(st.phase==='res')return resUI(r,st);
@@ -365,7 +369,7 @@ function syncOverlays(r,st){
   if(now<bEnd(st)){if(ROLESND!==st.v){ROLESND=st.v;snd(meImp?'imp':'crew')}ovSet(roleHTML(r,st),'brief'+st.v);return}
   ovSet('','')}
 function meetUI(r,st){
-  const m=st.meet||{},now=Date.now(),meDead=isDead(r,st,me()),myv=(m.vote||{})[me()],canVote=!meDead&&now>m.t0+VOTE_AT&&!myv,left=Math.max(0,Math.ceil((m.t0+MEET-now)/1000));
+  const m=st.meet||{},now=NOW(),meDead=isDead(r,st,me()),myv=(m.vote||{})[me()],canVote=!meDead&&now>m.t0+VOTE_AT&&!myv,left=Math.min(MEET/1000,Math.max(0,Math.ceil((m.t0+MEET-now)/1000)));
   const vk=JSON.stringify([Object.keys(m.vote||{}).sort(),!!myv,canVote,parts(st).map(u=>isDead(r,st,u)?1:0)]);
   const o=ovSet(`<div class="cd" style="max-width:520px"><div class="muted">${m.b?'📢 '+esc(nameOf(r,m.by))+' لقى جثة '+esc(nameOf(r,m.b)):'🚨 '+esc(nameOf(r,m.by))+' دوس زرار الطوارئ'}</div><h3>اجتماع — مين المخادع؟</h3>
     <div class="tm" id="imtm">${left}</div><div class="muted small">اتكلموا في الشات 💬 وبعدين صوّتوا${canVote||myv||meDead?'':' (التصويت يبدأ بعد لحظات)'}</div>
@@ -402,29 +406,29 @@ const chatO=(r,on)=>opt(r,'imchat','on')==='off'?{}:{'opts.chat':on?'on':'off'};
 function endO(o,r,res,why){const st=r.state;o['state.phase']='end';o['state.res']=res;o['state.why']=why;
   parts(st).forEach(u=>{if(r.players[u]){const win=(res==='imp')===isImp(st,u);o[`players.${u}.score`]=ctx.increment(win?100:20)}});return o}
 ACT.imkill=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;
-  const now=Date.now(),cd=cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000));if(cd>0)return;
+  const now=NOW(),cd=cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000));if(cd>0)return;
   const v=nearestVictim(r,st);if(!v)return;const p=POS[v],x=Math.round(p.x),y=Math.round(p.y);
   const o={['state.dead.'+v]:{x,y,t:now,by:me()},['state.lk.'+me()]:now},st2={...st,dead:{...(st.dead||{}),[v]:{x,y}}},w=winner(r,st2);
   if(w)endO(o,r,w,'kill');upd(o);ME.x=x;ME.y=y;killScene(r,st,me(),v)};
-function startMeet(by,b,extra={}){const r=ctx.CR,st=r.state,now=Date.now(),o={'state.phase':'meet','state.meet':{by,b:b||'',t0:now,vote:{}},...chatO(r,true),...extra};
+function startMeet(by,b,extra={}){const r=ctx.CR,st=r.state,now=NOW(),o={'state.phase':'meet','state.meet':{by,b:b||'',t0:now,vote:{}},...chatO(r,true),...extra};
   Object.keys(st.dead||{}).forEach(u=>{if(!st.dead[u].g)o['state.dead.'+u+'.g']=1});upd(o)}
 ACT.imrep=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||isDead(r,st,me()))return;const b=nearBody(st);if(!b)return;startMeet(me(),b)};
 ACT.imem=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||isDead(r,st,me())||(st.em&&st.em[me()]))return;if(!near(D.btn.x,D.btn.y,38))return;startMeet(me(),'',{['state.em.'+me()]:1})};
-ACT.imsab=el=>{const r=ctx.CR,st=r.state,now=Date.now();if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;if(now-(st.sabAt||0)<SAB_CD||(st.sab&&st.sab.until>now))return;
+ACT.imsab=el=>{const r=ctx.CR,st=r.state,now=NOW();if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;if(now-(st.sabAt||0)<SAB_CD||(st.sab&&st.sab.until>now))return;
   const k=el.dataset.k;upd({'state.sab':{k,until:now+(k==='lights'?22000:14000)},'state.sabAt':now})};
 ACT.imvent=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;const i=D.vents.findIndex(v=>near(v.x,v.y,VENT_R));if(i<0)return;const n=D.vents[(i+1)%D.vents.length];ME.x=n.x;ME.y=n.y;sendPos(true);snd('vent')};
-ACT.imvote=el=>{const r=ctx.CR,st=r.state,m=st.meet||{};if(st.phase!=='meet'||isDead(r,st,me())||(m.vote||{})[me()]||Date.now()<m.t0+VOTE_AT)return;
+ACT.imvote=el=>{const r=ctx.CR,st=r.state,m=st.meet||{};if(st.phase!=='meet'||isDead(r,st,me())||(m.vote||{})[me()]||NOW()<m.t0+VOTE_AT)return;
   const u=el.dataset.u;if(u!=='skip'&&(isDead(r,st,u)||!st.col[u]))return;upd({['state.meet.vote.'+me()]:u});sfx('tap')};
 
 /* ---------- منطق الهوست / الاحتياطي ---------- */
-const canRun=(r,at)=>r.host===me()||(Date.now()>at+3500&&me()===r.playerIds.find(u=>r.players[u]&&u!==r.host));
+const canRun=(r,at)=>r.host===me()||(NOW()>at+3500&&me()===r.playerIds.find(u=>r.players[u]&&u!==r.host));
 function resolveVote(r,st){
   const m=st.meet||{},al=aliveL(r,st),tally={};Object.entries(m.vote||{}).forEach(([u,t])=>{if(al.includes(u)&&t!=='skip')tally[t]=(tally[t]||0)+1});
   const skips=al.filter(u=>(m.vote||{})[u]==='skip'||!(m.vote||{})[u]).length,top=Object.entries(tally).sort((a,b)=>b[1]-a[1]);
   let ej='',tie=false;if(top.length){if(top[1]&&top[1][1]===top[0][1])tie=true;else if(top[0][1]>skips)ej=top[0][0]}
-  const o={'state.phase':'res','state.last':{ej,imp:ej?isImp(st,ej):false,tie,votes:m.vote||{},t:Date.now()}};if(ej)o['state.ej.'+ej]=1;return o}
+  const o={'state.phase':'res','state.last':{ej,imp:ej?isImp(st,ej):false,tie,votes:m.vote||{},t:NOW()}};if(ej)o['state.ej.'+ej]=1;return o}
 function tick(r){
-  const st=r.state,now=Date.now();if(!st||!st.col)return;
+  const st=r.state,now=NOW();if(!st||!st.col)return;
   if(st.phase==='end'){if(st.res==='crew'&&ENDSND!==st.v){ENDSND=st.v;snd('win')}if(st.pv)return;lock('imf'+r.id+st.v,()=>{const res=st.res,win=(res==='imp')===isImp(st,me());if(win){confetti(60);if(res!=='crew')sfx('win')}else if(res!=='crew')sfx('bad');
       if(RTFB)deleteDoc(doc(db,'rooms',r.id,'pos',me())).catch(()=>{});
       const meImp=isImp(st,me()),tasks=((st.td||{})[me()]||[]).length,kills=Object.values(st.dead||{}).filter(d=>d.by===me()).length;
@@ -457,7 +461,7 @@ const rndSpot=()=>{const k=Object.keys(D.rooms),rm=D.rooms[k[Math.floor(Math.ran
 const posOf=u=>u===me()?ME:(BOT[u]||POS[u]);
 function botsTick(r,st,dt){
   if(!st.pv||r.host!==me()||!ME)return;
-  const now=Date.now(),ps=parts(st);
+  const now=NOW(),ps=parts(st);
   ps.forEach((u,idx)=>{if(!isBot(r,u))return;
     let b=BOT[u];const sp=D.spawn[idx%D.spawn.length];
     if(!b||b.v!==st.v||b.m2!==(st.mv||0)){b=BOT[u]={x:sp.x,y:sp.y,dir:1,mv:false,fr:0,v:st.v,m2:st.mv||0,wait:0,doing:-1,goal:null,rep:0,gt:0}}
@@ -491,7 +495,7 @@ function botsTick(r,st,dt){
     p.x=p.tx=b.x;p.y=p.ty=b.y;p.vx=p.vy=0;p.dir=b.dir;p.mv=b.mv;p.at=performance.now();p.fr=b.fr});
 }
 function botsVote(r,st){
-  if(!st.pv||r.host!==me())return;const m=st.meet||{},now=Date.now(),al=aliveL(r,st),o={};
+  if(!st.pv||r.host!==me())return;const m=st.meet||{},now=NOW(),al=aliveL(r,st),o={};
   parts(st).forEach((u,i)=>{if(!isBot(r,u)||isDead(r,st,u)||(m.vote||{})[u])return;if(now<m.t0+VOTE_AT+1500+(i*1900)%6500)return;
     const others=al.filter(x=>x!==u),imp=isImp(st,u),pool=imp?others.filter(x=>!isImp(st,x)):others;
     o['state.meet.vote.'+u]=Math.random()<.3||!pool.length?'skip':pool[Math.floor(Math.random()*pool.length)]});
@@ -531,7 +535,7 @@ ACT.imnew=async()=>{const r=ctx.CR;await load();const o=ctx.promoteSpecs(r,{}),s
 let SETOPEN=false,LRAF=0,LLAST=0;
 const LB={x0:306,x1:462,y0:346,y1:438};
 const lobbyFull=r=>{const g=G.imp,host=r.host===me(),n=r.playerIds.filter(u=>r.players[u]).length,ready=n>=g.min;
-  return `<div class="im lb"><div class="lbt"><div class="lbc"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود">📋</button><button class="btn sm ghost" data-a="copylink" title="انسخ الرابط">🔗</button></div><div class="lbn${ready?' ok':''}">👥 ${n}/${g.max}${ready?' • جاهزين':' • محتاجين '+g.min+' على الأقل'}</div></div>
+  return `<div class="im lb"><div class="lbt"><div class="lbc"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود"><span class="ms">content_copy</span></button><button class="btn sm ghost" data-a="copylink" title="انسخ الرابط"><span class="ms">link</span></button></div><div class="lbn${ready?' ok':''}">👥 ${n}/${g.max}${ready?' • جاهزين':' • محتاجين '+g.min+' على الأقل'}</div></div>
   <div class="vw lvw"><canvas id="imlcv"></canvas><div class="lbh">${host?'إنت الهوست — ابدأ لما الكل يجهز':'مستني الهوست يبدأ الجولة…'}</div><div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div></div></div>
   <div class="lbb">${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button><button class="btn ghost" data-a="imsetp">⚙ تخصيص اللعبة</button>`:`<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p><button class="btn ghost" data-a="imsetp">⚙ إعدادات الجولة</button>`}</div>
   <div class="lbs"${SETOPEN?'':' hidden'}>${lobbyOpts(r)}</div></div>`};
@@ -581,7 +585,7 @@ Object.assign(G.imp,{
     else if(r.pv&&r.pvRole==='crew'&&imp.includes(me())){const bots=ids.filter(u=>u!==me()&&!imp.includes(u));imp=imp.map(u=>u===me()?bots[0]:u)}
     const col={},tk={};ids.forEach((u,i)=>{col[u]=cols[i];tk[u]=shuf(D.tasks.map((_,k)=>k)).slice(0,optv(r,'imtk')[2])});
     const cfg={tk:optv(r,'imtk')[2],kcd:optv(r,'imkc')[2],spd:optv(r,'imsp')[2],vis:optv(r,'imvi')[2]};
-    return{cfg,pv:r.pv?1:0,phase:'play',v:Date.now(),mv:0,rd:((r.state&&r.state.rd)||0)+1,imp,col,tk,td:{},dead:{},ej:{},em:{},lk:{},sab:{k:'',until:0},sabAt:0,meet:{},last:{},res:'',why:''}},
+    return{cfg,pv:r.pv?1:0,phase:'play',v:NOW(),mv:0,rd:((r.state&&r.state.rd)||0)+1,imp,col,tk,td:{},dead:{},ej:{},em:{},lk:{},sab:{k:'',until:0},sabAt:0,meet:{},last:{},res:'',why:''}},
   render(r){const st=r.state;
     if(st.phase==='end')return endHtml(r,st);
     if(!st.col||st.col[me()]==null)return '<div class="card center"><div class="lobi">🤖</div><h2 class="ch">👀 بتتفرج</h2><p class="muted">اللعبة شغالة… هتدخل مع الكل في الجولة الجاية</p></div>';
