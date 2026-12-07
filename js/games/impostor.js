@@ -156,11 +156,16 @@ let BV=0,BE=0,FSON=true,DEADSEEN=false,ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=
 const bEnd=st=>BV===st.v?BE:st.v+BRIEF;
 const myIdx=(r,st)=>Math.max(0,parts(st).indexOf(me()));
 function resetMe(r,st){const sp=D.spawn[myIdx(r,st)%D.spawn.length];if(!ME||ME.v!==st.v){POS={};DEADSEEN=false}ME={x:sp.x,y:sp.y,dir:1,mv:false,fr:0,v:st.v,mv2:st.mv||0};sendPos(true)}
+/* توفير قراءات/كتابات Firestore: بنبعت الموقع بس لما الحركة تتغيّر عن اللي الباقيين بيتوقّعوه (dead-reckoning):
+   ماشي في خط مستقيم = تقريبًا صفر كتابات، والباقيين بيكملوا الحركة بالسرعة. نبضة كل 20 ثانية بس. */
+let SV=null;
 function sendPos(force){const now=performance.now();if(!ME||!ctx.CR)return;
-  const moving=Math.hypot(ME.x-SX,ME.y-SY)>0.5;
-  if(!force&&!(moving&&now-SENT>650)&&now-SENT<3500)return;
-  SENT=now;SX=ME.x;SY=ME.y;
   const vx=ME.mv?(ME.vx||0):0,vy=ME.mv?(ME.vy||0):0;
+  if(!force){if(document.hidden&&SV)return;
+    if(SV){const dt=(now-SV.at)/1000,ex=SV.x+SV.vx*dt,ey=SV.y+SV.vy*dt,err=Math.hypot(ME.x-ex,ME.y-ey),dv=Math.hypot(vx-SV.vx,vy-SV.vy),since=now-SENT;
+      const moved=err>12||dv>34||(!!ME.mv!==!!SV.m);
+      if(!(moved&&since>600)&&since<20000)return}}
+  SENT=now;SV={x:ME.x,y:ME.y,vx,vy,m:ME.mv?1:0,at:now};
   setDoc(doc(db,'rooms',ctx.CR.id,'pos',me()),{x:Math.round(ME.x),y:Math.round(ME.y),vx:Math.round(vx),vy:Math.round(vy),d:ME.dir,m:ME.mv?1:0,t:Date.now()}).catch(()=>{})}
 let UNS=null,PRID=null;
 function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
@@ -213,7 +218,7 @@ function frame(){
   /* لاعبين */
   const fr=n=>Math.floor(n*9)%4+1;
   for(const u of parts(st)){if(u===me()||!r.players[u])continue;const p=POS[u];if(!p||p.tx==null)continue;
-    const ag=Math.min(.9,(performance.now()-p.at)/1000),tx=p.tx+p.vx*ag*(p.mv?1:0),ty=p.ty+p.vy*ag*(p.mv?1:0);
+    const ag=Math.min(4,(performance.now()-p.at)/1000),tx=p.tx+p.vx*ag*(p.mv?1:0),ty=p.ty+p.vy*ag*(p.mv?1:0);
     const k=Math.min(1,dt*9);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;if(p.mv)p.fr+=dt;
     const od=isDead(r,st,u),dd=Math.hypot(p.x-ME.x,p.y-ME.y);
     if(od){if(ghostV)sprite(st.col[u],5,p.x,p.y,p.dir,.5,nameOf(r,u),'#b9c8ff');continue}
@@ -535,7 +540,7 @@ function lframe(){const cv=$('#imlcv'),r=ctx.CR;
   const spr=(u,c,x,y,dir,mine)=>ents.push({y,f(){const[a,b]=S(x,y),bob=c===0?Math.sin(now/420+x)*.6*Z:0;g.save();if(dir<0){g.translate(a,0);g.scale(-1,1);g.drawImage(ROB,c*32,ids.indexOf(u)%8*32,32,32,-16*Z,b-30*Z+bob,32*Z,32*Z)}else g.drawImage(ROB,c*32,ids.indexOf(u)%8*32,32,32,a-16*Z,b-30*Z+bob,32*Z,32*Z);g.restore();
     const nm=(u===r.host?'👑 ':'')+nameOf(r,u);g.font=`700 ${Math.max(11,Z*5.2)}px Cairo`;g.textAlign='center';g.fillStyle='#000b';g.fillText(nm,a+1,b-33*Z+1);g.fillStyle=mine?'#8dffc8':'#fff';g.fillText(nm,a,b-33*Z)}});
   for(const u of ids){if(u===me())continue;const p=POS[u];if(!p||p.tx==null)continue;
-    const ag=Math.min(.9,(now-p.at)/1000),tx=p.tx+p.vx*ag*(p.mv?1:0),ty=p.ty+p.vy*ag*(p.mv?1:0),k=Math.min(1,dt*9);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;if(p.mv)p.fr+=dt;
+    const ag=Math.min(4,(now-p.at)/1000),tx=p.tx+p.vx*ag*(p.mv?1:0),ty=p.ty+p.vy*ag*(p.mv?1:0),k=Math.min(1,dt*9);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k;if(p.mv)p.fr+=dt;
     spr(u,p.mv?fr(p.fr):0,Math.max(LB.x0,Math.min(LB.x1,p.x)),Math.max(LB.y0,Math.min(LB.y1,p.y)),p.dir,false)}
   spr(me(),ME.mv?fr(ME.fr):0,ME.x,ME.y,ME.dir,true);
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
