@@ -1118,8 +1118,8 @@ function viewHome(){
 
 /* ---------- الغرف ---------- */
 function roomsLive(el){
-  listen(onSnapshot(query(collection(db,'rooms'),where('status','==','lobby'),where('priv','==',false),limit(15)),s=>{
-    const a=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.priv&&r.createdAt>Date.now()-6*3600e3&&G[r.game]);
+  listen(onSnapshot(query(collection(db,'rooms'),where('status','==','lobby'),where('pv','==',false),limit(15)),s=>{
+    const a=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.pv&&r.createdAt>Date.now()-6*3600e3&&G[r.game]);
     const rc=$('#rcnt');if(rc)rc.textContent=a.length;
     el.innerHTML=a.map(r=>`<div class="item"><span style="font-size:26px">${G[r.game].icon}</span><div class="g"><b>${G[r.game].name}</b><div class="muted">الهوست: ${esc(r.hostName)} • ${r.playerIds.length}/${G[r.game].max}</div></div><button class="btn sm" data-a="join" data-v="${r.id}">ادخل</button></div>`).join('')||'<p class="muted">مفيش غرف مفتوحة — اعمل غرفتك من صفحة الألعاب</p>'}));
 }
@@ -1129,16 +1129,20 @@ ACT.mk=el=>{const k=el.dataset.v;if(!G[k])return;
   <div class="mkc"><button class="btn lg gold" data-a="mkgo" data-v="${k}" data-p="0"><b>🌐 غرفة عامة</b><small>بتظهر لكل اللاعبين في «غرف مفتوحة»</small></button>
   <button class="btn lg" data-a="mkgo" data-v="${k}" data-p="1"><b>🔒 غرفة خاصة</b><small>مش بتظهر في القايمة — بالكود أو اللينك بس</small></button></div>`)};
 let MKBUSY=false;
-ACT.mkgo=async el=>{if(MKBUSY)return;MKBUSY=true;try{const k=el.dataset.v,priv=el.dataset.p==='1',u=S.user.uid;
-  const code=priv?String(100000+Math.random()*900000|0):String(1000+Math.random()*9000|0);
-  const r=await addDoc(collection(db,'rooms'),{game:k,code,priv,host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()});
-  if(priv)setDoc(doc(db,'roomCodes',code),{rid:r.id,t:Date.now()}).catch(()=>{});
-  $('#modal').innerHTML='';go('/room/'+r.id)}finally{MKBUSY=false}};
+const PVC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',pvCode=()=>Array.from({length:8},()=>PVC[Math.random()*PVC.length|0]).join('');
+ACT.mkgo=async el=>{if(MKBUSY)return;MKBUSY=true;try{const k=el.dataset.v,pv=el.dataset.p==='1',u=S.user.uid;
+  const base={game:k,pv,host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()};
+  let id;
+  if(pv){/* غرفة خاصة: رقم الغرفة نفسه هو الكود (8 حروف/أرقام) — مش بتظهر في أي قايمة */
+    for(let t=0;t<5&&!id;t++){const c=pvCode();if((await getDoc(doc(db,'rooms',c))).exists())continue;await setDoc(doc(db,'rooms',c),{...base,code:c});id=c}
+    if(!id)return toast('حاول تاني','bad')}
+  else id=(await addDoc(collection(db,'rooms'),{...base,code:String(1000+Math.random()*9000|0)})).id;
+  $('#modal').innerHTML='';go('/room/'+id)}finally{MKBUSY=false}};
 ACT.join=el=>{go('/room/'+el.dataset.v)};
-ACT.joinCode=async()=>{const c=$('#jc').value.trim();if(!c)return;
-  /* غرف خاصة: الكود بيتحوّل لرقم الغرفة من roomCodes (مفيش قايمة بيها) */
-  if(c.length>=6){try{const x=await getDoc(doc(db,'roomCodes',c));if(x.exists()){const rm=await getDoc(doc(db,'rooms',x.data().rid));if(rm.exists())return go('/room/'+rm.id)}}catch(e){console.error(e)}return toast('الكود ده مش صح','bad')}
-  const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),where('priv','==',false),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid)||x.data().status==='playing');if(!d)return toast('الكود ده مش صح','bad');go('/room/'+d.id)};
+ACT.joinCode=async()=>{const c=$('#jc').value.trim().toUpperCase();if(!c)return;
+  /* غرفة خاصة: الكود (8 حروف/أرقام) هو رقم الغرفة نفسه */
+  if(/^[A-Z2-9]{8}$/.test(c)){try{const x=await getDoc(doc(db,'rooms',c));if(x.exists())return go('/room/'+c)}catch(e){console.error(e)}return toast('الكود ده مش صح','bad')}
+  const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),where('pv','==',false),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid)||x.data().status==='playing');if(!d)return toast('الكود ده مش صح','bad');go('/room/'+d.id)};
 const pgBanner=()=>`<img src="assets/Banner1.webp" alt="GZ Arena — Gaming Hub" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='assets/Banner1.png'">`;
 function viewGames(){warmGames();warmAv();
   const nm=Object.values(G).filter(g=>!g.mix).length,nx=Object.values(G).filter(g=>g.mix).length,ns=SOLO.length;
@@ -1150,7 +1154,7 @@ function viewGames(){warmGames();warmAv();
     ${nx?`<div class="sec" data-k="mix"><h2>♟️ فردي وجماعي<span class="cnt">${nx}</span></h2></div><div class="gg" data-k="mix">${gameCards(false,'mix')}</div>`:''}
     <div class="sec" data-k="solo"><h2>🧠 تحديات فردية<span class="cnt">${ns}</span></h2></div><div class="gg" data-k="solo">${gameCards(false,'solo')}</div>
   </div>
-  <aside class="gside"><div class="card jn"><b>🔑 ادخل بكود غرفة</b><div class="row"><input id="jc" inputmode="numeric" placeholder="كود الغرفة (4 أو 6 أرقام)" maxlength="6" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
+  <aside class="gside"><div class="card jn"><b>🔑 ادخل بكود غرفة</b><div class="row"><input id="jc" placeholder="كود الغرفة (4 أرقام أو 8 للخاصة)" maxlength="8" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
   <div class="card rm"><b>🔴 الغرف المفتوحة</b><div id="rooms" class="list"></div></div></aside></div>`;
   roomsLive($('#rooms'));
   uiFx();
@@ -1322,7 +1326,7 @@ ACT.copycode=async()=>{if(!CR)return;if(await copyText(CR.code))toast('اتنس�
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me(),sp=isSpec(r),spN=(r.specIds||[]).filter(u=>r.players[u]).length;
   const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar,r.players[u].fr)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
-  const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${r.priv?"🔒 ":""}${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
+  const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${r.pv?"🔒 ":""}${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
   <div class="center" style="margin:8px 0">${pls}</div>${sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==="playing"?`<div class="center muted">👀 ${spN} متفرج</div>`:'')}<div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
   if(r.status==='playing'&&g.patch&&sig===SIG&&$('#rzb')){$('#rzt').innerHTML=top;if(!sp)g.patch(r);return}
@@ -1339,7 +1343,7 @@ const promoteSpecs=(r,o)=>{const sp=(r.specIds||[]).filter(u=>r.players[u]);
   if(sp.length){sp.forEach(u=>{o[`players.${u}.spec`]=deleteField();o[`players.${u}.score`]=0});o.playerIds=[...r.playerIds,...sp.filter(u=>!r.playerIds.includes(u))]}
   o.specIds=[];return o};
 ACT.tolobby=()=>{const o={status:'lobby',state:{}};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);return upd(promoteSpecs(CR,o))};
-ACT.delroom=async()=>{const id=CR.id;if(CR.priv)deleteDoc(doc(db,'roomCodes',CR.code)).catch(()=>{});await chatPurge(id);await deleteDoc(doc(db,'rooms',id));go('/games')};
+ACT.delroom=async()=>{const id=CR.id;await chatPurge(id);await deleteDoc(doc(db,'rooms',id));go('/games')};
 ACT.leave=async()=>{const r=CR,m=me(),spec=isSpec(r);go('/games');
   if(spec){await updateDoc(doc(db,'rooms',r.id),{[`players.${m}`]:deleteField(),specIds:arrayRemove(m)});return}
   const others=r.playerIds.filter(u=>u!==m&&r.players[u]&&!r.players[u].bot);
