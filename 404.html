@@ -9,7 +9,7 @@
    ولو غلط فعلًا بنعرض صفحة الـ 404 اللي تحت. */
 (function () {
   var p = location.pathname;
-  if (/^\/(home|games|room|leaderboard|events|shop|profile|admin|play|quiz|diag)(\/|$)/.test(p)) {
+  if (/^\/(home|games|room|leaderboard|events|shop|profile|admin|play|quiz|diag|sponsor)(\/|$)/.test(p)) {
     try { sessionStorage.setItem('gz_redirect', p + location.search + location.hash); } catch (e) {}
     document.documentElement.style.display = 'none';
     location.replace('/');
@@ -63,6 +63,8 @@ p{color:var(--mut);line-height:1.9;margin:0 0 14px;font-size:15px}
 .b:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 8px 22px #2f7bff33}
 .b.p{background:linear-gradient(135deg,var(--gold),#ff7a00);color:#070a1c;border:0;box-shadow:0 8px 26px #ff7a0055}
 .b.p:hover{box-shadow:0 10px 30px #ff7a0088}
+.b.sponsor{margin-top:16px;padding:8px 17px;border-color:#8b3dff88;background:linear-gradient(120deg,#24134d,#111838 58%,#25134d);color:#e8d8ff;font-size:13px;box-shadow:0 5px 18px #8b3dff22}
+.b.sponsor:hover{border-color:#c084fc;box-shadow:0 8px 24px #8b3dff55}.b.sponsor .heart{color:#d8a4ff;filter:drop-shadow(0 0 7px #a855f7aa)}
 .start{margin-top:26px;font:700 12px 'Courier New',monospace;color:var(--mut);letter-spacing:4px;animation:blink 1.2s steps(2) infinite;direction:ltr}
 .start a{color:var(--gold);text-decoration:none}
 @keyframes blink{50%{opacity:.25}}
@@ -81,6 +83,7 @@ p{color:var(--mut);line-height:1.9;margin:0 0 14px;font-size:15px}
   <h1>الصفحة دي خرجت من الساحة!</h1>
   <p>اللينك اللي فتحته مش موجود أو اتنقل. ممكن تكون الغرفة اتقفلت، أو الرابط فيه غلطة صغيرة.</p>
   <code class="path" id="path"></code>
+  <div><a class="b sponsor" href="/sponsor"><span class="heart" aria-hidden="true">💜</span> Sponsor Us</a></div>
   <div class="btns">
     <a class="b p" href="/">🏠 الرئيسية</a>
     <a class="b" href="/games">🎮 الألعاب</a>
