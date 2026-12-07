@@ -166,15 +166,31 @@ function sendPos(force){const now=performance.now();if(!ME||!ctx.CR)return;
       const moved=err>12||dv>34||(!!ME.mv!==!!SV.m);
       if(!(moved&&since>600)&&since<20000)return}}
   SENT=now;SV={x:ME.x,y:ME.y,vx,vy,m:ME.mv?1:0,at:now};
-  setDoc(doc(db,'rooms',ctx.CR.id,'pos',me()),{x:Math.round(ME.x),y:Math.round(ME.y),vx:Math.round(vx),vy:Math.round(vy),d:ME.dir,m:ME.mv?1:0,t:Date.now()}).catch(()=>{})}
-let UNS=null,PRID=null;
+  if(ctx.CR.pv)return;
+  const pl={x:Math.round(ME.x),y:Math.round(ME.y),vx:Math.round(vx),vy:Math.round(vy),d:ME.dir,m:ME.mv?1:0};
+  if(RT&&RT.rid===ctx.CR.id){try{RT.ch.send({type:'broadcast',event:'p',payload:{u:me(),...pl}})}catch{}}
+  else if(RTFB)setDoc(doc(db,'rooms',ctx.CR.id,'pos',me()),{...pl,t:Date.now()}).catch(()=>{})}
+let UNS=null,PRID=null,RT=null,RTFB=false;
+/* مواقع اللاعبين بتتبعت عبر Supabase Realtime (Broadcast) — مؤقتة ومش بتتخزّن، فمفيش أي قراءة/كتابة على Firestore.
+   لو Supabase ماتحمّلش بنرجع تلقائيًا للطريقة القديمة (Firestore). */
+const SB_URL='https://khkipdgajuvmjfznygkp.supabase.co',SB_KEY='sb_publishable_H3PkYSaYFS_9y-9sn0e3zQ_2zjAw2iP';
+function onPos(d){const u=d&&d.u;if(!u||u===me())return;const p=POS[u]||(POS[u]={x:d.x,y:d.y,fr:0});
+  p.tx=d.x;p.ty=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.at=performance.now();p.dir=d.d||1;p.mv=!!d.m}
+function rtOpen(rid){return import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm').then(m=>new Promise(res=>{
+    const sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:10}}});
+    const ch=sb.channel('gz-imp-'+rid,{config:{broadcast:{self:false}}});
+    ch.on('broadcast',{event:'p'},m=>onPos(m.payload)).on('broadcast',{event:'hi'},()=>{SV=null;sendPos(true)});
+    const to=setTimeout(()=>{try{sb.removeChannel(ch)}catch{}res(null)},7000);
+    ch.subscribe(stt=>{if(stt==='SUBSCRIBED'){clearTimeout(to);res({sb,ch,rid})}else if(stt==='CHANNEL_ERROR'||stt==='TIMED_OUT'){clearTimeout(to);res(null)}})})).catch(()=>null)}
+function fbListen(r){UNS=onSnapshot(collection(db,'rooms',r.id,'pos'),sn=>sn.docChanges().forEach(ch=>{const u=ch.doc.id;if(u===me())return;
+    if(ch.type==='removed'){delete POS[u];return}onPos({u,...ch.doc.data()})}),()=>{})}
 function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
-  UNS=onSnapshot(collection(db,'rooms',r.id,'pos'),sn=>sn.docChanges().forEach(ch=>{const u=ch.doc.id;if(u===me())return;
-    if(ch.type==='removed'){delete POS[u];return}
-    const d=ch.doc.data(),p=POS[u]||(POS[u]={x:d.x,y:d.y,fr:0});
-    p.tx=d.x;p.ty=d.y;p.vx=d.vx||0;p.vy=d.vy||0;p.at=performance.now();p.dir=d.d||1;p.mv=!!d.m}),()=>{});
+  if(!r.pv)rtOpen(r.id).then(rt=>{
+    if(PRID!==r.id){if(rt)try{rt.sb.removeChannel(rt.ch)}catch{}return}
+    if(rt){RT=rt;SV=null;try{rt.ch.send({type:'broadcast',event:'hi',payload:{}})}catch{}sendPos(true)}
+    else{RTFB=true;fbListen(r);SV=null;sendPos(true)}});
   listen(posStop)}
-function posStop(){if(UNS){try{UNS()}catch{}UNS=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}fsOff();unbind()}
+function posStop(){if(UNS){try{UNS()}catch{}UNS=null}if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}RTFB=false;PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}fsOff();unbind()}
 function bind(){if(KS)return;const dn=e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){KEYS[k]=1;if(k.startsWith('arrow'))e.preventDefault()}
     if(k==='e'){const b=$('#imuse');if(b&&!b.hidden)b.click()}if(k==='q'){const b=$('#imkill');if(b&&!b.hidden)b.click()}if(k==='r'){const b=$('#imrep');if(b&&!b.hidden)b.click()}};
   const up=e=>{delete KEYS[e.key.toLowerCase()]};KS=[dn,up];addEventListener('keydown',dn);addEventListener('keyup',up)}
@@ -403,7 +419,7 @@ function resolveVote(r,st){
 function tick(r){
   const st=r.state,now=Date.now();if(!st||!st.col)return;
   if(st.phase==='end'){if(st.res==='crew'&&ENDSND!==st.v){ENDSND=st.v;snd('win')}if(st.pv)return;lock('imf'+r.id+st.v,()=>{const res=st.res,win=(res==='imp')===isImp(st,me());if(win){confetti(60);if(res!=='crew')sfx('win')}else if(res!=='crew')sfx('bad');
-      deleteDoc(doc(db,'rooms',r.id,'pos',me())).catch(()=>{});
+      if(RTFB)deleteDoc(doc(db,'rooms',r.id,'pos',me())).catch(()=>{});
       const meImp=isImp(st,me()),tasks=((st.td||{})[me()]||[]).length,kills=Object.values(st.dead||{}).filter(d=>d.by===me()).length;
       return finalize('im'+r.id+st.v,{xp:Math.min(120,(win?(meImp?55:45):12)+tasks*5+kills*8),win,g:'imp',sc:(meImp?'مخادع':'بريء')+(win?' • فوز':'')})});return}
   if(!D)return;
