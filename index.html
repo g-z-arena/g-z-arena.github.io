@@ -207,7 +207,7 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 @keyframes flup{to{transform:translateY(-280px) scale(1.25);opacity:0}}
 .rx{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
 .rx button{background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:4px 12px;cursor:pointer;color:inherit}
-.rx button:active{transform:scale(.88)}.rx .ms{font-size:22px}
+.rx button:active{transform:scale(.88)}.rx .ms{font-size:22px}.rxe{font-size:22px;line-height:1.2;display:inline-block;min-width:1.2em;text-align:center}
 .lobi{font-size:58px}
 .plg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-width:92px;color:inherit;font-family:inherit;cursor:pointer}
@@ -1189,6 +1189,7 @@ function confetti(n=70){
   for(let i=0;i<n;i++){const p=document.createElement('i');p.style.cssText=`left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.7}s;animation-duration:${1.8+Math.random()*1.5}s;transform:rotate(${Math.random()*360}deg)`;box.append(p)}
   document.body.append(box);setTimeout(()=>box.remove(),4000);
 }
+const RXE={fire:'🔥',clap:'👏',laugh:'😂',wow:'🎉',sad:'😢',heart:'❤️'};
 const RX={fire:['local_fire_department','c-orange'],clap:['thumb_up','c-blue'],laugh:['sentiment_very_satisfied','c-gold'],wow:['celebration','c-pink'],sad:['sentiment_sad','c-cyan'],heart:['favorite','c-red']};
 function spawnFx(f){const e=document.createElement('div');e.className='fl';e.style.left=(8+Math.random()*78)+'%';const x=RX[f.k]||['star',''];e.innerHTML=`<span class="ms ${x[1]}">${x[0]}</span><span>${esc(f.n)}</span>`;document.body.append(e);sfx('pop');setTimeout(()=>e.remove(),2500)}
 ACT.react=el=>upd({fx:{u:me(),n:S.profile.name,k:el.dataset.v,t:Date.now()}});
@@ -1327,8 +1328,8 @@ ACT.copycode=async()=>{if(!CR)return;if(await copyText(CR.code))toast('اتنس�
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me(),sp=isSpec(r),spN=(r.specIds||[]).filter(u=>r.players[u]).length;
   const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar,r.players[u].fr)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
-  const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${r.pv?"🔒 ":""}${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
-  <div class="center" style="margin:8px 0">${pls}</div>${sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==="playing"?`<div class="center muted">👀 ${spN} متفرج</div>`:'')}<div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
+  const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${r.pv?"🔒 ":""}${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx" title="الصوت">${SFX_ON?'🔊':'🔇'}</button><button class="btn ghost sm" data-a="copylink" title="انسخ الرابط">🔗</button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
+  <div class="center" style="margin:8px 0">${pls}</div>${sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==="playing"?`<div class="center muted">👀 ${spN} متفرج</div>`:'')}<div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}" title="${k}"><span class="rxe">${RXE[k]||'👍'}</span></button>`).join('')}</div>`;
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
   if(r.status==='playing'&&g.patch&&sig===SIG&&$('#rzb')){$('#rzt').innerHTML=top;if(!sp)g.patch(r);return}
   SIG=sig;
@@ -2197,7 +2198,7 @@ ACT.cvadd=async()=>{
 
 /* ---------- /diag: فحص الصلاحيات على حساب اللاعب نفسه ---------- */
 function viewDiag(){
-  view().innerHTML=`<h2>🩺 فحص الصلاحيات</h2><p class="muted">بيجرّب العمليات الأساسية على حسابك (بغرفة تجريبية بتتمسح في الآخر) ويوريك أنهي عملية اتمنعت من قواعد Firestore.</p><button class="btn gold" data-a="diagrun">▶ شغّل الفحص</button><div id="dgo" class="card" style="margin-top:12px"><span class="muted">لسه ما اشتغلش</span></div>`}
+  view().innerHTML=`<h2>🩺 فحص الصلاحيات</h2><p class="muted">بيجرّب العمليات الأساسية على حسابك (غرفة تجريبية بتتمسح)، والمتجر، واتصال Supabase Realtime (إرسال واستقبال وزمن الرد).</p><button class="btn gold" data-a="diagrun">▶ شغّل الفحص</button><div id="dgo" class="card" style="margin-top:12px"><span class="muted">لسه ما اشتغلش</span></div>`}
 ACT.diagrun=async()=>{
   const out=[];let rid=null;const uid=me(),box=()=>document.getElementById('dgo');
   const log=(ok,name,e)=>{out.push(`<div class="item"><span style="font-size:20px">${ok?'✅':'❌'}</span><div class="g"><b>${name}</b>${e?`<div class="muted" dir="ltr">${esc(e.code||e.message||String(e))}</div>`:''}</div></div>`);if(box())box().innerHTML=out.join('')};
@@ -2216,8 +2217,24 @@ ACT.diagrun=async()=>{
       tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:uid,n:S.profile.name,a:S.profile.avatar,x:'diag',t:serverTimestamp(),s:seq})}));
     await run('مسح الغرفة التجريبية',async()=>{await chatPurge(rid);await deleteDoc(doc(db,'rooms',rid))});
   }
+  /* اختبار المتجر: قراءة المنتجات + معاملة (transaction) بنفس شكل الشراء بس من غير ما تغيّر حاجة */
+  await run('المتجر: قراءة المنتجات',async()=>{const q=await getDocs(query(collection(db,'shop'),limit(5)));if(q.empty)throw{message:'المتجر فاضي (دوس تهيئة الحزم من الأدمن)'}});
+  await run('المتجر: معاملة شراء تجريبية (من غير تغيير)',()=>runTransaction(db,async tx=>{
+    const ref=doc(db,'users',uid),s1=await tx.get(ref),q=await getDocs(query(collection(db,'shop'),limit(1)));
+    if(!s1.exists())throw{message:'حسابك مش موجود'};if(!q.empty)await tx.get(doc(db,'shop',q.docs[0].id));
+    tx.update(ref,{avatar:s1.data().avatar||S.profile.avatar})}));
+  /* اختبار Supabase Realtime: اتصال + إرسال + استقبال */
+  await run('Supabase: تحميل المكتبة',async()=>{window.__sbm=window.__sbm||await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'),new Promise((_,j)=>setTimeout(()=>j({message:'المكتبة ما اتحمّلتش في 8 ثواني (النت/حجب jsdelivr)'}),8000))])});
+  if(window.__sbm){
+    await run('Supabase: اتصال + إرسال واستقبال',()=>new Promise((res,rej)=>{
+      const sb=window.__sbm.createClient('https://khkipdgajuvmjfznygkp.supabase.co','sb_publishable_H3PkYSaYFS_9y-9sn0e3zQ_2zjAw2iP',{auth:{persistSession:false,autoRefreshToken:false}});
+      const ch=sb.channel('gz-test-'+Math.random().toString(36).slice(2),{config:{broadcast:{self:true}}});let t0=0;
+      const fin=(f,v)=>{clearTimeout(to);try{sb.removeChannel(ch)}catch{}f(v)};
+      const to=setTimeout(()=>fin(rej,{message:'مفيش رد خلال 8 ثواني — Realtime مش مفعّل أو الاتصال محجوب'}),8000);
+      ch.on('broadcast',{event:'t'},()=>{const ms=Math.round(performance.now()-t0);log(true,'Supabase: زمن الرد '+ms+'ms');fin(res)})
+        .subscribe(st=>{if(st==='SUBSCRIBED'){t0=performance.now();ch.send({type:'broadcast',event:'t',payload:{a:1}})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')fin(rej,{message:'حالة القناة: '+st})})}))}
   const bad=out.filter(x=>x.includes('❌')).length;
-  if(box())box().innerHTML+=`<p class="${bad?'':'muted'}" style="margin-top:10px">${bad?'⚠️ '+bad+' عملية اتمنعت — ابعتلي صورة من النتيجة دي.':'🎉 كل العمليات اشتغلت.'}</p>`};
+  if(box())box().innerHTML+=`<p class="${bad?'':'muted'}" style="margin-top:10px">${bad?'⚠️ '+bad+' عملية فشلت — ابعتلي صورة من النتيجة دي. (لو الكود resource-exhausted يبقى حصة Firestore اليومية خلصت وبتتجدد تلقائي)':'🎉 كل العمليات اشتغلت.'}</p>`};
 </script>
 </body>
 </html>
