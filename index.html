@@ -376,6 +376,38 @@ body.ac-copy .nocopy{-webkit-user-select:text;user-select:text;-webkit-touch-cal
 .av2 .aimg{width:100%;height:100%;border-radius:24px}
 .pav .aimg{width:1.4em;height:1.4em}
 .pc-av #bigav{display:grid;place-items:center;width:100%;height:100%}.pc-av .aimg{width:100%;height:100%;vertical-align:top}
+
+/* ===== تصميم كارت اللاعب (v2) ===== */
+.pcard{border:0;padding:20px 16px 18px;border-radius:28px;background:linear-gradient(160deg,#0d1450,#26105f 52%,#070a1c);box-shadow:0 14px 50px #00000066,0 0 46px color-mix(in srgb,var(--pc1,#8b3dff) 38%,transparent)}
+.pcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang),var(--pc1,#ffb400),transparent 28%,var(--pc2,#8b3dff),transparent 68%,var(--pc1,#ffb400));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:frang 7s linear infinite;pointer-events:none}
+.pc-glow{background:radial-gradient(circle,color-mix(in srgb,var(--pc1,#8b3dff) 45%,transparent),transparent 70%)}
+.pc-grid{position:absolute;inset:0;pointer-events:none;opacity:.5;background:linear-gradient(#ffffff08 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000,transparent 62%);mask:linear-gradient(#000,transparent 62%)}
+.pcard>*:not(.pc-glow):not(.pc-grid){position:relative}
+.pc-brand{background:linear-gradient(90deg,var(--pc1,#ffb400),var(--pc2,#ff7a00));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pc-av{width:116px;height:116px;margin:16px auto 10px;border:0;background:transparent;box-shadow:none}
+.pc-av #bigav{border-radius:50%;background:#111838;width:100%;height:100%;box-shadow:0 0 30px color-mix(in srgb,var(--pc1,#ffb400) 55%,transparent)}
+.pc-ring{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.pc-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.pc-ring .bg{stroke:#ffffff1c}
+.pc-ring .fg{stroke:var(--pc1,#ffb400);filter:drop-shadow(0 0 5px var(--pc1,#ffb400));animation:pcring 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pcring{from{stroke-dasharray:0 100}}
+.pc-av i{bottom:-8px;inset-inline-end:-8px;min-width:38px;height:38px;border-radius:12px;transform:rotate(45deg);background:linear-gradient(135deg,var(--pc1,#ffb400),var(--pc2,#ff7a00));border:3px solid #0b1140;box-shadow:0 4px 14px #0008}
+.pc-av i{font-size:0}.pc-av i::after{content:attr(data-l);font:800 16px Changa;transform:rotate(-45deg);color:#070a1c}
+.pc-name{font-size:28px;text-shadow:0 2px 14px #0008}
+.pc-un{display:inline-block;margin:0 0 6px;padding:2px 12px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff1f;color:#dfe6ff;font:700 13px Changa}
+.pc-title{background:linear-gradient(90deg,var(--pc1,#ffb400),var(--pc2,#ff7a00));box-shadow:0 4px 16px color-mix(in srgb,var(--pc1,#ffb400) 40%,transparent)}
+.pc-xp{max-width:360px;margin:8px auto 0}
+.pc-xpt{display:flex;justify-content:space-between;gap:8px;font:700 11px Cairo;color:var(--mut);margin-bottom:4px}.pc-xpt span:nth-child(2){color:#fff}
+.pc-xp .bar{height:9px;border-radius:99px;background:#ffffff14;overflow:hidden}.pc-xp .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--pc1,#ffb400),var(--pc2,#ff7a00));box-shadow:0 0 10px var(--pc1,#ffb400)}
+.pc-bal{margin-top:8px;font-size:13px;color:var(--mut)}
+.pc-stats{gap:10px;margin:16px 0 12px}
+.pc-stats div{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffffff0f,#ffffff05);border:1px solid #ffffff18;border-radius:16px;padding:10px 4px 9px;backdrop-filter:blur(4px)}
+.pc-stats div::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--pc1,#ffb400),transparent)}
+.pc-stats em{display:block;font-style:normal;font-size:16px;margin-bottom:2px}
+.pc-stats b{font-size:21px;background:linear-gradient(180deg,#fff,var(--pc1,#ffb400));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pc-since{font:600 11px Cairo;color:var(--mut);margin-bottom:10px;letter-spacing:.4px}
+@media(max-width:380px){.pc-stats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.pcard::before,.pc-ring .fg{animation:none!important}}
 .avt{font:700 14px Changa;color:var(--gold);margin:12px 0 4px}
 .avi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
 .avi button{background:#0a0f2a;border:1px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;color:var(--text);font:600 11px Cairo;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -1903,12 +1935,16 @@ async function viewProfile(uid){
   const mo=Object.entries(p.monthly||{}).filter(([k,v])=>/^m\d{6}$/.test(k)&&v).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,6).reverse();
   const cur=(p.monthly||{})[MK()]||{},mx=Math.max(1,...mo.map(([,v])=>+v.xp||0));
   const wr=[...WING].filter(k=>g[k]?.p).map(k=>{const v=g[k],r=Math.round((v.w||0)/v.p*100);return `<div class="wr"><span>${GI[k]} ${GN[k]}</span><div class="bar"><i style="width:${r}%"></i></div><b>${r}%</b><em>${v.w||0}/${v.p}</em></div>`}).join('');
-  view().innerHTML=`<div class="pcard"><div class="pc-glow"></div>
+  const pcT=l>=50?['#ff4d9a','#ffb400']:l>=30?['#c18bff','#4f6cff']:l>=15?['#2f7bff','#00e5ff']:l>=5?['#00e5ff','#2ee59d']:['#c8d0e0','#8d97b0'],
+    pcB=lvlBase(l),pcN=lvlBase(l+1),pcP=Math.max(0,Math.min(1,((p.xp||0)-pcB)/Math.max(1,pcN-pcB))),
+    pcSince=+p.createdAt?new Date(+p.createdAt).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}):'';
+  view().innerHTML=`<div class="pcard" style="--pc1:${pcT[0]};--pc2:${pcT[1]}"><div class="pc-glow"></div><div class="pc-grid"></div>
     <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
-    <div class="pc-av"><span id="bigav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><i>${l}</i></div>
-    <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>${xpBar(p)}${mine?`<div class="muted">💰 رصيدك: <b>${gzT(gzBal(p))}</b> • <b>${bal(p)}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
-    <div class="pc-stats"><div><b>${p.played||0}</b>ألعاب</div><div><b>${p.wins||0}</b>انتصارات</div><div><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><b>${p.xp||0}</b>XP</div></div>
-    ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}
+    <div class="pc-av"><svg class="pc-ring" viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="60"/><circle class="fg" cx="66" cy="66" r="60" pathLength="100" stroke-dasharray="${(pcP*100).toFixed(1)} 100"/></svg><span id="bigav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><i data-l="${l}">${l}</i></div>
+    <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>
+    <div class="pc-xp"><div class="pc-xpt"><span>Lv ${l}</span><span>${p.xp||0} / ${pcN} XP</span><span>Lv ${l+1}</span></div><div class="bar"><i style="width:${Math.round(pcP*100)}%"></i></div></div>${mine?`<div class="pc-bal">💰 رصيدك: <b>${gzT(gzBal(p))}</b> • <b>${bal(p)}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
+    <div class="pc-stats"><div><em>🎮</em><b>${p.played||0}</b>ألعاب</div><div><em>🏆</em><b>${p.wins||0}</b>انتصارات</div><div><em>🎯</em><b>${st.rate==null?'—':st.rate+'%'}</b>معدل الفوز</div><div><em>⭐</em><b>${p.xp||0}</b>XP</div></div>
+    ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}${pcSince?`<div class="pc-since">عضو من ${pcSince}</div>`:''}
     <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button>${mine&&S.admin?'<a class="btn ghost" href="/admin" style="text-decoration:none;border-color:#4c5bd6">⚙️ لوحة الأدمن</a>':''}</div></div>
   ${mine?unCardHTML(p)+'<div class="card" id="frc"></div>':'<div class="card center" id="frb"></div>'}
   ${clWrap('ti','🏷️ الألقاب',`<span class="chip">${TITLES.filter(t=>t.ok(p)).length}/${TITLES.length}</span>`,`<div>${TITLES.map(t=>{const on=t.ok(p);return `<span class="badge ${on?'':'lock'}" title="${t.d}">${t.n}${on?'':' — '+t.d}</span>`}).join('')}</div>`)}
