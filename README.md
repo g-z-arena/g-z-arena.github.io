@@ -136,8 +136,9 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - **Achievements** — unlock badges through milestones.
 - **Player Statistics** — track scores and performance.
 - **GZ Coins & Shop** — swap XP for **GZ**, the site’s official currency (10 XP = 1 GZ), and spend it on frames, titles, name colors and avatars. Limited-time sales and stock are supported.
-- **Friends & Invites** — add friends and invite them straight into a room.
+- **Friends & Invites** — add friends, review incoming/outgoing requests, view friends in a compact avatar grid in the Android app, and invite them straight into a room.
 - **Leaderboards** — top 13 per board, plus your own rank (e.g. #18) if you are outside the top.
+- **Expanded Cosmetics Shop** — 36 additional cosmetic items across avatar frames, player titles and name colors, alongside the existing avatar bundles and limited-time offers.
 - **Private Rooms** — pick *public* or *private* when creating a room. Private rooms are never listed; players join with an 8-character code or the room link.
 - **Events & Tournaments** — participate in community activities.
 - **Admin Dashboard** — manage content, games, events, the shop, anti-cheat limits, and view usage statistics (daily players, games played, shop and GZ economy).
@@ -159,7 +160,9 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - Clear game navigation and player progression.
 - Interactive elements and dynamic game experiences.
 - Unified in-code SVG icon set (`js/icons.js`) — no dependency on an external icon font; nav icons are inlined in `index.html`.
-- Polished header (gradient accent line, active-page indicator), a responsive footer with a **Star us on GitHub** button, and a floating back-to-top button.
+- Polished header (gradient accent line, active-page indicator), a responsive footer with **Sponsor Us 💜**, **Star us on GitHub ⭐**, and **Download App 📲** actions, plus a floating back-to-top button.
+- Footer download always points to the latest published Android APK release; administrators can monitor release download counts in the statistics dashboard.
+- Centered footer attribution linking to the project developer.
 - Bottom navigation on mobile with consistent icons and a per-icon animation (respects *reduced motion*).
 - The admin link lives in the admin's own profile page instead of the public header.
 
@@ -280,30 +283,62 @@ The core of the frontend lives in `index.html`; each game is a lazy-loaded modul
 
 ## 📱 Android app (APK)
 
-The site is wrapped as a real native Android app with **Capacitor** — web files are **bundled inside the APK** (Firebase/Supabase libraries and fonts are vendored locally), so the app opens instantly and works offline.
+GZ Arena is also distributed as a native Android app built with **Capacitor 6**. The website is packaged inside the APK rather than loaded from the live website. The build bundles Firebase and Supabase locally, downloads and vendors the Cairo/Changa and Material Symbols fonts, and includes the native bridge. This keeps the app independent of the browser address bar and lets supported features run without an internet connection.
 
-**Offline mode** (no internet): solo games (Snake, Reaction, Typing, Quiz) and local chess (vs bot / pass-and-play) work; sign-in, rooms, leaderboards, events and the shop need internet and show a friendly “needs internet” screen. Results played offline by a signed-in player are saved on the device and **synced automatically** when the connection returns.
+**[⬇ Download the latest GZ Arena APK](https://github.com/g-z-arena/g-z-arena.github.io/releases/latest/download/GZ-Arena.apk)** — this stable URL always targets the latest published GitHub Release (the APK asset is named `GZ-Arena.apk`). The website footer's **Download App** button uses the same latest-release destination.
 
-**Native features:** splash screen, status-bar styling, haptics (button taps, win/lose), Android back-button handling, network detection, share sheet.
+### Offline support
 
-### Build the APK (GitHub Actions)
-1. Add these repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Create a keystore once with `keytool -genkeypair -v -keystore gz.keystore -alias gzarena -keyalg RSA -keysize 2048 -validity 12000` and encode it with `base64 -w0 gz.keystore`. **Keep the keystore backed up — updates must be signed with the same key. Never commit it.**
-2. Run **Actions → Build Android APK → Run workflow** (or push a tag like `app-v1.0.0`).
-3. Download `GZ-Arena.apk` from the generated **Release** (or the run's artifact) and install it.
+When the device has no internet connection:
+- **Available offline:** solo Snake, Reaction Test, Typing Challenge and Gamer Quiz, plus local chess (vs bot / pass-and-play).
+- **Requires internet:** sign-in, online rooms, leaderboards, events, the shop and other account-backed features. The app displays an offline/connection state for online features.
+- Results played offline by a signed-in player are stored on the device and synced automatically when the connection returns.
 
-Without the secrets the workflow still builds a *debug-signed* APK (fine for testing, but it can't update an app installed from a differently signed APK).
+### Native features and app settings
 
-### Files
+The Android app includes:
+- Native splash screen and Android status-bar styling.
+- Haptic feedback for button interactions and win/lose events; it can be switched off.
+- Android back-button handling and a native share sheet for sharing rooms and player profiles.
+- Network-state detection and an offline notice.
+- A dedicated **App Settings** panel (gear icon) with controls for vibration, keeping the screen awake during games/rooms, immersive full-screen gameplay, and a daily local reminder with a configurable time.
+- App version/build information and manual update checking. The app also checks for a newer GitHub Release periodically (at most once per day) and notifies the player when an update is available.
+- A profile experience adapted for the app, including collapsible profile sections, a compact friends avatar grid, and an improved avatar picker. Avatar loading also retries failed image requests and avoids leaving blank image slots.
+
+### Build and publish the APK (GitHub Actions)
+
+1. Add these repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+2. Create a signing keystore once, for example:
+   ```bash
+   keytool -genkeypair -v -keystore gz.keystore -alias gzarena -keyalg RSA -keysize 2048 -validity 12000
+   base64 -w0 gz.keystore
+   ```
+   **Back up the keystore securely. Every update to an installed release must use the same signing key. Never commit the keystore or its passwords.**
+3. Run **Actions → Build Android APK → Run workflow**. The workflow can publish a GitHub Release, or build an artifact only. Alternatively, push a version tag such as `app-v1.0.4` to trigger a release build.
+4. Download `GZ-Arena.apk` from the generated Release or workflow artifact and install it on an Android device.
+
+If signing secrets are absent, the workflow creates a **debug-signed** APK for testing. It cannot update an app installed with a differently signed release APK. For public distribution and seamless in-place updates, configure the release signing secrets first.
+
+### App download statistics
+
+The admin dashboard's **Statistics** tab reads APK download counts from the repository's GitHub Releases and displays the total and per-release counts. These are GitHub asset download counts, not unique-player or install counts. The footer download button follows the latest release automatically, so its URL does not need to be changed for each version.
+
+### Android build files
+
 ```text
-capacitor.config.json   # app id, splash/status-bar settings
-package.json            # Capacitor + build deps
-app/build-www.mjs       # copies the site to www/, bundles Firebase/Supabase/native bridge, vendors fonts
-app/native.js           # native bridge (splash, haptics, back button, network) → window.GZN
-app/patch-android.mjs   # version code/name + release signing in the generated Gradle project
-resources/              # icon + splash source images (generated into all Android sizes by @capacitor/assets)
-.github/workflows/android.yml
+capacitor.config.json         # Android app ID, app name, splash/status-bar/notification settings
+package.json                  # Capacitor plugins and build dependencies
+app/build-www.mjs             # prepares www/, bundles Firebase/Supabase/native bridge, vendors fonts
+app/firebase-entry.js         # Firebase bundle entry point
+app/supabase-entry.js         # Supabase bundle entry point
+app/native.js                 # native bridge: splash, haptics, notifications, wake lock, share, updates
+app/patch-android.mjs         # version code/name and optional release signing
+resources/                    # app icon and splash source images
+resources/ic_stat_icon.png    # Android notification small icon
+.github/workflows/android.yml # automated APK build and GitHub Release publishing
 ```
-> Add `localhost` to Firebase Authentication → Settings → Authorized domains (the app runs on `https://localhost`), and make sure the Firebase Web API key has no HTTP-referrer restriction that blocks it.
+
+> Add `localhost` to Firebase Authentication → Settings → Authorized domains (the app runs on `https://localhost`) and ensure the Firebase Web API key restrictions allow the app's localhost origin.
 
 ---
 
