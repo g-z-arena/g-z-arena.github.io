@@ -1019,7 +1019,26 @@ if(firebaseConfig.apiKey.startsWith('PASTE')){
   </ol></div></main>`;
   throw new Error('firebase not configured');
 }
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+/* ===== تعدد الحسابات: كل حساب له "خانة" (slot) بجلسة Firebase مستقلة على نفس الجهاز، والتبديل = تغيير الخانة النشطة وإعادة تحميل ===== */
+const ACCK='gz_accs',SLK='gz_slot',MAXACC=5;
+const slotName=n=>String(n)==='0'?'[DEFAULT]':'acc'+n;
+const accGet=()=>{try{const a=JSON.parse(localStorage.getItem(ACCK)||'{}');return a&&typeof a==='object'?a:{}}catch{return{}}};
+const accPut=a=>{try{localStorage.setItem(ACCK,JSON.stringify(a))}catch{}};
+const SLOT=(()=>{try{const v=localStorage.getItem(SLK);return /^\d{1,2}$/.test(v||'')?v:'0'}catch{return'0'}})();
+const app=initializeApp(firebaseConfig,slotName(SLOT)),auth=getAuth(app),db=getFirestore(app);
+function accSave(){const u=S.user,p=S.profile;if(!u||!p||p.guest)return;const a=accGet(),n=String(p.name||u.displayName||u.email||'لاعب').slice(0,24),old=a[SLOT]||{};
+  if(old.uid===u.uid&&old.name===n&&old.avatar===(p.avatar||'')&&old.email===(u.email||''))return;a[SLOT]={uid:u.uid,name:n,avatar:p.avatar||'',email:u.email||''};accPut(a)}
+function accSwitchTo(slot){try{localStorage.setItem(SLK,String(slot))}catch{}location.href='/'}
+function accModal(){const a=accGet(),ks=Object.keys(a).sort((x,y)=>x-y);
+  amodal(`<h3 style="margin:0 0 4px">🔄 حساباتي على الجهاز</h3><div class="muted" style="margin-bottom:8px">بدّل بين حساباتك بضغطة من غير ما تكتب الباسورد تاني.</div>
+  <div class="list">${ks.map(k=>{const x=a[k],cur=k===SLOT;return `<div class="item"><span class="fav">${AVH(x.avatar||'😎')}</span><div class="g"><b>${esc(x.name)}</b><div class="muted" dir="ltr" style="text-align:start;font-size:12px">${esc(x.email||'')}</div></div>${cur?'<span class="chip">الحالي ✓</span>':`<button class="btn sm gold" data-a="accgo" data-v="${k}">بدّل</button><button class="btn sm ghost" data-a="accrm" data-v="${k}" title="شيل الحساب من الجهاز" aria-label="شيل">✕</button>`}</div>`}).join('')}</div>
+  ${ks.length<MAXACC?'<button class="btn ghost" data-a="accadd" style="width:100%;margin-top:10px">➕ إضافة حساب تاني</button>':'<div class="muted" style="margin-top:8px">وصلت للحد الأقصى ('+MAXACC+' حسابات)</div>'}`)}
+ACT.accsw=()=>{accSave();accModal()};
+ACT.accgo=el=>{const k=el.dataset.v;if(!accGet()[k])return;try{sessionStorage.setItem('gz_accchk',k)}catch{}accSwitchTo(k)};
+ACT.accadd=()=>{const a=accGet();let k=1;while(a[String(k)]||String(k)===SLOT)k++;if(k>=MAXACC+5)return;try{sessionStorage.setItem('gz_addacc','1')}catch{}accSwitchTo(k)};
+ACT.accrm=async el=>{const k=el.dataset.v,a=accGet();if(!a[k]||k===SLOT)return;if(!await gzConfirm('تشيل حساب "'+a[k].name+'" من الجهاز؟ هتحتاج تسجّل دخوله بالباسورد تاني.',{icon:'🗑️',danger:true,ok:'شيله'}))return;
+  try{const ex=initializeApp(firebaseConfig,slotName(k)),xa=getAuth(ex);await xa.authStateReady();await signOut(xa)}catch(e){console.warn('accrm',e)}
+  delete a[k];accPut(a);accModal();toast('اتشال من الجهاز')};
 
 /* ---------- بيانات ثابتة ---------- */
 const QG={hollow:{name:'Hollow Knight',icon:'🪲'},bomb:{name:'Bomb Squad',icon:'💣'},pubg:{name:'PUBG',icon:'🔫'},roblox:{name:'Roblox',icon:'🧱'},general:{name:'ثقافة جيمنج',icon:'🎮'}};
@@ -1123,7 +1142,12 @@ const newProfile=n=>({name:n,avatar:pick(AV),xp:0,wins:0,played:0,spyWins:0,badg
 onAuthStateChanged(auth,async u=>{
   cleanup();S.pu&&S.pu();S.pu=null;stopSocial();
   if(u)acStart();else acStop();
-  if(!u){S.user=null;S.profile=null;S.admin=false;S.reg=null;buildShell();route();return}
+  if(!u){S.user=null;S.profile=null;S.admin=false;S.reg=null;buildShell();route();
+    try{const chk=sessionStorage.getItem('gz_accchk'),add=sessionStorage.getItem('gz_addacc');sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc');
+      if(chk){const a=accGet();delete a[chk];accPut(a);toast('جلسة الحساب ده انتهت — سجّل دخوله تاني','bad');showAuth('login')}
+      else if(add){toast('سجّل دخول بالحساب التاني (أو أنشئ حساب جديد)','ok');showAuth('login')}}catch{}
+    return}
+  try{sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc')}catch{}
   S.user=u;S.admin=(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
   if(!NET.on){offBoot(u);return}
   const ref=doc(db,'users',u.uid);
@@ -1175,7 +1199,7 @@ ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast(
   try{if(await unTaken(un))return toast('اليوزرنيم ده اتاخد، جرّب غيره','bad')}catch(e){return toast('مشكلة في الاتصال، جرّب تاني','bad')}
   S.reg={name:n,un};
   try{const c=await createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);await updateProfile(c.user,{displayName:n})}catch(e){S.reg=null;toast(ERR[e.code]||e.code,'bad')}};
-ACT.logout=()=>signOut(auth).then(()=>go('/'));
+ACT.logout=()=>signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')});
 
 /* ---------- username في البروفايل (للحسابات القديمة) ---------- */
 const unCardHTML=p=>p.username
@@ -1285,7 +1309,7 @@ function buildShell(){
   updateHeader();sfxUI();
   const tt=$('#totop');if(tt&&!window.__tt){window.__tt=1;let on=0;const chk=()=>{const v=scrollY>420&&!document.documentElement.classList.contains('imfit')&&!document.documentElement.classList.contains('imfs');if(v!==on){on=v;const b=$('#totop');if(b)b.classList.toggle('show',v)}};addEventListener('scroll',chk,{passive:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#totop'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
 }
-function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;if(p&&S.user)lvNote();
+function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} ${NM(p.name,p)}${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u'};
@@ -1859,7 +1883,7 @@ async function viewProfile(uid){
   ${clWrap('ac','🎖️ الإنجازات',`<span class="chip">${have.size}/${BADGES.length}</span>`,`<div>${(p.inv||[]).map(i=>SHOPC[i]).filter(x=>x&&x.type==='pack'&&x.fam).map(x=>`<span class="badge pkb" title="حزمة مشهورة">${esc(x.icon||'⭐')} ${esc(x.perk||x.name)}</span>`).join('')}${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div>`)}
   ${mine?clWrap('ed','✏️ تعديل البروفايل',`<span class="fav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span>`,`<div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
   <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}${shAvList(p).length?`<div class="avt">🛍️ أفاتارات من المتجر</div><div class="avi">${shAvList(p).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>متجر</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button>`)+`
-  <button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
+  <button class="btn ghost" data-a="accsw" style="width:100%;margin-bottom:8px">🔄 تبديل الحساب</button><button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
   frDraw();if(mine)loadFrUsers(true).then(frDraw);
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
