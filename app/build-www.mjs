@@ -75,7 +75,7 @@ patch('index.html', h => {
   /* لينكات الخطوط → محلي (بنشيل اللينكات الخارجية وبنحط واحد محلي) */
   h = h.replace(/<link[^>]+fonts\.googleapis\.com[^>]*>\s*/g, '');
   h = h.replace(/<link[^>]+fonts\.gstatic\.com[^>]*>\s*/g, '').replace(/<link[^>]+rel="preconnect"[^>]*>\s*/g, '');
-  h = h.replace('</head>', '<link rel="stylesheet" href="/vendor/fonts.css">\n<script>window.GZAPP=1</script>\n<script src="/vendor/native.js"></script>\n</head>');
+  h = h.replace('</head>', '<link rel="stylesheet" href="/vendor/fonts.css">\n<script>window.GZAPP=1;document.documentElement.classList.add("gzapp")</script>\n<script src="/vendor/native.js"></script>\n</head>');
   return h;
 });
 for (const f of fs.readdirSync(path.join(WWW, 'js/games'))) {
