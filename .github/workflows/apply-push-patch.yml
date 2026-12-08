@@ -15,7 +15,10 @@ jobs:
         with:
           node-version: 20
       - name: Patch index.html
-        run: node tools/apply-push-patch.mjs
+        run: |
+          node tools/apply-push-patch.mjs
+          node tools/apply-admin-push-patch.mjs
+          node tools/apply-hide-download-patch.mjs
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
