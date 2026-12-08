@@ -1107,18 +1107,28 @@ const accPut=a=>{try{localStorage.setItem(ACCK,JSON.stringify(a))}catch{}};
 const SLOT=(()=>{try{const v=localStorage.getItem(SLK);return /^\d{1,2}$/.test(v||'')?v:'0'}catch{return'0'}})();
 const app=initializeApp(firebaseConfig,slotName(SLOT)),auth=getAuth(app),db=getFirestore(app);
 function accSave(){const u=S.user,p=S.profile;if(!u||!p||p.guest)return;const a=accGet(),n=String(p.name||u.displayName||u.email||'لاعب').slice(0,24),old=a[SLOT]||{};
-  if(old.uid===u.uid&&old.name===n&&old.avatar===(p.avatar||'')&&old.email===(u.email||''))return;a[SLOT]={uid:u.uid,name:n,avatar:p.avatar||'',email:u.email||''};accPut(a)}
+  if(old.uid===u.uid&&old.name===n&&old.avatar===(p.avatar||'')&&old.email===(u.email||''))return;a[SLOT]={uid:u.uid,name:n,avatar:p.avatar||'',email:u.email||''};for(const k of Object.keys(a))if(k!==SLOT&&a[k].uid===u.uid)delete a[k];accPut(a);accPush()}
+let ACCSIG='',ACCPULLED='';
+/* روابط الحسابات في السحابة: users/{uid}/accs/{الحساب التاني} (إيميل + اسم + أفاتار بس — مفيش باسوردات) عشان القايمة ترجع بعد حذف التطبيق */
+async function accPush(){try{if(!S.user||!NET.on)return;const a=accGet(),others=Object.entries(a).filter(([k,x])=>k!==SLOT&&x.uid&&x.email);if(!others.length)return;
+  const sig=others.map(([k,x])=>x.uid+x.name+x.avatar).join('|');if(sig===ACCSIG)return;ACCSIG=sig;
+  for(const [k,x] of others)await setDoc(doc(db,'users',me(),'accs',x.uid),{email:String(x.email).slice(0,120),name:String(x.name||'').slice(0,24),avatar:String(x.avatar||'').slice(0,120),t:Date.now()})}catch(e){ACCSIG=''}}
+async function accPull(){try{if(!S.user||!NET.on||ACCPULLED===S.user.uid)return;ACCPULLED=S.user.uid;
+  const sn=await getDocs(collection(db,'users',me(),'accs')),a=accGet(),have=new Set(Object.values(a).map(x=>x.uid));let ch=false;
+  sn.forEach(d=>{const x=d.data();if(d.id===S.user.uid||have.has(d.id)||Object.keys(a).length>=MAXACC)return;let k=1;while(a[String(k)]||String(k)===SLOT)k++;
+    a[String(k)]={uid:d.id,name:x.name||'',avatar:x.avatar||'',email:x.email||'',pend:1};ch=true});
+  if(ch){accPut(a);if(document.getElementById('modal')&&/حساباتي على الجهاز/.test(document.getElementById('modal').innerHTML))accModal()}}catch{}}
 function accSwitchTo(slot){try{localStorage.setItem(SLK,String(slot))}catch{}location.href='/'}
 function accModal(){const a=accGet(),ks=Object.keys(a).sort((x,y)=>x-y);
   amodal(`<h3 style="margin:0 0 4px">🔄 حساباتي على الجهاز</h3><div class="muted" style="margin-bottom:8px">بدّل بين حساباتك بضغطة من غير ما تكتب الباسورد تاني.</div>
-  <div class="list">${ks.map(k=>{const x=a[k],cur=k===SLOT;return `<div class="item"><span class="fav">${AVH(x.avatar||'😎')}</span><div class="g"><b>${esc(x.name)}</b><div class="muted" dir="ltr" style="text-align:start;font-size:12px">${esc(x.email||'')}</div></div>${cur?'<span class="chip">الحالي ✓</span>':`<button class="btn sm gold" data-a="accgo" data-v="${k}">بدّل</button><button class="btn sm ghost" data-a="accrm" data-v="${k}" title="شيل الحساب من الجهاز" aria-label="شيل">✕</button>`}</div>`}).join('')}</div>
+  <div class="list">${ks.map(k=>{const x=a[k],cur=k===SLOT;return `<div class="item"><span class="fav">${AVH(x.avatar||'😎')}</span><div class="g"><b>${esc(x.name)}</b><div class="muted" dir="ltr" style="text-align:start;font-size:12px">${esc(x.email||'')}</div></div>${cur?'<span class="chip">الحالي ✓</span>':`<button class="btn sm gold" data-a="accgo" data-v="${k}">${x.pend?'🔑 سجّل دخول':'بدّل'}</button><button class="btn sm ghost" data-a="accrm" data-v="${k}" title="شيل الحساب من الجهاز" aria-label="شيل">✕</button>`}</div>`}).join('')}</div>
   ${ks.length<MAXACC?'<button class="btn ghost" data-a="accadd" style="width:100%;margin-top:10px">➕ إضافة حساب تاني</button>':'<div class="muted" style="margin-top:8px">وصلت للحد الأقصى ('+MAXACC+' حسابات)</div>'}`)}
 ACT.accsw=()=>{accSave();accModal()};
-ACT.accgo=el=>{const k=el.dataset.v;if(!accGet()[k])return;try{sessionStorage.setItem('gz_accchk',k)}catch{}accSwitchTo(k)};
+ACT.accgo=el=>{const k=el.dataset.v,x=accGet()[k];if(!x)return;try{if(x.pend){sessionStorage.setItem('gz_addacc','1');sessionStorage.setItem('gz_prefill',x.email||'')}else sessionStorage.setItem('gz_accchk',k)}catch{}accSwitchTo(k)};
 ACT.accadd=()=>{const a=accGet();let k=1;while(a[String(k)]||String(k)===SLOT)k++;if(k>=MAXACC+5)return;try{sessionStorage.setItem('gz_addacc','1')}catch{}accSwitchTo(k)};
 ACT.accrm=async el=>{const k=el.dataset.v,a=accGet();if(!a[k]||k===SLOT)return;if(!await gzConfirm('تشيل حساب "'+a[k].name+'" من الجهاز؟ هتحتاج تسجّل دخوله بالباسورد تاني.',{icon:'🗑️',danger:true,ok:'شيله'}))return;
-  try{const ex=initializeApp(firebaseConfig,slotName(k)),xa=getAuth(ex);await xa.authStateReady();await signOut(xa)}catch(e){console.warn('accrm',e)}
-  delete a[k];accPut(a);accModal();toast('اتشال من الجهاز')};
+  if(!a[k].pend)try{const ex=initializeApp(firebaseConfig,slotName(k)),xa=getAuth(ex);await xa.authStateReady();await signOut(xa)}catch(e){console.warn('accrm',e)}
+  try{if(S.user&&a[k].uid)await deleteDoc(doc(db,'users',me(),'accs',a[k].uid))}catch{}delete a[k];accPut(a);ACCSIG='';accModal();toast('اتشال من الجهاز')};
 
 /* ---------- بيانات ثابتة ---------- */
 const QG={hollow:{name:'Hollow Knight',icon:'🪲'},bomb:{name:'Bomb Squad',icon:'💣'},pubg:{name:'PUBG',icon:'🔫'},roblox:{name:'Roblox',icon:'🧱'},general:{name:'ثقافة جيمنج',icon:'🎮'}};
@@ -1225,7 +1235,7 @@ onAuthStateChanged(auth,async u=>{
   if(!u){S.user=null;S.profile=null;S.admin=false;S.reg=null;buildShell();route();
     try{const chk=sessionStorage.getItem('gz_accchk'),add=sessionStorage.getItem('gz_addacc');sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc');
       if(chk){const a=accGet();delete a[chk];accPut(a);toast('جلسة الحساب ده انتهت — سجّل دخوله تاني','bad');showAuth('login')}
-      else if(add){toast('سجّل دخول بالحساب التاني (أو أنشئ حساب جديد)','ok');showAuth('login')}}catch{}
+      else if(add){const pf=sessionStorage.getItem('gz_prefill');sessionStorage.removeItem('gz_prefill');toast('سجّل دخول بالحساب التاني (أو أنشئ حساب جديد)','ok');showAuth('login');if(pf)setTimeout(()=>{const e=$('#em');if(e){e.value=pf;const w=$('#pw');w&&w.focus()}},60)}}catch{}
     return}
   try{sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc')}catch{}
   S.user=u;S.admin=(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
@@ -1243,7 +1253,7 @@ onAuthStateChanged(auth,async u=>{
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
-    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive();syncOffQ();pushBoot(u)}else updateHeader()});
+    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive();syncOffQ();pushBoot(u);accPull()}else updateHeader()});
 });
 /* ---------- الإشعارات (Push) ---------- */
 const PUSH_URL='https://gz-push.opaidaboda.workers.dev';
@@ -2060,7 +2070,7 @@ function shGrid(){
   const p=S.profile,box=document.getElementById('shres');if(!p||!box)return;
   const inv=new Set(p.inv||[]),ownAv=new Set(shAvList(p));
   const isOwn=x=>inv.has(x.id)||(x.type==='avatar'&&!!x.file&&ownAv.has('img:sh/'+x.file));
-  const all=shItems().filter(x=>x.on!==false||S.admin);
+  const all=shItems().filter(x=>(x.on!==false&&!(x.type==='pack'&&!packAv(x).length))||S.admin);
   if(SHF==='lv'){box.innerHTML=lvTab(p);return}
   if(!all.length){box.innerHTML=`<div class="card center"><p class="muted">المتجر لسه بيتجهز… ارجع بعد شوية 🛠️</p>${S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`;return}
   const q=SHQ.trim().toLowerCase();
@@ -2259,6 +2269,7 @@ ACT.pkseed=async()=>{if(!S.admin)return;await warmShop(true);
       const def=AVPK.packs.find(k=>k.n===x.name),b=writeBatch(db);let ch=keep.length!==x.av.length;
       if(def){const have=new Set(Object.values(SHOPC).filter(y=>y.type==='avatar'&&y.pack===x.id).map(y=>y.file));let i=0;
         for(const [f,nm] of def.f){if(have.has(f))continue;b.set(doc(db,'shop','av_'+x.id+'_f'+(Date.now().toString(36))+(i++)),{type:'avatar',name:nm,price:def.s,rarity:def.r,file:f,pack:x.id,ord:70+i,sale:0,saleUntil:0,until:0,stock:0,on:true,sold:0,t:Date.now()});ra++;ch=true;if(!keep.includes('img:sh/'+f))keep.push('img:sh/'+f)}}
+      if(!keep.length&&!def){await deleteDoc(doc(db,'shop',x.id));rf++;continue}
       if(ch){b.update(doc(db,'shop',x.id),{av:keep});await b.commit();rf++}}}catch(e){console.error(e);toast('إصلاح الصور وقف: '+(e.code||e.message),'bad')}
   /* تصحيح أسماء أفاتارات موجودة بالفعل في المتجر حسب القايمة الرسمية */
   let rn=0;try{const nm={};AVPK.packs.forEach(k=>k.f.forEach(([f,t])=>nm[f]=t));

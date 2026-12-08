@@ -193,6 +193,16 @@ service cloud.firestore {
         allow delete: if signed() && (request.auth.uid == uid || request.auth.uid == fid);
       }
 
+      // حساباتي على الأجهزة: users/{uid}/accs/{الحساب التاني} — إيميل واسم وأفاتار بس (بتساعد في استرجاع قايمة الحسابات بعد حذف التطبيق). صاحب الحساب بس.
+      match /accs/{a} {
+        allow read, delete: if signed() && request.auth.uid == uid;
+        allow create, update: if signed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['email', 'name', 'avatar', 't'])
+          && request.resource.data.email is string && request.resource.data.email.size() <= 120
+          && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 24
+          && request.resource.data.get('avatar', '') is string && request.resource.data.get('avatar', '').size() <= 120;
+      }
+
       // دعوات اللعب: users/{المدعو}/invites/{الداعي} — الداعي لازم يكون في أصحاب المدعو
       match /invites/{fid} {
         allow read, delete: if signed() && request.auth.uid == uid;
