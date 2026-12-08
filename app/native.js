@@ -2,6 +2,7 @@
 import {Capacitor} from '@capacitor/core';
 import {App} from '@capacitor/app';
 import {Haptics, ImpactStyle, NotificationType} from '@capacitor/haptics';
+import {LocalNotifications} from '@capacitor/local-notifications';
 import {Network} from '@capacitor/network';
 import {Share} from '@capacitor/share';
 import {SplashScreen} from '@capacitor/splash-screen';
@@ -11,12 +12,60 @@ const safe = f => { try { const r = f(); if (r && r.catch) r.catch(() => {}); } 
 let hidden = false;
 const hideSplash = () => { if (hidden) return; hidden = true; safe(() => SplashScreen.hide({ fadeOutDuration: 350 })); };
 
+/* إعدادات التطبيق (بتتحفظ على الجهاز) */
+const CFG_K = 'gz_app';
+const cfg = Object.assign({hap: true, rem: false, remT: '20:00', awake: true, imm: false}, (() => { try { return JSON.parse(localStorage.getItem(CFG_K) || '{}'); } catch { return {}; } })());
+const saveCfg = () => { try { localStorage.setItem(CFG_K, JSON.stringify(cfg)); } catch {} };
+const REM_MSGS = ['وحشتنا في الأرينا 🎮 تعالى العب جولة!', 'تحدّي جديد مستنيك — اكسب XP النهاردة ⭐', 'صحابك بيلعبوا دلوقتي… انضم لهم! 🔥', 'جولة شطرنج سريعة؟ ♟️', 'المتصدرين بيتغيّروا — اطلع فوق! 🏆'];
+async function scheduleReminder() {
+  try {
+    await LocalNotifications.cancel({notifications: [{id: 7}]});
+    if (!cfg.rem) return true;
+    const perm = await LocalNotifications.requestPermissions();
+    if (perm.display !== 'granted') return false;
+    const [h, m] = String(cfg.remT || '20:00').split(':').map(n => +n || 0);
+    await LocalNotifications.schedule({notifications: [{
+      id: 7, title: 'GZ Arena', body: REM_MSGS[Math.floor(Math.random() * REM_MSGS.length)],
+      schedule: {on: {hour: h, minute: m}, allowWhileIdle: true},
+    }]});
+    return true;
+  } catch { return false; }
+}
+/* إبقاء الشاشة شغّالة أثناء اللعب */
+let wl = null;
+async function wake(on) {
+  try {
+    if (on && !wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); }
+    else if (!on && wl) { await wl.release(); wl = null; }
+  } catch {}
+}
+const inGame = p => /^\/(play|room)\//.test(p);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.awake && inGame(location.pathname)) wake(true); });
+const REPO = 'g-z-arena/g-z-arena.github.io';
+async function checkUpdate() {
+  const info = await App.getInfo();
+  const r = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {headers: {Accept: 'application/vnd.github+json'}});
+  if (!r.ok) throw new Error('http ' + r.status);
+  const j = await r.json(), m = /app-v1\.0\.(\d+)/.exec(j.tag_name || ''), remote = m ? +m[1] : 0, cur = +info.build || 0;
+  const a = (j.assets || []).find(x => /\.apk$/i.test(x.name));
+  return {ver: info.version, tag: j.tag_name, newer: remote > cur, url: a ? a.browser_download_url : j.html_url};
+}
+
 window.GZN = {
   native: Capacitor.isNativePlatform(),
+  cfg,
+  setCfg(k, v) { cfg[k] = v; saveCfg(); if (k === 'rem' || k === 'remT') return scheduleReminder(); if (k === 'imm' || k === 'awake') this.onRoute(location.pathname); },
+  async info() { try { return await App.getInfo(); } catch { return {}; } },
+  checkUpdate,
+  onRoute(p) {
+    wake(cfg.awake && inGame(p));
+    if (Capacitor.isNativePlatform()) safe(() => (cfg.imm && inGame(p)) ? StatusBar.hide() : StatusBar.show());
+  },
   Network, Share, App,
   ready: hideSplash,
   /* هزّات الأصوات: فوز/خسارة/ضغطة */
   sfxH(k) {
+    if (!cfg.hap) return;
     if (k === 'win') safe(() => Haptics.notification({ type: NotificationType.Success }));
     else if (k === 'bad') safe(() => Haptics.notification({ type: NotificationType.Error }));
     else if (k === 'go') safe(() => Haptics.impact({ style: ImpactStyle.Medium }));
@@ -28,10 +77,21 @@ if (Capacitor.isNativePlatform()) {
   safe(() => StatusBar.setStyle({ style: Style.Dark }));
   safe(() => StatusBar.setBackgroundColor({ color: '#070a1c' }));
   setTimeout(hideSplash, 7000); /* أمان: لو الصفحة اتأخرت */
+  if (cfg.rem) scheduleReminder();
+  /* فحص تحديث التطبيق مرة في اليوم */
+  setTimeout(async () => {
+    try {
+      const last = +localStorage.getItem('gz_updchk') || 0;
+      if (Date.now() - last < 864e5) return;
+      localStorage.setItem('gz_updchk', String(Date.now()));
+      const u = await checkUpdate();
+      if (u.newer) { window.GZN.upd = u; window.dispatchEvent(new CustomEvent('gz-update', {detail: u})); }
+    } catch {}
+  }, 9000);
   /* هزّة خفيفة على أي زرار */
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('button,.btn,.nav a,[data-a],a.gc,.gc');
-    if (t && !t.disabled) safe(() => Haptics.impact({ style: ImpactStyle.Light }));
+    if (t && !t.disabled && cfg.hap) safe(() => Haptics.impact({ style: ImpactStyle.Light }));
   }, { passive: true, capture: true });
   /* زر الرجوع بتاع الأندرويد */
   safe(() => App.addListener('backButton', () => {

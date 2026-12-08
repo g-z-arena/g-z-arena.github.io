@@ -49,7 +49,7 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 4
 h1,h2,h3,.ch{font-family:Changa,Cairo,sans-serif}
 h2{margin:18px 0 6px;font-size:20px}
 a{color:inherit}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#070a1ce6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#070a1ce6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header img{width:38px;height:38px;border-radius:10px}
 header .t{font:800 18px Changa;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 header .sp{flex:1}
@@ -755,7 +755,7 @@ var iv=setInterval(function(){var e=document.getElementById('bootTip');if(!e){cl
 setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.display='block'},10000)})();
 </script>
 <script src="ui.js" defer></script>
-<script src="/js/icons.js?v=6"></script>
+<script src="/js/icons.js?v=7"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -970,6 +970,27 @@ function viewOffline(){document.title='أوفلاين • GZ Arena';
   <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><a class="btn" href="/games">🎮 العب فردي</a><button class="btn ghost" data-a="retrynet">🔄 جرّب تاني</button></div></div>`}
 ACT.retrynet=()=>{if(navigator.onLine!==false){NET.on=true;offBar();RELOAD_NEXT=false;location.reload()}else toast('لسه مفيش نت','bad')};
 
+/* ---------- إعدادات التطبيق (الأندرويد فقط) ---------- */
+async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
+  const tg=(k,l,d)=>`<div class="row" style="justify-content:space-between;gap:10px;margin:10px 0"><span>${l}${d?`<br><small class="muted">${d}</small>`:''}</span><button class="btn sm ${c[k]?'':'ghost'}" data-a="appcfg" data-v="${k}">${c[k]?'شغّال':'مقفول'}</button></div>`;
+  const up=g.upd;
+  return `<div class="modal" data-a="closeauth"><div class="card" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>⚙️ إعدادات التطبيق</h2>
+  ${tg('hap','📳 الاهتزاز','عند الضغط والفوز والخسارة')}
+  ${tg('awake','🔆 إبقاء الشاشة شغّالة','أثناء اللعب والغرف')}
+  ${tg('imm','🖥 ملء الشاشة في الألعاب','إخفاء شريط الحالة وقت اللعب')}
+  ${tg('rem','🔔 تذكير يومي','إشعار بيفكّرك تلعب')}
+  ${c.rem?`<div class="row" style="justify-content:space-between;gap:10px;margin:6px 0"><span>⏰ وقت التذكير</span><input type="time" value="${esc(c.remT)}" data-ch="appremt" style="width:auto"></div>`:''}
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <div class="muted" style="font-size:13px">الإصدار: <b>${esc(i.version||'—')}</b> ${i.build?'(بناء '+esc(i.build)+')':''}</div>
+  ${up?`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`:''}
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
+ACT.appset=async()=>{if(!window.GZN)return;$('#modal').innerHTML=await appSetHTML()};
+ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v,v=!g.cfg[k];const ok=await g.setCfg(k,v);if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}ACT.appset()};
+ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok')}};
+ACT.appupd=async()=>{toast('🔄 بنفحص التحديثات…');try{const u=await GZN.checkUpdate();if(u.newer){GZN.upd=u;toast('🆕 فيه إصدار جديد!','ok')}else toast('✅ إنت على آخر إصدار','ok');ACT.appset()}catch{toast('تعذّر الفحص — اتأكد من النت','bad')}};
+ACT.appshare=()=>GZN.share('GZ Arena','نزّل تطبيق GZ Arena للأندرويد 🎮','https://github.com/g-z-arena/g-z-arena.github.io/releases/latest');
+addEventListener('gz-update',e=>{GZN.upd=e.detail;toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
+
 /* ---------- الدخول ---------- */
 
 const newProfile=n=>({name:n,avatar:pick(AV),xp:0,wins:0,played:0,spyWins:0,badges:[],scores:{},createdAt:Date.now()});
@@ -1117,7 +1138,7 @@ const NIC=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${NIP[n]||(window.GZI&
 const NAVI={home:'🏠',games:'🎮',leaderboard:'🏅',events:'📅',shop:'🛍️',profile:'👤',admin:'⚙️'},NAVN={home:'الرئيسية',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',shop:'المتجر',profile:'حسابي',admin:'الأدمن'};
 function buildShell(){
   const ks=['home','games','leaderboard','events',...(S.user?['shop','profile']:[])];
-  $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span><span id="hd"></span></header>
+  $('#app').innerHTML=`<header><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">${LOGOH()}<span class="t">GZ ARENA</span></a><nav class="links">${ks.map(k=>`<a href="${pth(k)}">${NAVN[k]}</a>`).join('')}</nav><span class="sp"></span>${window.GZAPP?'<button class="btn ghost sm" data-a="appset" aria-label="إعدادات التطبيق"><span class="ms">settings</span></button>':''}<span id="hd"></span></header>
   <main id="view"></main>
   <footer class="gzf"><div class="in"><div class="br"><div class="lg2">${LOGOH()}<b>GZ ARENA</b></div><p>منصّة ألعاب عربية: العب مع صحابك، اكسب نقاط، واتنافس على قايمة المتصدرين.</p><a class="gzgh" href="https://github.com/g-z-arena/g-z-arena.github.io" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.921.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Star us on GitHub</span><span class="ms">star</span></a><a class="gzsp" href="/sponsor" target="_blank" rel="noopener noreferrer" aria-label="Sponsor Us — ادعم فريق GZ Arena"><span class="heart" aria-hidden="true">💜</span><span>Sponsor Us</span></a></div>
   <div><h4>الموقع</h4><ul>${['home','games','leaderboard','events'].map(k=>`<li><a href="${pth(k)}">${NAVN[k]}</a></li>`).join('')}</ul></div>
@@ -1172,7 +1193,7 @@ function route(){
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===pth(nav)));
   document.title=PAGE_T[page]?PAGE_T[page]+' • GZ Arena':HOME_TITLE;
   V[page](arg);window.scrollTo(0,0);
-  if(window.GZN&&GZN.ready)GZN.ready();
+  if(window.GZN&&GZN.ready){GZN.ready();GZN.onRoute&&GZN.onRoute(location.pathname)}
 }
 window.addEventListener('popstate',route);
 /* روابط داخلية عادية (<a href="/games">) بتتنقل من غير reload */
@@ -1384,7 +1405,7 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;co
 document.addEventListener('pointerout',e=>{if(LH&&!LH.contains(e.relatedTarget))LH=null});
 /* ضوء بيتحرك مع الماوس على الكروت */
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest?.('.gc');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
-ACT.copylink=async()=>{if(!CR)return;const u=roomLink(CR.id);if(await copyText(u))toast('اتنسخ رابط الغرفة ✅','ok');else gzCopy('انسخ رابط الغرفة:',u)};
+ACT.copylink=async()=>{if(!CR)return;const u=roomLink(CR.id);if(window.GZN&&GZN.native){GZN.share('GZ Arena','ادخل غرفتي على GZ Arena 🎮',u);return}if(await copyText(u))toast('اتنسخ رابط الغرفة ✅','ok');else gzCopy('انسخ رابط الغرفة:',u)};
 const optRow=(r,key,label,arr)=>{const host=r.host===me(),cur=String(opt(r,key,arr[0][0]));return `<div class="opts"><span class="muted">${label}</span>${arr.map(([v,t])=>`<button class="btn sm ${cur===String(v)?'':'ghost'}" data-a="setopt" data-k="${key}" data-v="${v}" ${host?'':'disabled'}>${t}</button>`).join('')}</div>`};
 ACT.setopt=el=>upd({[`opts.${el.dataset.k}`]:el.dataset.v});
 
@@ -2123,7 +2144,7 @@ ACT.sharecard=async()=>{
   const f=new File([blob],'gz-player-card.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Player Card — '+p.name,text:'كارت '+p.name+' في GZ Arena',url:profLink(CARD.id)});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gz-player-card.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('اتحمّل الكارت ✅','ok')};
-ACT.copyprofile=async()=>{if(!CARD.id)return;const u=profLink(CARD.id);if(await copyText(u))toast('اتنسخ رابط البروفايل ✅','ok');else gzCopy('انسخ رابط البروفايل:',u)};
+ACT.copyprofile=async()=>{if(!CARD.id)return;const u=profLink(CARD.id);if(window.GZN&&GZN.native){GZN.share('GZ Arena','بروفايلي على GZ Arena 🏆',u);return}if(await copyText(u))toast('اتنسخ رابط البروفايل ✅','ok');else gzCopy('انسخ رابط البروفايل:',u)};
 
 /* ---------- لوحة الأدمن ---------- */
 let AT='st',ADR=null,ADU={},ADRM={};
