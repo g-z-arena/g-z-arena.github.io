@@ -1,0 +1,35 @@
+if(!document.getElementById('imscss')){const s=document.createElement('style');s.id='imscss';s.textContent=`
+.im .ab.k{min-width:96px;padding:13px 16px;font-size:15px}.im .ab.k.cool{opacity:.55;box-shadow:none}
+.im .ab.k.ready{border-color:#ffd24a;box-shadow:0 0 0 3px #ffd24a99,0 0 22px #ff3355;animation:imkr .6s infinite alternate}
+@keyframes imkr{to{transform:scale(1.07)}}
+.ims{background:linear-gradient(160deg,#0d0a2e,#1a0f3d 60%,#240d3a);border:2px solid #4b36b0;border-radius:18px;padding:12px;text-align:start;position:relative;overflow:hidden;animation:imsin .35s both;margin-bottom:8px}
+.ims::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 2px,transparent 2px 5px);pointer-events:none}
+@keyframes imsin{from{opacity:0;transform:translateY(10px)}}
+.ims-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;position:relative}.ims-top b{font:800 18px Changa}
+.ims-pr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;position:relative}
+.ims-p{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid #3a46a8;background:#12123a;color:#cfd6ff;cursor:pointer;font:700 12px Cairo;transition:.2s}
+.ims-p span{font-size:22px}.ims-p.on{border-color:#ffd24a;background:#2a1f55;color:#fff;box-shadow:0 0 14px #ffd24a55}.ims-p:disabled{cursor:default}.ims-p:not(:disabled):active{transform:scale(.95)}
+@media(max-width:420px){.ims-pr{grid-template-columns:repeat(2,1fr)}}
+.ims-g{margin-bottom:10px;position:relative}.ims-gh{display:flex;justify-content:space-between;font:700 13px Cairo;margin-bottom:5px}
+.ims-gb{position:relative;height:12px;border-radius:8px;background:linear-gradient(90deg,#2ee59d,#ffd24a 55%,#ff3355);border:1px solid #ffffff33;direction:ltr}
+.ims-gb i{position:absolute;top:0;bottom:0;right:0;background:#0b0a22d9;border-radius:0 8px 8px 0;transition:width .4s}
+.ims-gb s{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff;transition:left .4s}
+.ims-grid,.ims-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;position:relative}.ims-sws{margin-top:8px}
+.ims-t,.ims-sw{background:#0a0824cc;border:1px solid #3a2a7a;border-radius:14px;padding:10px 12px}
+.ims-h,.ims-sw{display:flex;align-items:center;gap:8px}.ims-h>div,.ims-sw>div{flex:1;min-width:0}
+.ims-h b,.ims-sw b{display:block;font:800 14px Cairo;color:#fff}.ims-h small,.ims-sw small{color:#9aa5ff;font-size:11px}
+.ims-i{font-size:24px;filter:drop-shadow(0 0 6px #7c3aed)}
+.ims-v{font:800 13px Changa;color:#ffd24a;background:#2a1f55;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.ims-s{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;padding:0 4px}
+.ims-s::before{content:'';position:absolute;top:11px;inset-inline:28px;height:4px;border-radius:4px;background:#2a2a6a}
+.ims-f{position:absolute;top:11px;inset-inline-start:28px;height:4px;border-radius:4px;background:linear-gradient(90deg,#7c3aed,#ffd24a);width:calc((100% - 56px)*var(--i)/var(--m));transition:width .3s}
+.ims-n{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#9aa5ff;font:700 12px Cairo;cursor:pointer;padding:0;z-index:1;min-width:56px}
+.ims-n::before{content:'';width:26px;height:26px;border-radius:50%;background:#14173f;border:3px solid #3a46a8;box-sizing:border-box;transition:.2s}
+.ims-n.on::before{background:#7c3aed;border-color:#c4a8ff}.ims-n.cur{color:#fff}
+.ims-n.cur::before{background:#ffd24a;border-color:#fff;box-shadow:0 0 14px #ffd24a;transform:scale(1.2)}.ims-n:disabled{cursor:default;color:#9aa5ff}.ims-n.cur:disabled{color:#fff}
+.ims-sw{color:#fff;text-align:start;cursor:pointer;font:inherit}.ims-sw:disabled{cursor:default;color:#fff}
+.ims-k{width:44px;height:24px;border-radius:14px;background:#2a2a6a;position:relative;flex:none;transition:.2s;direction:ltr;display:block}
+.ims-k u{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.ims-sw.on .ims-k{background:#2ee59d}.ims-sw.on .ims-k u{left:23px}
+@media(prefers-reduced-motion:reduce){.ims,.im .ab.k.ready{animation:none}}
+`;document.head.appendChild(s)}
