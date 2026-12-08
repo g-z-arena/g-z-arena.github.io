@@ -1851,7 +1851,7 @@ function drawShop(){
     const pr=own?'<span class="shpr" style="color:var(--ok)">مملوك ✔</span>':sale?`<span class="shpr"><s class="shold">${iPrice(x)}</s>${gzT(price)}</span>`:`<span class="shpr">${gzT(price)}</span>`;
     return `<div class="shc" style="--rc:${rc[1]}">${shPrev(x,p)}<b>${esc(x.name)}</b><span class="shr">${TYN[x.type]||''} • ${rc[0]}${x.on===false?' • مخفي':''}</span><div class="shbds">${bd.map(t=>`<span class="shbd">${t}</span>`).join('')}</div>${pr}${btn}</div>`};
   view().innerHTML=shHead(p,cats)+(shown.length?`<div class="shg">${shown.map(card).join('')}</div>`:`<div class="card center" style="margin-top:12px"><p class="muted">${all.length?(SHF==='mine'?'لسه ماشتريتش حاجة — ابدأ من الكل 🛒':SHF==='deal'?'مفيش عروض دلوقتي — تابعنا 🔥':'مفيش عناصر في القسم ده دلوقتي'):'المتجر لسه بيتجهز… ارجع بعد شوية 🛠️'}</p>${!all.length&&S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`)}
-function shHead(p,cats){return `<div class="card center"><h2 style="margin:0">🛍️ متجر GZ</h2><div class="shbal"><b>${gzBal(p)}</b> ${GZI}</div><div class="muted">عملة GZ هي العملة الرسمية للموقع — كل مشتريات المتجر بيها. الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div>
+function shHead(p,cats){return `<div class="card center"><h2 style="margin:0">🛍️ متجر GZ</h2><div class="shbal"><b>${gzBal(p)}</b> ${GZI}</div><button class="btn sm ghost" data-a="shtest" style="margin:8px 0">🧪 فحص الشراء (مؤقت)</button><div class="muted">عملة GZ هي العملة الرسمية للموقع — كل مشتريات المتجر بيها. الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div>
   <div class="gzx"><b>🔄 بدّل XP بعملات GZ</b><div class="muted" style="margin:4px 0">كل ${GZ_RATE} XP = 1 ${GZI} • رصيدك ${bal(p)} XP (يكفي ${Math.floor(bal(p)/GZ_RATE)} GZ) • كسبت ${p.xp||0} XP وحوّلت ${p.spent||0}</div>
   <div class="row" style="justify-content:center"><input id="gzn" type="number" min="1" max="${Math.floor(bal(p)/GZ_RATE)}" value="${Math.min(10,Math.floor(bal(p)/GZ_RATE))||''}" placeholder="عدد GZ" inputmode="numeric"><button class="btn sm ghost" data-a="shexq" data-v="1">+1</button><button class="btn sm ghost" data-a="shexq" data-v="10">+10</button><button class="btn sm ghost" data-a="shexq" data-v="50">+50</button><button class="btn sm ghost" data-a="shexq" data-v="max">أقصى</button><button class="btn sm gold" data-a="shex" ${bal(p)<GZ_RATE?'disabled':''}>🔄 بدّل</button></div></div></div>
   <div class="tabs" style="margin-top:12px">${cats.map(([k,n])=>`<button class="btn ghost sm ${SHF===k?'on':''}" data-a="shcat" data-v="${k}">${n}</button>`).join('')}</div>`}
@@ -1890,7 +1890,7 @@ ACT.shex=async()=>{
     else throw e}
   finally{GZBUSY=false}};
 /* تشخيص رفض الشراء: بيحاكي شروط firestore.rules على بيانات اللاعب والعنصر وبيطلّع أول شرط مش متحقق */
-async function shWhy(id){
+async function shWhy(id,all){
   try{const p=S.profile||{},sn=await getDoc(doc(db,'shop',id)),us=await getDoc(doc(db,'users',me()));if(!sn.exists())return 'العنصر اتحذف';
     const it=sn.data(),u=us.data()||{},now=Date.now();let skew=0;try{const t0=Date.now(),r=await fetch(location.origin+'/?_='+t0,{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'));if(d)skew=Date.now()-d}catch{}
     const price=(+it.sale>0&&(+it.saleUntil||0)>now-skew)?it.sale:it.price,F=[];
@@ -1908,8 +1908,25 @@ async function shWhy(id){
     if((u.recent||[]).length>10)F.push('عدد المباريات الأخيرة أكبر من 10');
     if(inv.includes(id))F.push('انت مالك العنصر بالفعل');
     console.log('shwhy',{item:it,user:{gz:u.gz,gzSpent:u.gzSpent,spent:u.spent,xp:u.xp,eq,invCount:inv.length},skew,price,F});
-    return F[0]||'';
-  }catch(e){console.error('shwhy',e);return ''}}
+    return all?{F,price,skew,u:{gz:u.gz,gzSpent:u.gzSpent,spent:u.spent,xp:u.xp,inv:inv.length}}:(F[0]||'');
+  }catch(e){console.error('shwhy',e);return all?{F:['تعذّر الفحص: '+(e&&e.code||e&&e.message||e)],price:0,skew:0,u:{}}:''}}
+/* ===== اختبار مؤقت: زر فحص الشراء (يتشال بعد معرفة السبب) ===== */
+ACT.shtest=async()=>{const p=S.profile;if(!p)return;const out=[];const ok=(n,v,d)=>out.push((v?'✅ ':'❌ ')+n+(d?' — '+d:''));
+  amodal('<h3 style="margin:0 0 8px">🧪 فحص الشراء</h3><div class="muted">جارٍ الفحص…</div>');
+  const ref=doc(db,'users',me());let u={};
+  try{u=(await getDoc(ref)).data()||{};ok('قراءة حسابك',true)}catch(e){ok('قراءة حسابك',false,e.code)}
+  try{await warmShop(true);ok('قراءة المتجر',true,Object.keys(SHOPC).length+' عنصر')}catch(e){ok('قراءة المتجر',false,e.code)}
+  try{await updateDoc(ref,{eq:u.eq||{}});ok('تعديل بسيط على حسابك (بدون شراء)',true)}catch(e){ok('تعديل بسيط على حسابك (بدون شراء)',false,e.code+' ← الـ rules بترفض أي تعديل على حسابك: السبب في بيانات حسابك مش في الشراء')}
+  try{await updateDoc(ref,{gzSpent:u.gzSpent||0});ok('كتابة gzSpent بنفس القيمة',true)}catch(e){ok('كتابة gzSpent بنفس القيمة',false,e.code)}
+  const bal=gzBal(u),cand=shItems().filter(x=>shAvail(x)&&!(u.inv||[]).includes(x.id)&&x.type!=='avatar'&&x.type!=='pack').sort((a,b)=>shPrice(a)-shPrice(b)),it=cand.find(x=>shPrice(x)<=bal)||cand[0];
+  out.push('— رصيدك: '+bal+' GZ | gz='+(u.gz||0)+' | gzSpent='+(u.gzSpent||0)+' | spent='+(u.spent||0)+' | xp='+(u.xp||0));
+  if(it){const r=await shWhy(it.id,true);out.push('— عنصر الفحص: '+it.name+' ('+it.id+') سعره '+shPrice(it)+' | بيانات السيرفر: '+r.price);
+    out.push(r.F.length?r.F.map(x=>'❌ '+x).join('\n'):'✅ كل الشروط اللي أقدر أحاكيها متحققة من جهازك');
+    out.push('فرق ساعة جهازك عن السيرفر: '+Math.round((r.skew||0)/1000)+' ثانية')}
+  else out.push('مفيش عنصر متاح للفحص');
+  const rep=out.join('\n');window.__gzShTest=rep;
+  amodal('<h3 style="margin:0 0 8px">🧪 فحص الشراء</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:13px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button>')};
+ACT.shtestcopy=async()=>{const ok=await copyText(window.__gzShTest||'');toast(ok?'اتنسخ — ابعته ليا':'تعذّر النسخ','ok')};
 ACT.shbuy=async el=>{
   const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
   if(!await gzConfirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' GZ؟',{icon:'🛒',ok:'اشتري'}))return;
