@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/Logo.png" alt="GZ Arena Logo" width="160" />
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/favicon.png" alt="GZ Arena Logo" width="160" />
 
 # GZ ARENA
 
