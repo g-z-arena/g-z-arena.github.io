@@ -1163,8 +1163,16 @@ onAuthStateChanged(auth,async u=>{
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
-    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive();syncOffQ()}else updateHeader()});
+    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive();syncOffQ();pushBoot(u)}else updateHeader()});
 });
+/* ---------- الإشعارات (Push) ---------- */
+const PUSH_URL='https://gz-push.opaidaboda.workers.dev';
+function pushOpen(p){if(typeof p!=='string'||p[0]!=='/'||p[1]==='/')return;try{go(p)}catch{}}
+window.addEventListener('gz-open',e=>{if(S.user&&S.profile){window.GZN&&(GZN.openUrl=null);pushOpen(e.detail)}});
+function pushBoot(u){try{if(window.GZN&&GZN.native&&GZN.pushLogin)GZN.pushLogin(()=>u.getIdToken())}catch{}
+  try{if(window.GZN&&GZN.openUrl){const p=GZN.openUrl;GZN.openUrl=null;setTimeout(()=>pushOpen(p),600)}}catch{}}
+async function pushNotify(type,to,rid){try{if(!S.user||!NET.on)return;const t=await S.user.getIdToken();
+  fetch(PUSH_URL+'/notify',{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({type,to,rid}),keepalive:true}).catch(()=>{})}catch{}}
 /* ---------- الحظر والطرد المؤقت ---------- */
 function banInfo(p){if(!p)return null;if(p.banned===true)return{perm:true,reason:p.banReason||''};const u=+p.banUntil||0;return u>Date.now()?{perm:false,until:u,reason:p.banReason||''}:null}
 function fmtLeft(ms){const m=Math.max(1,Math.ceil(ms/60000));if(m<60)return m+' دقيقة';const h=Math.floor(m/60);if(h<24)return h+' ساعة'+(m%60?' و'+(m%60)+' دقيقة':'');return Math.ceil(h/24)+' يوم'}
@@ -1199,7 +1207,8 @@ ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast(
   try{if(await unTaken(un))return toast('اليوزرنيم ده اتاخد، جرّب غيره','bad')}catch(e){return toast('مشكلة في الاتصال، جرّب تاني','bad')}
   S.reg={name:n,un};
   try{const c=await createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);await updateProfile(c.user,{displayName:n})}catch(e){S.reg=null;toast(ERR[e.code]||e.code,'bad')}};
-ACT.logout=()=>signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')});
+ACT.logout=async()=>{try{if(window.GZN&&GZN.pushLogout&&S.user){const t=await S.user.getIdToken();await Promise.race([GZN.pushLogout(t),sleep(2500)])}}catch{}return ACT.logout0()}
+ACT.logout0=()=>signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')});
 
 /* ---------- username في البروفايل (للحسابات القديمة) ---------- */
 const unCardHTML=p=>p.username
@@ -1262,7 +1271,7 @@ async function sendReq(to,tu){const p=S.profile;if(!p.username)return toast('ح�
   if(FR.fr.has(to))return toast('أصحاب بالفعل ✅','ok');
   if(FR.inc.some(r=>r.from===to))return acceptFr(to);
   if(FR.out.some(r=>r.to===to))return toast('الطلب اتبعت قبل كده ⏳');
-  await setDoc(doc(db,'requests',me()+'_'+to),{from:me(),to,fn:p.name,fa:p.avatar,fu:p.username,tu,t:Date.now()});toast('اتبعت طلب الصداقة ✅','ok')}
+  await setDoc(doc(db,'requests',me()+'_'+to),{from:me(),to,fn:p.name,fa:p.avatar,fu:p.username,tu,t:Date.now()});pushNotify('friend_request',to);toast('اتبعت طلب الصداقة ✅','ok')}
 ACT.addfr=async()=>{const p=S.profile;if(!p.username)return toast('حط اليوزرنيم بتاعك الأول','bad');
   const inp=$('#fru'),un=unNorm(inp.value);if(!un)return;const e=unErr(un);if(e)return toast(e,'bad');
   if(un===p.username)return toast('ده يوزرنيمك إنت 😅','bad');
@@ -1271,7 +1280,7 @@ ACT.addfr=async()=>{const p=S.profile;if(!p.username)return toast('حط اليو
 ACT.addfrto=()=>sendReq(CARD.id,CARD.p.username);
 async function acceptFr(from){const u=me(),b=writeBatch(db),t=Date.now();
   b.set(doc(db,'users',u,'friends',from),{t});b.set(doc(db,'users',from,'friends',u),{t});await b.commit();
-  try{await deleteDoc(doc(db,'requests',from+'_'+u))}catch{}toast('بقيتوا أصحاب 🎉','ok')}
+  try{await deleteDoc(doc(db,'requests',from+'_'+u))}catch{}pushNotify('friend_accept',from);toast('بقيتوا أصحاب 🎉','ok')}
 ACT.accfr=el=>acceptFr(el.dataset.f);
 ACT.decfr=el=>deleteDoc(doc(db,'requests',el.dataset.v));
 ACT.rmfr=async el=>{const f=el.dataset.v,n=FR.users[f]?.name||'اللاعب ده';if(!await gzConfirm('تشيل '+n+' من أصحابك؟',{icon:'👋',danger:true,ok:'شيله'}))return;
@@ -1281,7 +1290,7 @@ const inviteHTML=r=>{const ids=[...FR.fr].filter(i=>!r.players[i]);if(!ids.lengt
   return `<div class="invc-w" style="margin:12px 0 4px;text-align:start">${clWrap('inv','👥 ادعي صحابك',`<span class="chip">${ids.length}</span>`,`<div class="invl">${ids.map(i=>{const x=FR.users[i]||{name:'لاعب'},s=FR.sent[r.id+i];return `<div class="item"><span class="fav">${frAv(x)}</span><div class="g"><b>${esc(x.name)}</b></div><button class="btn sm ${s?'ghost':''}" data-a="invite" data-f="${esc(i)}" ${s?'disabled':''}>${s?'اتبعتت ✓':'ادعيه'}</button></div>`}).join('')}</div>`)}</div>`};
 ACT.invite=async el=>{const f=el.dataset.f,r=CR;if(!r||!FR.fr.has(f))return;
   await setDoc(doc(db,'users',f,'invites',me()),{rid:r.id,code:r.code,gm:r.game,fn:S.profile.name,t:Date.now()});
-  FR.sent[r.id+f]=1;el.disabled=true;el.classList.add('ghost');el.textContent='اتبعتت ✓';toast('اتبعتت الدعوة 🎮','ok')};
+  pushNotify('invite',f,r.id);FR.sent[r.id+f]=1;el.disabled=true;el.classList.add('ghost');el.textContent='اتبعتت ✓';toast('اتبعتت الدعوة 🎮','ok')};
 function invDraw(){let b=document.getElementById('invb');if(!S.user)return;const now=Date.now(),OLD=10*60*1000;
   FR.inv.filter(i=>now-(+i.t||0)>=OLD).forEach(i=>deleteDoc(doc(db,'users',me(),'invites',i.id)).catch(()=>{}));
   const x=FR.inv.filter(i=>now-(+i.t||0)<OLD).sort((a,c)=>(+c.t||0)-(+a.t||0))[0];
