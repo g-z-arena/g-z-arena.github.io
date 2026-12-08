@@ -1,0 +1,382 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    // غيّر الإيميل ده لإيميل الأدمن (حروف صغيرة) — لازم يكون نفس ADMIN_EMAIL في index.html
+    function isAdmin() {
+      return signed() && request.auth.token.email.lower() == 'opaidamazed@gmail.com';
+    }
+
+    // حدود منع الغش اللي الأدمن بيعدّلها من لوحة الأدمن (config/anticheat.caps) — لو مفيش إعداد بتستخدم الافتراضي
+    function acCap(k, d) {
+      return exists(/databases/$(database)/documents/config/anticheat)
+        ? get(/databases/$(database)/documents/config/anticheat).data.get('caps', {}).get(k, d) : d;
+    }
+
+    // حدود منطقية لأي تحديث بيعمله اللاعب على حسابه (يمنع تزوير XP والأرقام القياسية من الكونسول).
+    // ملحوظة: القيود على الأرقام القياسية بتتطبّق على التغيير بس — قيمة قديمة موجودة قبل كده مابتمنعش اللاعب من تعديل أفاتاره أو اسمه.
+    function selfOk() {
+      let a = request.resource.data;
+      let b = resource.data;
+      let sa = a.get('scores', {});
+      let sb = b.get('scores', {});
+      return a.get('xp', 0) - b.get('xp', 0) >= 0 && a.get('xp', 0) - b.get('xp', 0) <= 1500
+        && a.get('wins', 0) - b.get('wins', 0) >= 0 && a.get('wins', 0) - b.get('wins', 0) <= 1
+        && a.get('played', 0) - b.get('played', 0) >= 0 && a.get('played', 0) - b.get('played', 0) <= 1
+        && a.get('spyWins', 0) - b.get('spyWins', 0) >= 0 && a.get('spyWins', 0) - b.get('spyWins', 0) <= 1
+        && sa.get('quizPerfect', 0) - sb.get('quizPerfect', 0) <= 1
+        && (sa.get('quiz', 0) <= 400 || sa.get('quiz', 0) == sb.get('quiz', 0))
+        && (sa.get('snake', 0) <= 400 || sa.get('snake', 0) == sb.get('snake', 0))
+        && (sa.get('typing', 0) == sb.get('typing', 0) || sa.get('typing', 0) <= acCap('typing', 200))
+        && (sa.get('reaction', 9999) == sb.get('reaction', 9999) || sa.get('reaction', 9999) >= acCap('reaction', 100))
+        && a.get('recent', []).size() <= 10
+        // حقول الأدمن (حظر / أفاتار حصري) ماتتغيّرش من اللاعب
+        && a.get('banned', false) == b.get('banned', false)
+        && a.get('banUntil', 0) == b.get('banUntil', 0)
+        && a.get('banReason', '') == b.get('banReason', '')
+        && a.get('exAv', []) == b.get('exAv', [])
+        // علامة التوثيق ✔ بيحطها الأدمن بس
+        && a.get('verified', false) == b.get('verified', false)
+        // الأفاتار الحصري لازم يكون ممنوح للاعب
+        && (!a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []))
+        // أفاتار المتجر لازم يكون مشترى
+        && (!a.get('avatar', '').matches('img:sh/.*') || a.get('avatar', '') in a.get('shAv', []))
+        // متجر XP: شراء وارتداء
+        && shopOk()
+        // إحصائيات البروفايل (للعرض بس): بتتفحص لو اتغيّرت بس
+        && (a.get('games', {}) == b.get('games', {}) || gamesOk())
+        && (a.get('monthly', {}) == b.get('monthly', {}) || monthOk())
+        // اليوزرنيم: بيتحط مرة واحدة بس (لما يكون فاضي) ولازم يتسجّل في usernames لنفس اللاعب
+        && usernameOk();
+    }
+
+    function unameRe(u) { return u is string && u.matches('^[a-z0-9_]{3,16}$'); }
+
+    // اللاعب مايقدرش يغيّر يوزرنيمه بعد ما يتحط. أول مرة: لازم يتكتب معاه usernames/{username} بنفس الـ uid (batch)
+    function usernameOk() {
+      let a = request.resource.data.get('username', '');
+      let b = resource.data.get('username', '');
+      return a == b
+        || (b == '' && unameRe(a)
+            && existsAfter(/databases/$(database)/documents/usernames/$(a))
+            && getAfter(/databases/$(database)/documents/usernames/$(a)).data.uid == request.auth.uid);
+    }
+
+    function myUser() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+
+    // اللاعب محظور (نهائي) أو مطرود مؤقتًا من الموقع؟ — banned / banUntil بيكتبهم الأدمن بس. بنستخدمه في الشات بس.
+    function banned() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banned', false) == true
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('banUntil', 0) > request.time.toMillis());
+    }
+
+    // ===== متجر GZ =====
+    // XP -> GZ: spent بيزيد بـ 10 × الزيادة في gz بالظبط (بدون أي شراء في نفس التحديث).
+    // الشراء: inv بيزيد عنصر واحد + gzSpent بيزيد بسعره بالظبط (من shop/{id}) و gz/spent ماتتغيّرش.
+    // gzSpent <= gz دايمًا. أفاتار المتجر بيتضاف في shAv مع الشراء بس. الارتداء: eq لازم يكون في inv.
+    function gzOk(same) {
+      let a = request.resource.data;
+      let b = resource.data;
+      let sa = a.get('spent', 0);
+      let sb = b.get('spent', 0);
+      let ga = a.get('gz', 0);
+      let gb = b.get('gz', 0);
+      let ha = a.get('gzSpent', 0);
+      let hb = b.get('gzSpent', 0);
+      return sa is number && sa >= sb && sa <= a.get('xp', 0)
+        && ga is number && ga >= gb && ha is number && ha >= hb && ha <= ga
+        && (same ? (ha == hb && sa - sb == (ga - gb) * 10) : (sa == sb && ga == gb));
+    }
+
+    function shopOk() {
+      let a = request.resource.data;
+      let b = resource.data;
+      let ia = a.get('inv', []);
+      let ib = b.get('inv', []);
+      let aa = a.get('shAv', []);
+      let ab = b.get('shAv', []);
+      let la = a.get('lvc', []);
+      let lb = b.get('lvc', []);
+      return gzOk(ia == ib)
+        && (ia == ib
+              ? (aa == ab ? la == lb : rwOk(aa, ab, la, lb))
+              : (la == lb && buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab)))
+        && eqOk(a.get('eq', {}), ia);
+    }
+
+    // هدية مستوى: لازم المستوى يكون وصل (Lv = floor(sqrt(xp/60)) + 1 => xp >= 60*(L-1)^2)،
+    // والمستوى مش متستلم قبل كده، والأفاتار هو اللي في config/lvrewards لنفس المستوى. مفيش فلوس بتتحرك.
+    function rwOk(aa, ab, la, lb) {
+      let L = la[la.size() - 1];
+      let r = get(/databases/$(database)/documents/config/lvrewards).data.get('r', {});
+      return la.size() == lb.size() + 1
+        && la[0:lb.size()] == lb
+        && L is int && L >= 2 && !(L in lb)
+        && request.resource.data.get('xp', 0) >= 60 * (L - 1) * (L - 1)
+        && r.get(string(L), '') != ''
+        && aa.size() == ab.size() + 1
+        && aa[0:ab.size()] == ab
+        && aa[aa.size() - 1] == 'img:sh/' + r.get(string(L), '');
+    }
+
+    // ⚠️ تجريبي مؤقت: بيسمح بأي شراء — للفحص بس
+    function buyOk(ia, ib, cost, aa, ab) { return true; }
+
+    function eqOk(e, inv) {
+      return e is map && e.keys().hasOnly(['frame', 'title', 'color'])
+        && (e.get('frame', '') == '' || (e.get('frame', '').matches('fr_.*') && e.get('frame', '') in inv))
+        && (e.get('title', '') == '' || (e.get('title', '').matches('tt_.*') && e.get('title', '') in inv))
+        && (e.get('color', '') == '' || (e.get('color', '').matches('nc_.*') && e.get('color', '') in inv));
+    }
+
+    // games: مفاتيح الألعاب المعروفة بس
+    function gamesOk() {
+      return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp']);
+    }
+
+    // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
+    function monthOk() {
+      let t = request.time;
+      let mk = 'm' + string(t.year()) + (t.month() < 10 ? '0' : '') + string(t.month());
+      return request.resource.data.get('monthly', {}).diff(resource.data.get('monthly', {})).affectedKeys().hasOnly([mk]);
+    }
+
+    match /users/{uid} {
+      allow read: if signed();
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.get('xp', 0) == 0
+        && request.resource.data.get('wins', 0) == 0
+        && request.resource.data.get('played', 0) == 0
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'lvc', 'eq'])
+        // لو الحساب الجديد فيه username لازم يكون صحيح ومتسجّل لنفس اللاعب في نفس الـ batch
+        && (!('username' in request.resource.data)
+            || (unameRe(request.resource.data.username)
+                && existsAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username))
+                && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid));
+      allow update: if signed() && (isAdmin() || (request.auth.uid == uid && selfOk()));
+
+      // الأصحاب: users/{uid}/friends/{صديق} — بيتكتب بس لما اللي بيقبل هو المستلم الأصلي للطلب (requests/{الطالب}_{المستلم})
+      match /friends/{fid} {
+        allow read: if signed() && request.auth.uid == uid;
+        allow create: if signed()
+          && request.resource.data.keys().hasOnly(['t'])
+          && ((request.auth.uid == uid
+               && exists(/databases/$(database)/documents/requests/$(fid + '_' + uid))
+               && get(/databases/$(database)/documents/requests/$(fid + '_' + uid)).data.to == uid)
+            || (request.auth.uid == fid
+               && exists(/databases/$(database)/documents/requests/$(uid + '_' + fid))
+               && get(/databases/$(database)/documents/requests/$(uid + '_' + fid)).data.to == fid));
+        allow update: if false;
+        // الإزالة: أي طرف من الاتنين
+        allow delete: if signed() && (request.auth.uid == uid || request.auth.uid == fid);
+      }
+
+      // دعوات اللعب: users/{المدعو}/invites/{الداعي} — الداعي لازم يكون في أصحاب المدعو
+      match /invites/{fid} {
+        allow read, delete: if signed() && request.auth.uid == uid;
+        allow create, update: if signed() && request.auth.uid == fid
+          && exists(/databases/$(database)/documents/users/$(uid)/friends/$(fid))
+          && request.resource.data.keys().hasOnly(['rid', 'code', 'gm', 'fn', 't'])
+          && request.resource.data.rid is string && request.resource.data.rid.size() <= 40
+          && request.resource.data.fn == myUser().get('name', '');
+      }
+    }
+
+    // اليوزرنيمات: usernames/{username} → {uid}. أي حد يقدر يعمل get (للتأكد إنه متاح وقت التسجيل)، والكتابة مرة واحدة بس وبتتربط بحساب صاحبها
+    match /usernames/{u} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signed() && unameRe(u)
+        && request.resource.data.keys().hasOnly(['uid', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('username', '') == u;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // طلبات الصداقة: requests/{الطالب}_{المستلم}
+    match /requests/{rid} {
+      allow read: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signed() && !banned()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fn', 'fa', 'fu', 'tu', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && rid == request.auth.uid + '_' + request.resource.data.to
+        && myUser().get('username', '') != ''
+        && request.resource.data.fu == myUser().get('username', '')
+        && request.resource.data.fn == myUser().get('name', '')
+        && request.resource.data.fa == myUser().get('avatar', '')
+        && request.resource.data.tu == get(/databases/$(database)/documents/users/$(request.resource.data.to)).data.get('username', '')
+        && request.resource.data.tu != ''
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(request.resource.data.to));
+      allow update: if false;
+      allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    match /rooms/{id} {
+      // فتح غرفة بالـ id (رابط/كود): أي لاعب مسجّل
+      allow get: if signed();
+      // القوائم/البحث: الأدمن يشوف كل الغرف، واللاعب العادي يقدر يعمل query على الغرف العامة بس (pv == false).
+      // الغرف الخاصة (pv == true) مش بتظهر في أي query — بتتفتح بالـ id (= الكود) بس.
+      allow list: if signed() && (isAdmin() || resource.data.pv == false);
+      // الغرفة الخاصة: pv == true ولازم الـ id يبقى كود من 8 حروف/أرقام ويساوي حقل code
+      allow create: if signed()
+        && request.resource.data.get('pv', false) is bool
+        && (request.resource.data.get('pv', false) == false
+            || (id.matches('^[A-Z2-9]{8}$') && request.resource.data.get('code', '') == id));
+      // التعديل: مفيش حد غير الأدمن يغيّر قايمة المطرودين من الغرفة أو نوعها (عامة/خاصة) + المطرود مايقدرش يدخل الغرفة تاني
+      allow update: if signed()
+        && request.resource.data.get('state', {}).get('draw', {}).get('img', '').size() <= 200000
+        && (isAdmin() || (request.resource.data.get('kicked', {}) == resource.data.get('kicked', {})
+            && request.resource.data.get('pv', false) == resource.data.get('pv', false)))
+        && postOk()
+        && !(request.auth.uid in request.resource.data.playerIds
+             && request.resource.data.get('kicked', {}).get(request.auth.uid, 0) > request.time.toMillis());
+      // الحذف: الأدمن أو لاعب جوه الغرفة (قبل كده كان أي حد مسجّل يقدر يمسح أي غرفة)
+      allow delete: if signed() && (isAdmin() || request.auth.uid in resource.data.playerIds || resource.data.host == request.auth.uid);
+
+      // خمّن الشخصية: كل سؤال/تخمين بيزوّد state.seq بواحد بالظبط، ووقت السيرفر (lastT) لازم يكون بعد آخر رسالة بثانية على الأقل
+      // (لو الـ seq مابيزيدش أو بيرجع لصفر — زي بداية جولة جديدة — مفيش قيد)
+      function postOk() {
+        let a = request.resource.data.get('state', {});
+        let b = resource.data.get('state', {});
+        return a.get('seq', 0) <= b.get('seq', 0)
+          || (a.get('seq', 0) == b.get('seq', 0) + 1
+              && a.get('lastT', null) == request.time
+              && (!('lastT' in b) || request.time >= b.lastT + duration.value(1, 's')));
+      }
+
+      function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+
+      // عدّاد الشات: rooms/{id}/meta/chat — رقم تسلسلي بيزيد 1 بس، ورسالتين مايتبعتوش في نفس الثانية في الغرفة
+      // المخادع الأفضل: مكان كل لاعب لحظيًا — rooms/{id}/pos/{uid}. اللاعب يكتب مكانه هو بس (حجم صغير)، والقراءة لأعضاء الغرفة
+      match /pos/{u} {
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+        allow create, update: if signed() && request.auth.uid == u && request.auth.uid in room().playerIds
+          && request.resource.data.keys().hasOnly(['x', 'y', 'vx', 'vy', 'd', 'm', 't'])
+          && request.resource.data.x is number && request.resource.data.y is number
+          && request.resource.data.x >= 0 && request.resource.data.x <= 800
+          && request.resource.data.y >= 0 && request.resource.data.y <= 500;
+        allow delete: if signed() && (request.auth.uid == u || isAdmin());
+      }
+
+      match /meta/{m} {
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+        allow create, update: if signed() && !banned()
+          && request.auth.uid in room().playerIds
+          && room().get('opts', {}).get('chat', 'on') != 'off'
+          && request.resource.data.keys().hasOnly(['seq', 't'])
+          && request.resource.data.t == request.time
+          && request.resource.data.seq == (resource == null ? 0 : resource.data.seq) + 1
+          && (resource == null || request.time >= resource.data.t + duration.value(1, 's'));
+        allow delete: if signed() && (isAdmin()
+          || !exists(/databases/$(database)/documents/rooms/$(id))
+          || request.auth.uid in room().playerIds);
+      }
+
+      // شات الغرفة: rooms/{id}/messages
+      match /messages/{mid} {
+        // القراءة لأعضاء الغرفة بس
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+
+        // الإرسال: عضو في الغرفة + الهوست مفعّل الشات + الاسم والأفاتار هما اللي في الغرفة (يمنع انتحال الشخصية)
+        allow create: if signed() && !banned()
+          && request.auth.uid in room().playerIds
+          && room().get('opts', {}).get('chat', 'on') != 'off'
+          && request.resource.data.keys().hasOnly(['u', 'n', 'a', 'f', 'x', 't', 's'])
+          && existsAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat)
+          && request.resource.data.s == getAfter(/databases/$(database)/documents/rooms/$(id)/meta/chat).data.seq
+          && request.resource.data.u == request.auth.uid
+          && request.resource.data.n == room().players[request.auth.uid].name
+          && request.resource.data.a == room().players[request.auth.uid].avatar
+          && request.resource.data.get('f', '') == room().players[request.auth.uid].get('fr', '')
+          && request.resource.data.x is string
+          && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 200
+          && request.resource.data.t == request.time;
+
+        // مفيش تعديل. الحذف لتنضيف الرسايل لما الغرفة تتقفل (أو لأي عضو فيها)
+        allow update: if false;
+        allow delete: if signed() && (isAdmin()
+          || !exists(/databases/$(database)/documents/rooms/$(id))
+          || request.auth.uid in room().playerIds);
+      }
+    }
+
+    // إعدادات الموقع (قايمة الأفاتارات): الكل يقرأ، الأدمن بس يكتب
+    match /config/{doc} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    // متجر XP: الكل يقرا، الأدمن بس يعدّل
+    match /shop/{id} {
+      allow read: if signed();
+      allow create, delete: if isAdmin();
+      // اللاعب يقدر يزوّد sold بواحد بس، ولازم في نفس الـ transaction اللي بيضيف العنصر لممتلكاته
+      allow update: if isAdmin() || (signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sold'])
+        && request.resource.data.get('sold', 0) == resource.data.get('sold', 0) + 1
+        && (id in getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []))
+        && !(id in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', [])));
+    }
+
+    // إحصائيات الأدمن: stats/d{YYYYMMDD} عدّادات يومية (بتزيد بس، بحدود صغيرة لكل كتابة) — القراءة للأدمن بس.
+    // (القاعدة دي كانت ناقصة: من غيرها كل الإحصائيات كانت بتترفض ومابتظهرش في لوحة الأدمن)
+    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp']; }
+    function statOld() { return resource == null ? {} : resource.data; }
+    function statOk() {
+      let a = request.resource.data;
+      let b = statOld();
+      return a.keys().hasOnly(['plays', 'xp', 'g', 'gw', 'aq', 'wq', 'sp', 'sx', 'gx'])
+        && a.get('plays', 0) - b.get('plays', 0) >= 0 && a.get('plays', 0) - b.get('plays', 0) <= 1
+        && a.get('xp', 0) - b.get('xp', 0) >= 0 && a.get('xp', 0) - b.get('xp', 0) <= 1500
+        && a.get('sp', 0) - b.get('sp', 0) >= 0 && a.get('sp', 0) - b.get('sp', 0) <= 1
+        && a.get('sx', 0) - b.get('sx', 0) >= 0 && a.get('sx', 0) - b.get('sx', 0) <= 100000
+        && a.get('gx', 0) - b.get('gx', 0) >= 0 && a.get('gx', 0) - b.get('gx', 0) <= 100000
+        && a.get('g', {}).diff(b.get('g', {})).affectedKeys().hasOnly(statGames())
+        && a.get('gw', {}).diff(b.get('gw', {})).affectedKeys().hasOnly(statGames())
+        && a.get('aq', {}).diff(b.get('aq', {})).affectedKeys().size() <= 40
+        && a.get('wq', {}).diff(b.get('wq', {})).affectedKeys().size() <= 40;
+    }
+
+    match /stats/{day} {
+      allow read: if isAdmin();
+      allow create, update: if signed() && statOk();
+      allow delete: if isAdmin();
+
+      // النشطين يوميًا: مستند واحد لكل لاعب في اليوم (id = uid)
+      match /act/{u} {
+        allow read: if isAdmin();
+        allow create: if signed() && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['t'])
+          && request.resource.data.t == request.time;
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /events/{id} {
+      allow read: if signed();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+        (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p']));
+    }
+
+    match /puzzles/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    match /quizGames/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+
+    match /quizQuestions/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+  }
+}
