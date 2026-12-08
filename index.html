@@ -1925,7 +1925,19 @@ ACT.shtest=async()=>{const p=S.profile;if(!p)return;const out=[];const ok=(n,v,d
     out.push('فرق ساعة جهازك عن السيرفر: '+Math.round((r.skew||0)/1000)+' ثانية')}
   else out.push('مفيش عنصر متاح للفحص');
   const rep=out.join('\n');window.__gzShTest=rep;
-  amodal('<h3 style="margin:0 0 8px">🧪 فحص الشراء</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:13px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><div class="row"><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button><button class="btn ghost" data-a="shtestbuy">🛒 شراء تجريبي حقيقي (أرخص عنصر)</button></div>')};
+  amodal('<h3 style="margin:0 0 8px">🧪 فحص الشراء</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:13px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><div class="row"><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button><button class="btn ghost" data-a="shtestbuy">🛒 شراء تجريبي حقيقي (أرخص عنصر)</button></div><div class="row" style="margin-top:6px"><button class="btn ghost" data-a="shtestall">🧬 تجربة أنواع مختلفة (بيشتري اللي ينجح بس، ≤ 200 GZ للواحد)</button></div>')};
+ACT.shtestall=async()=>{const p=S.profile;if(!p||SHBUSY)return;SHBUSY=true;const out=[];
+  try{const ref=doc(db,'users',me());await warmShop(true);let u=(await getDoc(ref)).data()||{};
+    const seen=new Set(),cands=[];shItems().filter(x=>shAvail(x)&&shPrice(x)<=200).sort((a,b)=>shPrice(a)-shPrice(b)).forEach(x=>{const k=x.type+'|'+(saleOn(x)?'sale':'full')+'|'+(+x.sold>0?'sold':'new');if(!seen.has(k)){seen.add(k);cands.push(x)}});
+    out.push('عدد الحالات المختلفة: '+cands.length);
+    for(const it of cands){u=(await getDoc(ref)).data()||{};if((u.inv||[]).includes(it.id)){out.push('⏭ '+it.id+' مملوك');continue}
+      const sref=doc(db,'shop',it.id),sh=(await getDoc(sref)).data(),price=shPrice({...sh,id:it.id}),inv=[...(u.inv||[]),it.id];
+      const upd={inv,gzSpent:(u.gzSpent||0)+price};if(sh.type==='avatar')upd.shAv=[...(u.shAv||[]),'img:sh/'+sh.file];else if(sh.type==='pack')upd.shAv=[...(u.shAv||[]),...packAv(sh)];
+      const info=sh.type+' | '+it.id+' | price='+sh.price+' sale='+sh.sale+' saleUntil='+sh.saleUntil+' until='+sh.until+' stock='+sh.stock+' sold='+sh.sold+' on='+sh.on+' | دفعنا '+price;
+      try{const b=writeBatch(db);b.update(ref,upd);b.update(sref,{sold:(+sh.sold||0)+1});await b.commit();out.push('✅ '+info);Object.assign(S.profile,upd)}catch(e){out.push('❌ '+(e.code||e.message)+' | '+info)}}
+  }catch(e){out.push('خطأ: '+(e.code||e.message))}
+  SHBUSY=false;const rep=out.join('\n');window.__gzShTest=(window.__gzShTest||'')+'\n\n'+rep;
+  amodal('<h3 style="margin:0 0 8px">🧬 نتيجة التجربة</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:12px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button>')};
 ACT.shtestbuy=async()=>{const p=S.profile;if(!p||SHBUSY)return;SHBUSY=true;const out=[];
   try{const ref=doc(db,'users',me()),u=(await getDoc(ref)).data()||{},bal=gzBal(u);await warmShop(true);
     const it=shItems().filter(x=>shAvail(x)&&!(u.inv||[]).includes(x.id)&&['frame','title','color'].includes(x.type)&&shPrice(x)<=bal).sort((a,b)=>shPrice(a)-shPrice(b))[0];
