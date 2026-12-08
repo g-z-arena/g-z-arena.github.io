@@ -112,12 +112,12 @@ service cloud.firestore {
       let L = la[la.size() - 1];
       let r = get(/databases/$(database)/documents/config/lvrewards).data.get('r', {});
       return la.size() == lb.size() + 1
-        && la[0:lb.size()] == lb
+        && la.hasAll(lb)
         && L is int && L >= 2 && !(L in lb)
         && request.resource.data.get('xp', 0) >= 60 * (L - 1) * (L - 1)
         && r.get(string(L), '') != ''
         && aa.size() == ab.size() + 1
-        && aa[0:ab.size()] == ab
+        && aa.hasAll(ab)
         && aa[aa.size() - 1] == 'img:sh/' + r.get(string(L), '');
     }
 
@@ -127,7 +127,7 @@ service cloud.firestore {
       let now = request.time.toMillis();
       let price = (item.get('sale', 0) > 0 && item.get('saleUntil', 0) > now) ? item.sale : item.price;
       return ia.size() == ib.size() + 1
-        && ia[0:ib.size()] == ib
+        && ia.hasAll(ib)
         && !(id in ib)
         && item.get('on', true) == true
         && (item.get('until', 0) == 0 || item.get('until', 0) > now)
@@ -136,10 +136,10 @@ service cloud.firestore {
         // عدّاد المبيعات: لازم يزيد 1 في نفس الـ transaction
         && getAfter(/databases/$(database)/documents/shop/$(id)).data.get('sold', 0) == item.get('sold', 0) + 1
         && (item.get('type', '') == 'avatar'
-            ? (aa.size() == ab.size() + 1 && aa[0:ab.size()] == ab && aa[aa.size() - 1] == 'img:sh/' + item.get('file', ''))
+            ? (aa.size() == ab.size() + 1 && aa.hasAll(ab) && aa[aa.size() - 1] == 'img:sh/' + item.get('file', ''))
             : item.get('type', '') == 'pack'
               // حزمة: كل أفاتارات الحزمة (item.av) بتتضاف بالترتيب مرة واحدة
-              ? (aa.size() == ab.size() + item.get('av', []).size() && aa[0:ab.size()] == ab && aa[ab.size():aa.size()] == item.get('av', []))
+              ? (aa.size() == ab.size() + item.get('av', []).size() && aa.hasAll(ab) && aa.hasAll(item.get('av', [])))
               : aa == ab);
     }
 
