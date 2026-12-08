@@ -182,13 +182,13 @@ header .links{display:none;gap:4px;margin-inline-start:14px}
 .frt small{color:var(--mut);font-size:11px;min-height:14px}
 .frt .x{position:absolute;top:4px;inset-inline-end:4px;width:22px;height:22px;border-radius:50%;border:0;background:#ffffff10;color:var(--mut);font-size:11px;cursor:pointer;display:grid;place-items:center;padding:0}
 .frt .x:active{background:#ff4d6d55;color:#fff}
-.gzapp .av{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
-.gzapp .av button{font-size:26px;border-radius:14px;padding:6px 0;position:relative}
-.gzapp .avi{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
-.gzapp .avi button{position:relative;padding:5px;border-radius:50%;aspect-ratio:1;background:transparent;border:2px solid var(--line)}
-.gzapp .avi button span{display:none}
-.gzapp .avi button img{border-radius:50%}
-.gzapp .av button.on::after,.gzapp .avi button.on::after{content:'✓';position:absolute;bottom:-3px;inset-inline-end:-3px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1200;font:900 12px/20px Cairo,sans-serif;text-align:center}
+.av{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.av button{font-size:26px;border-radius:14px;padding:6px 0;position:relative}
+.avi{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+.avi button{position:relative;padding:5px;border-radius:50%;aspect-ratio:1;background:transparent;border:2px solid var(--line)}
+.avi button span{display:none}
+.avi button img{border-radius:50%}
+.av button.on::after,.avi button.on::after{content:'✓';position:absolute;bottom:-3px;inset-inline-end:-3px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1200;font:900 12px/20px Cairo,sans-serif;text-align:center}
 /* ===== تحسين الهيدر + الفوتر ===== */
 header{background:linear-gradient(180deg,#0b1233f0,#070a1ce6);box-shadow:0 10px 28px -14px #000c}
 header::after{content:'';position:absolute;inset:auto 0 -1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#2f7bff 25%,#8b3dff 50%,var(--gold) 75%,transparent);opacity:.65}
@@ -446,8 +446,9 @@ body.ac-copy .nocopy{-webkit-user-select:text;user-select:text;-webkit-touch-cal
 .avc b{font-size:12px}.avc span{font-size:10px;color:var(--mut);word-break:break-all}
 .sq{margin-inline-start:auto;font-size:11px;color:var(--mut)}
 
-.avf.fresh{opacity:0;animation:avshow 0s 6s forwards}
+.avf.fresh{opacity:0;animation:avshow 0s 2.5s forwards}
 .avf.fresh.rdy{opacity:1;animation:none;transition:opacity .3s ease}
+.avf.bad{opacity:.35}
 html.sl .avf.fresh.lg{opacity:1;animation:none}
 @keyframes avshow{to{opacity:1}}
 
@@ -829,7 +830,10 @@ let AVST=null;
 const markSeen=u=>{if(!u||AVSEEN.has(u))return;AVSEEN.add(u);clearTimeout(AVST);AVST=setTimeout(()=>{try{localStorage.setItem('gz_avseen',JSON.stringify([...AVSEEN].slice(-120)))}catch{}},800)};
 const avCls=u=>'avf'+(AVSEEN.has(u)?'':' fresh'); /* fresh = أول مرة: مخفية لحد ما تتحمّل كلها وبعدين fade-in ناعم بدل ظهور سطر سطر */
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){markSeen(t.getAttribute('src'));t.classList.add('rdy')}},true);
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf'))t.classList.add('rdy')},true);
+/* لو الصورة فشلت: نحاول مرة تانية بعد ثانية (غالبًا كاش/شبكة)، ولو فشلت تاني نظهر خلفية ثابتة بدل مربع فاضي */
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){if(!t.dataset.rt){t.dataset.rt='1';const s=t.getAttribute('src');setTimeout(()=>{try{t.src=s.split('?')[0]+'?r='+Date.now()%1e5}catch{}},1000)}else t.classList.add('rdy','bad')}},true);
+/* صور اتحمّلت قبل ما الـlistener يشتغل (كاش/تحديث DOM) كانت بتفضل مخفية 6 ثواني: نظهرها فورًا */
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;(n.tagName==='IMG'?[n]:n.querySelectorAll?n.querySelectorAll('img.avf:not(.rdy)'):[]).forEach(i=>{if(i.classList.contains('avf')&&i.complete&&i.naturalWidth>0){markSeen(i.getAttribute('src'));i.classList.add('rdy')}})}}).observe(document.documentElement,{childList:true,subtree:true});
 const AVPRE=new Set();
 function preloadAv(files){files.forEach(f=>{const u=AVDIR+f;if(AVPRE.has(u))return;AVPRE.add(u);const i=new Image();i.decoding='async';i.onload=()=>markSeen(u);i.src=u;if(i.decode)i.decode().catch(()=>{})})}
 function warmAllAv(){const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))return; /* توفير باقة: ما نحمّلش الكل */
@@ -859,7 +863,43 @@ const DEF_SHOP=[
 {id:'nc_ice',type:'color',name:'اسم جليدي',price:60,rarity:'rare',c1:'#9be7ff',c2:'#2f7bff',ord:31},
 {id:'nc_toxic',type:'color',name:'اسم سام',price:60,rarity:'rare',c1:'#b6ff00',c2:'#2ee59d',ord:32},
 {id:'nc_sunset',type:'color',name:'اسم الغروب',price:100,rarity:'epic',c1:'#ff4d6d',c2:'#ffb400',ord:33},
-{id:'nc_royal',type:'color',name:'اسم ملكي',price:180,rarity:'legend',c1:'#c18bff',c2:'#ff7ad9',ord:34}];
+{id:'nc_royal',type:'color',name:'اسم ملكي',price:180,rarity:'legend',c1:'#c18bff',c2:'#ff7ad9',ord:34},
+{id:'fr_emerald',type:'frame',name:'إطار زمردي',price:45,rarity:'common',c1:'#2ee59d',c2:'#00a86b',fx:'solid',ord:40},
+{id:'fr_ruby',type:'frame',name:'إطار ياقوتي',price:55,rarity:'common',c1:'#ff4d6d',c2:'#b0003a',fx:'solid',ord:41},
+{id:'fr_sapphire',type:'frame',name:'إطار سافير',price:55,rarity:'common',c1:'#2f7bff',c2:'#0a3fb0',fx:'solid',ord:42},
+{id:'fr_amethyst',type:'frame',name:'إطار جمشت',price:75,rarity:'rare',c1:'#c18bff',c2:'#7a3dff',fx:'glow',ord:43},
+{id:'fr_sakura',type:'frame',name:'إطار الساكورا',price:85,rarity:'rare',c1:'#ffb3d1',c2:'#ff6fa8',fx:'pulse',ord:44},
+{id:'fr_ocean',type:'frame',name:'إطار المحيط',price:95,rarity:'rare',c1:'#00c6ff',c2:'#0072ff',fx:'glow',ord:45},
+{id:'fr_toxic',type:'frame',name:'إطار سام',price:110,rarity:'epic',c1:'#b6ff00',c2:'#2ee59d',fx:'pulse',ord:46},
+{id:'fr_lava',type:'frame',name:'إطار الحمم',price:160,rarity:'epic',c1:'#ff3d00',c2:'#ffb400',fx:'spin',ord:47},
+{id:'fr_galaxy',type:'frame',name:'إطار المجرة',price:180,rarity:'epic',c1:'#8b3dff',c2:'#00e5ff',fx:'spin',ord:48},
+{id:'fr_aurora',type:'frame',name:'إطار الشفق',price:240,rarity:'legend',c1:'#2ee59d',c2:'#c18bff',fx:'rainbow',ord:49},
+{id:'fr_platinum',type:'frame',name:'إطار بلاتيني',price:200,rarity:'legend',c1:'#e6f0ff',c2:'#9bb4d9',fx:'glow',ord:50},
+{id:'fr_inferno',type:'frame',name:'إطار الجحيم',price:260,rarity:'legend',c1:'#ff0000',c2:'#ffd000',fx:'spin',ord:51},
+{id:'tt_rookie',type:'title',name:'🐣 مبتدئ طموح',price:20,rarity:'common',c1:'#cfe3ff',c2:'#8fb4ff',ord:60},
+{id:'tt_gamer',type:'title',name:'🎮 لاعب متحمس',price:35,rarity:'common',c1:'#9be7ff',c2:'#2f7bff',ord:61},
+{id:'tt_lucky',type:'title',name:'🍀 محظوظ',price:45,rarity:'common',c1:'#b6ffd9',c2:'#2ee59d',ord:62},
+{id:'tt_sniper',type:'title',name:'🎯 قناص',price:60,rarity:'rare',c1:'#ffd0d0',c2:'#ff4d6d',ord:63},
+{id:'tt_chess',type:'title',name:'♟️ سيد الشطرنج',price:70,rarity:'rare',c1:'#e6e6ff',c2:'#8b8bff',ord:64},
+{id:'tt_speed',type:'title',name:'⚡ سريع البرق',price:75,rarity:'rare',c1:'#fff3b0',c2:'#ffd000',ord:65},
+{id:'tt_detective',type:'title',name:'🕵️ المحقق',price:80,rarity:'rare',c1:'#d6d6d6',c2:'#8d97b0',ord:66},
+{id:'tt_ninja',type:'title',name:'🥷 النينجا الصامت',price:95,rarity:'rare',c1:'#9aa0b8',c2:'#3a3f66',ord:67},
+{id:'tt_dragon',type:'title',name:'🐉 التنين',price:130,rarity:'epic',c1:'#ff9a6a',c2:'#ff4d00',ord:68},
+{id:'tt_wizard',type:'title',name:'🧙 الساحر',price:140,rarity:'epic',c1:'#e0c8ff',c2:'#8b3dff',ord:69},
+{id:'tt_champion',type:'title',name:'🏆 البطل',price:170,rarity:'epic',c1:'#fff3b0',c2:'#ffb400',ord:70},
+{id:'tt_phoenix',type:'title',name:'🔥 العنقاء',price:210,rarity:'legend',c1:'#ffd000',c2:'#ff3d00',ord:71},
+{id:'tt_emperor',type:'title',name:'🦅 الإمبراطور',price:260,rarity:'legend',c1:'#ffe58a',c2:'#ff9a00',ord:72},
+{id:'tt_immortal',type:'title',name:'💎 الخالد',price:300,rarity:'legend',c1:'#b8f3ff',c2:'#8b3dff',ord:73},
+{id:'nc_mint',type:'color',name:'اسم نعناعي',price:35,rarity:'common',c1:'#b6ffe8',c2:'#2ee59d',ord:80},
+{id:'nc_peach',type:'color',name:'اسم خوخي',price:35,rarity:'common',c1:'#ffd0b3',c2:'#ff9a6a',ord:81},
+{id:'nc_sky',type:'color',name:'اسم سماوي',price:45,rarity:'common',c1:'#bfe6ff',c2:'#4aa8ff',ord:82},
+{id:'nc_rose',type:'color',name:'اسم وردي',price:60,rarity:'rare',c1:'#ffb3d1',c2:'#ff4d9a',ord:83},
+{id:'nc_lime',type:'color',name:'اسم ليموني',price:65,rarity:'rare',c1:'#eaff6a',c2:'#9be000',ord:84},
+{id:'nc_violet',type:'color',name:'اسم بنفسجي',price:80,rarity:'rare',c1:'#d4a8ff',c2:'#8b3dff',ord:85},
+{id:'nc_lava',type:'color',name:'اسم الحمم',price:110,rarity:'epic',c1:'#ff7a00',c2:'#ff1a00',ord:86},
+{id:'nc_aurora',type:'color',name:'اسم الشفق',price:130,rarity:'epic',c1:'#2ee59d',c2:'#8b3dff',ord:87},
+{id:'nc_galaxy',type:'color',name:'اسم المجرة',price:170,rarity:'legend',c1:'#00e5ff',c2:'#c18bff',ord:88},
+{id:'nc_diamond',type:'color',name:'اسم ماسي',price:200,rarity:'legend',c1:'#e6fbff',c2:'#7ad9ff',ord:89}];
 const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0,LVR={};
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
@@ -1116,7 +1156,6 @@ const frAv=x=>AVH(x&&x.avatar||'😎',x&&x.eq&&x.eq.frame);
 const CLK='gz_cl';
 const clState=()=>{try{return JSON.parse(localStorage.getItem(CLK)||'{}')}catch{return{}}};
 function clWrap(id,title,sum,body,open=false,card=true){
-  if(!window.GZAPP)return card?`<div class="card"><b>${title}</b>${body}</div>`:`<b>${title}</b>${body}`;
   const st=clState(),o=id in st?st[id]:open;
   return `<details class="cl${card?' card':''}" data-cl="${id}" ${o?'open':''}><summary><span class="clt">${title}</span><span class="cls">${sum||''}</span><i class="clc" aria-hidden="true"></i></summary><div class="clb">${body}</div></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cl){const st=clState();st[d.dataset.cl]=d.open;try{localStorage.setItem(CLK,JSON.stringify(st))}catch{}}},true);
@@ -1125,8 +1164,8 @@ function frHTML(){const p=S.profile,has=!!p.username;
   const body=`  ${has?`<div class="unin" style="margin-top:8px"><span>@</span><input id="fru" placeholder="يوزرنيم صاحبك" dir="ltr" maxlength="17" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="addfr"><button class="btn sm" data-a="addfr">➕ أضف</button></div>`:`<div class="unw" style="margin-top:8px">⚠️ حط اليوزرنيم بتاعك فوق الأول عشان تضيف أصحاب أو حد يضيفك</div>`}
   ${FR.inc.length?`<div class="avt">📩 طلبات صداقة (${FR.inc.length})</div>`+FR.inc.map(r=>`<div class="item"><span class="fav">${frAv({avatar:r.fa})}</span><div class="g"><b>${esc(r.fn)}</b><div class="muted" dir="ltr">@${esc(r.fu)}</div></div><button class="btn sm gold" data-a="accfr" data-f="${esc(r.from)}">✅ قبول</button><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">❌</button></div>`).join(''):''}
   ${FR.out.length?`<div class="avt">⏳ طلبات مستنية رد</div>`+FR.out.map(r=>`<div class="item"><div class="g"><b dir="ltr">@${esc(r.tu||'')}</b></div><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">إلغاء</button></div>`).join(''):''}
-  ${window.GZAPP?`<div class="frg">${lst.map(x=>`<div class="frt"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><a class="frn" href="/profile/${esc(x.id)}">${esc(x.name)}</a><small>${x.xp!=null?'Lv '+lvl(x.xp):''}</small><button class="x" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة" aria-label="إزالة">✕</button></div>`).join('')||'<p class="muted" style="margin-top:8px;grid-column:1/-1">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`:''}
-  <div class="frl" ${window.GZAPP?'hidden':''}>${lst.map(x=>`<div class="item"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><div class="g"><a href="/profile/${esc(x.id)}" style="text-decoration:none"><b>${esc(x.name)}</b></a><div class="muted"><span dir="ltr">${x.username?'@'+esc(x.username):''}</span>${x.xp!=null?' • Lv '+lvl(x.xp):''}</div></div><button class="btn sm ghost" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة">🗑</button></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`;
+  ${`<div class="frg">${lst.map(x=>`<div class="frt"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><a class="frn" href="/profile/${esc(x.id)}">${esc(x.name)}</a><small>${x.xp!=null?'Lv '+lvl(x.xp):''}</small><button class="x" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة" aria-label="إزالة">✕</button></div>`).join('')||'<p class="muted" style="margin-top:8px;grid-column:1/-1">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`}
+  <div class="frl" hidden>${lst.map(x=>`<div class="item"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><div class="g"><a href="/profile/${esc(x.id)}" style="text-decoration:none"><b>${esc(x.name)}</b></a><div class="muted"><span dir="ltr">${x.username?'@'+esc(x.username):''}</span>${x.xp!=null?' • Lv '+lvl(x.xp):''}</div></div><button class="btn sm ghost" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة">🗑</button></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`;
   const stk=lst.slice(0,4).map(x=>`<span class="fav">${frAv(x)}</span>`).join('');
   const sum=`<span class="stk">${stk}</span><span class="chip">${FR.fr.size}</span>${FR.inc.length?`<span class="chip hot">📩 ${FR.inc.length}</span>`:''}`;
   return clWrap('fr','👥 الأصحاب',sum,body,FR.inc.length>0,false)}
