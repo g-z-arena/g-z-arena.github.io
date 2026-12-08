@@ -1911,7 +1911,9 @@ ACT.shbuy=async el=>{
     const m={gone:'العنصر ده مش متاح دلوقتي',owned:'انت مالك العنصر ده بالفعل',poor:'رصيدك من GZ مش كفاية — بدّل XP بعملات GZ فوق'}[e&&e.code];
     if(m){toast(m,'bad');await warmShop(true);drawShop()}
     else if(e&&e.code==='permission-denied'){toast('⛔ الشراء اترفض — ممكن السعر أو العرض اتغيّر، أو firestore.rules مش منشورة','bad');await warmShop(true);drawShop()}
-    else throw e}
+    else{const c=String(e&&e.code||'').replace('firestore/','');console.error('shbuy',e);
+      const mm={'resource-exhausted':'⚠️ حصة قاعدة البيانات اليومية خلصت — جرّب بعد شوية (بتتجدد يوميًا)','unavailable':'⚠️ مفيش اتصال بالسيرفر — اتأكد من النت وجرّب تاني','aborted':'⚠️ حصل تعارض مع عملية تانية — جرّب تاني','failed-precondition':'⚠️ العملية فشلت — حدّث الصفحة وجرّب تاني','unauthenticated':'⚠️ سجّل دخولك الأول','deadline-exceeded':'⚠️ السيرفر اتأخر — جرّب تاني','not-found':'⚠️ العنصر أو حسابك مش موجود'};
+      toast((mm[c]||'⚠️ تعذّر الشراء ('+(c||String(e&&e.message||e).slice(0,60))+')'),'bad');await warmShop(true);drawShop()}}
   finally{SHBUSY=false}};
 ACT.shwear=async el=>{
   const id=el.dataset.v,it=SHOPC[id]||DEFI[id],p=S.profile;if(!it||!((p.inv||[]).includes(id)||(it.type==='avatar'&&shAvList(p).includes('img:sh/'+it.file))))return;

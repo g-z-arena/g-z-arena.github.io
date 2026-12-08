@@ -165,6 +165,10 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - Centered footer attribution linking to the project developer.
 - Bottom navigation on mobile with consistent icons and a per-icon animation (respects *reduced motion*).
 - The admin link lives in the admin's own profile page instead of the public header.
+- Profile page uses collapsible sections (titles, recent matches, achievements, edit profile), a friends avatar grid and a larger avatar picker, on both the website and the app.
+- Avatar loading is hardened: images that finished loading before the page attached listeners are revealed immediately, failed requests are retried once, and a short fallback prevents blank slots.
+- Shop catalogue: frames, titles and name colours (48 default items across all rarities), avatar packs, level-reward avatars and exclusive avatars. Admins seed missing defaults with **Shop → Seed default items** and official packs with **Seed official packs**; **Check avatar/pack images** verifies every image reference.
+- Shop purchase errors are reported precisely (quota exhausted, offline, conflict, rules not published) instead of failing silently.
 
 ---
 
@@ -303,7 +307,7 @@ The Android app includes:
 - Network-state detection and an offline notice.
 - A dedicated **App Settings** panel (gear icon) with controls for vibration, keeping the screen awake during games/rooms, immersive full-screen gameplay, and a daily local reminder with a configurable time.
 - App version/build information and manual update checking. The app also checks for a newer GitHub Release periodically (at most once per day) and notifies the player when an update is available.
-- A profile experience adapted for the app, including collapsible profile sections, a compact friends avatar grid, and an improved avatar picker. Avatar loading also retries failed image requests and avoids leaving blank image slots.
+- App and website share the same profile experience: collapsible profile sections (state remembered per device), a compact friends avatar grid, and an improved avatar picker.
 
 ### Build and publish the APK (GitHub Actions)
 
