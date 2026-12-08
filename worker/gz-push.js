@@ -1,0 +1,185 @@
+/* GZ Arena Push — Cloudflare Worker
+   Bindings:  DB (D1) • FCM_SERVICE_ACCOUNT (secret: كل ملف الـ JSON) • FIREBASE_PROJECT_ID = g-z-arena
+   Routes (POST, كلها بتحتاج Authorization: Bearer <Firebase ID token>):
+     /register    {token}                      يربط جهاز بالمستخدم
+     /unregister  {token}                      يشيل الجهاز
+     /notify      {type, to, rid?}             friend_request | friend_accept | invite
+   الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
+
+const ORIGINS = ['https://g-z-arena.github.io', 'https://localhost', 'http://localhost'];
+const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', zero: 'العملية صفر', chess: 'الشطرنج'};
+const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore';
+const MAX_TOKENS_PER_USER = 10;
+
+const cors = req => {
+  const o = req.headers.get('Origin');
+  return {
+    'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
+  };
+};
+const json = (req, obj, status = 200) => new Response(JSON.stringify(obj), {status, headers: {...cors(req), 'Content-Type': 'application/json'}});
+
+/* ---------- base64url / JWT ---------- */
+const enc = new TextEncoder();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64uBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const b64uJson = s => JSON.parse(new TextDecoder().decode(b64uBytes(s)));
+
+/* ---------- Service account → OAuth access token (مخزّن في الذاكرة) ---------- */
+let SA = null, TOK = {v: '', exp: 0};
+const sa = env => SA || (SA = JSON.parse(env.FCM_SERVICE_ACCOUNT));
+async function accessToken(env) {
+  const now = Math.floor(Date.now() / 1000);
+  if (TOK.v && TOK.exp - 60 > now) return TOK.v;
+  const k = sa(env);
+  const pem = k.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), c => c.charCodeAt(0)), {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['sign']);
+  const head = b64u(enc.encode(JSON.stringify({alg: 'RS256', typ: 'JWT'})));
+  const body = b64u(enc.encode(JSON.stringify({iss: k.client_email, scope: SCOPES, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600})));
+  const sig = b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body)));
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + head + '.' + body + '.' + sig,
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error('oauth ' + r.status + ' ' + JSON.stringify(j));
+  TOK = {v: j.access_token, exp: now + (j.expires_in || 3600)};
+  return TOK.v;
+}
+
+/* ---------- التحقق من Firebase ID token ---------- */
+let JWKS = {keys: [], exp: 0};
+async function verifyIdToken(env, token) {
+  const [h, p, s] = String(token || '').split('.');
+  if (!h || !p || !s) throw new Error('bad token');
+  const head = b64uJson(h), pay = b64uJson(p), now = Math.floor(Date.now() / 1000), pid = env.FIREBASE_PROJECT_ID;
+  if (head.alg !== 'RS256' || !head.kid) throw new Error('bad alg');
+  if (pay.aud !== pid || pay.iss !== 'https://securetoken.google.com/' + pid || !pay.sub || pay.exp < now || pay.iat > now + 300) throw new Error('bad claims');
+  if (JWKS.exp < Date.now() || !JWKS.keys.some(k => k.kid === head.kid)) {
+    const r = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+    if (!r.ok) throw new Error('jwks ' + r.status);
+    JWKS = {keys: (await r.json()).keys || [], exp: Date.now() + 36e5};
+  }
+  const jwk = JWKS.keys.find(k => k.kid === head.kid);
+  if (!jwk) throw new Error('unknown kid');
+  const key = await crypto.subtle.importKey('jwk', jwk, {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['verify']);
+  if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64uBytes(s), enc.encode(h + '.' + p))) throw new Error('bad signature');
+  return pay.sub;
+}
+
+/* ---------- Firestore (قراءة فقط) ---------- */
+async function fsGet(env, path) {
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/' + path, {headers: {Authorization: 'Bearer ' + await accessToken(env)}});
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('firestore ' + r.status);
+  const out = {}, f = (await r.json()).fields || {};
+  for (const k in f) { const v = f[k]; out[k] = v.stringValue ?? (v.integerValue !== undefined ? +v.integerValue : v.doubleValue ?? v.booleanValue ?? null); }
+  return out;
+}
+
+/* ---------- D1 ---------- */
+let READY = false;
+async function ensureDb(env) {
+  if (READY) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS tokens(uid TEXT, token TEXT PRIMARY KEY, updated INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_tokens_uid ON tokens(uid)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS notif_log(k TEXT PRIMARY KEY, t INTEGER)'),
+  ]);
+  READY = true;
+}
+
+/* ---------- FCM ---------- */
+async function sendFcm(env, token, n) {
+  const r = await fetch('https://fcm.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/messages:send', {
+    method: 'POST',
+    headers: {Authorization: 'Bearer ' + await accessToken(env), 'Content-Type': 'application/json'},
+    body: JSON.stringify({message: {
+      token,
+      notification: {title: n.title, body: n.body},
+      data: {type: n.type, url: n.url || '/'},
+      android: {priority: 'HIGH', ttl: '3600s', notification: {icon: 'ic_stat_icon', color: '#8B3DFF', channel_id: 'gz_default', tag: n.type}},
+    }}),
+  });
+  if (r.ok) return true;
+  const t = await r.text();
+  /* جهاز اتشال/التوكن بايظ → نمسحه */
+  if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(t)) await env.DB.prepare('DELETE FROM tokens WHERE token=?').bind(token).run();
+  console.log('fcm fail', r.status, t.slice(0, 200));
+  return false;
+}
+
+const clean = (s, n = 40) => String(s || 'لاعب').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
+
+async function buildNotification(env, from, type, to, rid) {
+  const me = await fsGet(env, 'users/' + from), name = clean(me && me.name);
+  if (type === 'friend_request') {
+    if (!await fsGet(env, 'requests/' + from + '_' + to)) return null;
+    return {type, title: 'طلب صداقة جديد 👋', body: name + ' بعتلك طلب صداقة', url: '/profile/' + from};
+  }
+  if (type === 'friend_accept') {
+    const f = await fsGet(env, 'users/' + from + '/friends/' + to);
+    if (!f || Date.now() - (+f.t || 0) > 5 * 60 * 1000) return null;
+    return {type, title: 'بقيتوا أصحاب 🎉', body: name + ' قبل طلب الصداقة بتاعك', url: '/profile/' + from};
+  }
+  if (type === 'invite') {
+    const inv = await fsGet(env, 'users/' + to + '/invites/' + from);
+    if (!inv || Date.now() - (+inv.t || 0) > 3 * 60 * 1000) return null;
+    const room = String(inv.rid || rid || '').replace(/[^\w-]/g, '').slice(0, 60);
+    if (!room) return null;
+    return {type, title: 'دعوة للعب 🎮', body: name + ' بيدعوك للعب ' + (GAMES[inv.gm] || ''), url: '/room/' + room};
+  }
+  return null;
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors(req)});
+    if (req.method === 'GET') return new Response('GZ Push OK', {headers: cors(req)});
+    if (req.method !== 'POST') return json(req, {error: 'method'}, 405);
+    try {
+      const uid = await verifyIdToken(env, (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')).catch(() => null);
+      if (!uid) return json(req, {error: 'auth'}, 401);
+      const b = await req.json().catch(() => ({}));
+      await ensureDb(env);
+
+      if (url.pathname === '/register') {
+        const token = String(b.token || '');
+        if (token.length < 50 || token.length > 400) return json(req, {error: 'token'}, 400);
+        await env.DB.prepare('INSERT INTO tokens(uid,token,updated) VALUES(?1,?2,?3) ON CONFLICT(token) DO UPDATE SET uid=?1, updated=?3').bind(uid, token, Date.now()).run();
+        await env.DB.prepare('DELETE FROM tokens WHERE uid=?1 AND token NOT IN (SELECT token FROM tokens WHERE uid=?1 ORDER BY updated DESC LIMIT ?2)').bind(uid, MAX_TOKENS_PER_USER).run();
+        return json(req, {ok: true});
+      }
+
+      if (url.pathname === '/unregister') {
+        await env.DB.prepare('DELETE FROM tokens WHERE token=?1 AND uid=?2').bind(String(b.token || ''), uid).run();
+        return json(req, {ok: true});
+      }
+
+      if (url.pathname === '/notify') {
+        const type = String(b.type || ''), to = String(b.to || '');
+        if (!/^[\w-]{6,128}$/.test(to) || to === uid) return json(req, {error: 'to'}, 400);
+        /* ريت ليمت: نفس النوع من نفس المرسل لنفس المستلم مرة كل 60 ثانية */
+        const now = Date.now();
+        const rl = await env.DB.prepare('INSERT INTO notif_log(k,t) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET t=?2 WHERE t<?3').bind(type + ':' + uid + ':' + to, now, now - 60000).run();
+        if (!rl.meta.changes) return json(req, {ok: true, skipped: 'rate'});
+        const n = await buildNotification(env, uid, type, to, b.rid);
+        if (!n) return json(req, {error: 'not-found'}, 404);
+        const {results} = await env.DB.prepare('SELECT token FROM tokens WHERE uid=?').bind(to).all();
+        let sent = 0;
+        await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
+        return json(req, {ok: true, sent});
+      }
+
+      return json(req, {error: 'route'}, 404);
+    } catch (e) {
+      console.log('error', e && e.message);
+      return json(req, {error: 'server'}, 500);
+    }
+  },
+};
