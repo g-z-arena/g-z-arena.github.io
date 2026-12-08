@@ -1,15 +1,18 @@
 /* GZ Arena Push — Cloudflare Worker
-   Bindings:  DB (D1) • FCM_SERVICE_ACCOUNT (secret: كل ملف الـ JSON) • FIREBASE_PROJECT_ID = g-z-arena
+   Bindings:  DB (D1) • FCM_SERVICE_ACCOUNT (secret: كل ملف الـ JSON) • FIREBASE_PROJECT_ID = g-z-arena • ADMIN_EMAIL (إيميل الأدمن)
    Routes (POST, كلها بتحتاج Authorization: Bearer <Firebase ID token>):
      /register    {token}                      يربط جهاز بالمستخدم
      /unregister  {token}                      يشيل الجهاز
      /notify      {type, to, rid?}             friend_request | friend_accept | invite
+     /stats       (أدمن بس)                    عدد الأجهزة واللاعبين
+     /broadcast   {title, body, url, uid?, cursor?}  (أدمن بس) إشعار لكل اللاعبين أو للاعب واحد، على دفعات
    الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
 
 const ORIGINS = ['https://g-z-arena.github.io', 'https://localhost', 'http://localhost'];
 const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', zero: 'العملية صفر', chess: 'الشطرنج'};
 const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore';
 const MAX_TOKENS_PER_USER = 10;
+const BATCH = 30; /* حد الـ subrequests في الخطة المجانية = 50 لكل طلب */
 
 const cors = req => {
   const o = req.headers.get('Origin');
@@ -68,7 +71,7 @@ async function verifyIdToken(env, token) {
   if (!jwk) throw new Error('unknown kid');
   const key = await crypto.subtle.importKey('jwk', jwk, {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['verify']);
   if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64uBytes(s), enc.encode(h + '.' + p))) throw new Error('bad signature');
-  return pay.sub;
+  return pay;
 }
 
 /* ---------- Firestore (قراءة فقط) ---------- */
@@ -102,7 +105,7 @@ async function sendFcm(env, token, n) {
       token,
       notification: {title: n.title, body: n.body},
       data: {type: n.type, url: n.url || '/'},
-      android: {priority: 'HIGH', ttl: '3600s', notification: {icon: 'ic_stat_icon', color: '#8B3DFF', channel_id: 'gz_default', tag: n.type}},
+      android: {priority: 'HIGH', ttl: '3600s', notification: {icon: 'ic_stat_icon', color: '#8B3DFF', channel_id: 'gz_default', tag: n.tag || n.type}},
     }}),
   });
   if (r.ok) return true;
@@ -143,8 +146,10 @@ export default {
     if (req.method === 'GET') return new Response('GZ Push OK', {headers: cors(req)});
     if (req.method !== 'POST') return json(req, {error: 'method'}, 405);
     try {
-      const uid = await verifyIdToken(env, (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')).catch(() => null);
-      if (!uid) return json(req, {error: 'auth'}, 401);
+      const claims = await verifyIdToken(env, (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')).catch(() => null);
+      if (!claims) return json(req, {error: 'auth'}, 401);
+      const uid = claims.sub;
+      const isAdmin = !!env.ADMIN_EMAIL && String(claims.email || '').toLowerCase() === String(env.ADMIN_EMAIL).trim().toLowerCase();
       const b = await req.json().catch(() => ({}));
       await ensureDb(env);
 
@@ -174,6 +179,29 @@ export default {
         let sent = 0;
         await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
         return json(req, {ok: true, sent});
+      }
+
+      if (url.pathname === '/stats' || url.pathname === '/broadcast') {
+        if (!env.ADMIN_EMAIL) return json(req, {error: 'ADMIN_EMAIL مش متضبط'}, 500);
+        if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+
+        if (url.pathname === '/stats') {
+          const r = await env.DB.prepare('SELECT COUNT(*) AS devices, COUNT(DISTINCT uid) AS users FROM tokens').first();
+          return json(req, {ok: true, devices: r.devices, users: r.users});
+        }
+
+        const title = String(b.title || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60);
+        const body = String(b.body || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 180);
+        const link = /^\/(?!\/)[\w\-\/]{0,100}$/.test(String(b.url || '')) ? String(b.url) : '/';
+        if (!title || !body) return json(req, {error: 'العنوان والنص مطلوبين'}, 400);
+        const n = {type: 'broadcast', title, body, url: link, tag: 'b' + Date.now()};
+
+        let rows;
+        if (b.uid) rows = (await env.DB.prepare('SELECT token FROM tokens WHERE uid=?').bind(String(b.uid)).all()).results || [];
+        else rows = (await env.DB.prepare('SELECT token FROM tokens WHERE token > ?1 ORDER BY token LIMIT ?2').bind(String(b.cursor || ''), BATCH).all()).results || [];
+        let sent = 0, failed = 0;
+        await Promise.all(rows.map(async r => { (await sendFcm(env, r.token, n)) ? sent++ : failed++; }));
+        return json(req, {ok: true, sent, failed, next: !b.uid && rows.length === BATCH ? rows[rows.length - 1].token : null});
       }
 
       return json(req, {error: 'route'}, 404);
