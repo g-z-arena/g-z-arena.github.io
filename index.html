@@ -1198,7 +1198,7 @@ ACT.rmfr=async el=>{const f=el.dataset.v,n=FR.users[f]?.name||'اللاعب ده
   const b=writeBatch(db);b.delete(doc(db,'users',me(),'friends',f));b.delete(doc(db,'users',f,'friends',me()));await b.commit();toast('اتشال من الأصحاب')};
 /* دعوة صديق للغرفة */
 const inviteHTML=r=>{const ids=[...FR.fr].filter(i=>!r.players[i]);if(!ids.length)return '';
-  return `<div class="card invc"><b>👥 ادعي صحابك</b><div class="invl">${ids.map(i=>{const x=FR.users[i]||{name:'لاعب'},s=FR.sent[r.id+i];return `<div class="item"><span class="fav">${frAv(x)}</span><div class="g"><b>${esc(x.name)}</b></div><button class="btn sm ${s?'ghost':''}" data-a="invite" data-f="${esc(i)}" ${s?'disabled':''}>${s?'اتبعتت ✓':'ادعيه'}</button></div>`}).join('')}</div></div>`};
+  return `<div class="invc-w" style="margin:12px 0 4px;text-align:start">${clWrap('inv','👥 ادعي صحابك',`<span class="chip">${ids.length}</span>`,`<div class="invl">${ids.map(i=>{const x=FR.users[i]||{name:'لاعب'},s=FR.sent[r.id+i];return `<div class="item"><span class="fav">${frAv(x)}</span><div class="g"><b>${esc(x.name)}</b></div><button class="btn sm ${s?'ghost':''}" data-a="invite" data-f="${esc(i)}" ${s?'disabled':''}>${s?'اتبعتت ✓':'ادعيه'}</button></div>`}).join('')}</div>`)}</div>`};
 ACT.invite=async el=>{const f=el.dataset.f,r=CR;if(!r||!FR.fr.has(f))return;
   await setDoc(doc(db,'users',f,'invites',me()),{rid:r.id,code:r.code,gm:r.game,fn:S.profile.name,t:Date.now()});
   FR.sent[r.id+f]=1;el.disabled=true;el.classList.add('ghost');el.textContent='اتبعتت ✓';toast('اتبعتت الدعوة 🎮','ok')};
@@ -1889,6 +1889,27 @@ ACT.shex=async()=>{
     else if(e&&e.code==='permission-denied')toast('⛔ التبديل اترفض — firestore.rules لازم تتنشر','bad');
     else throw e}
   finally{GZBUSY=false}};
+/* تشخيص رفض الشراء: بيحاكي شروط firestore.rules على بيانات اللاعب والعنصر وبيطلّع أول شرط مش متحقق */
+async function shWhy(id){
+  try{const p=S.profile||{},sn=await getDoc(doc(db,'shop',id)),us=await getDoc(doc(db,'users',me()));if(!sn.exists())return 'العنصر اتحذف';
+    const it=sn.data(),u=us.data()||{},now=Date.now();let skew=0;try{const t0=Date.now(),r=await fetch(location.origin+'/?_='+t0,{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'));if(d)skew=Date.now()-d}catch{}
+    const price=(+it.sale>0&&(+it.saleUntil||0)>now-skew)?it.sale:it.price,F=[];
+    if(Math.abs(skew)>60000)F.push('ساعة جهازك '+(skew>0?'متقدمة':'متأخرة')+' '+Math.round(Math.abs(skew)/60000)+' دقيقة عن السيرفر');
+    if(it.on===false)F.push('العنصر موقوف');
+    if((+it.until||0)>0&&+it.until<=now-skew)F.push('العرض انتهى');
+    if(+it.stock>0&&(+it.sold||0)>=+it.stock)F.push('الكمية خلصت');
+    if(!Number.isInteger(+price))F.push('سعر العنصر رقم عشري ('+price+')');
+    if(((+u.gz||0)-(+u.gzSpent||0))<price)F.push('رصيد GZ مش كفاية ('+((+u.gz||0)-(+u.gzSpent||0))+' < '+price+')');
+    if((+u.spent||0)>(+u.xp||0))F.push('spent ('+u.spent+') أكبر من xp ('+u.xp+') في حسابك');
+    const eq=u.eq||{},inv=u.inv||[];
+    Object.keys(eq).forEach(k=>{if(!['frame','title','color'].includes(k))F.push('مفتاح غريب في eq: '+k);else if(eq[k]&&!inv.includes(eq[k]))F.push('عنصر مرتدي ('+eq[k]+') مش في مشترياتك')});
+    if(String(u.avatar||'').startsWith('img:sh/')&&!(u.shAv||[]).includes(u.avatar))F.push('الأفاتار المرتدي مش في أفاتاراتك المشتراة');
+    if(String(u.avatar||'').startsWith('img:ex/')&&!(u.exAv||[]).includes(u.avatar))F.push('الأفاتار الحصري المرتدي مش ممنوح لحسابك');
+    if((u.recent||[]).length>10)F.push('عدد المباريات الأخيرة أكبر من 10');
+    if(inv.includes(id))F.push('انت مالك العنصر بالفعل');
+    console.log('shwhy',{item:it,user:{gz:u.gz,gzSpent:u.gzSpent,spent:u.spent,xp:u.xp,eq,invCount:inv.length},skew,price,F});
+    return F[0]||'';
+  }catch(e){console.error('shwhy',e);return ''}}
 ACT.shbuy=async el=>{
   const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
   if(!await gzConfirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' GZ؟',{icon:'🛒',ok:'اشتري'}))return;
@@ -1910,7 +1931,7 @@ ACT.shbuy=async el=>{
   }catch(e){
     const m={gone:'العنصر ده مش متاح دلوقتي',owned:'انت مالك العنصر ده بالفعل',poor:'رصيدك من GZ مش كفاية — بدّل XP بعملات GZ فوق'}[e&&e.code];
     if(m){toast(m,'bad');await warmShop(true);drawShop()}
-    else if(e&&e.code==='permission-denied'){toast('⛔ الشراء اترفض — ممكن السعر أو العرض اتغيّر، أو firestore.rules مش منشورة','bad');await warmShop(true);drawShop()}
+    else if(e&&e.code==='permission-denied'){const why=await shWhy(id);toast('⛔ الشراء اترفض'+(why?' — '+why:' — السبب مش واضح من جهازك، افتح الكونسول (F12) وابعتلي سطر shwhy'),'bad');await warmShop(true);drawShop()}
     else{const c=String(e&&e.code||'').replace('firestore/','');console.error('shbuy',e);
       const mm={'resource-exhausted':'⚠️ حصة قاعدة البيانات اليومية خلصت — جرّب بعد شوية (بتتجدد يوميًا)','unavailable':'⚠️ مفيش اتصال بالسيرفر — اتأكد من النت وجرّب تاني','aborted':'⚠️ حصل تعارض مع عملية تانية — جرّب تاني','failed-precondition':'⚠️ العملية فشلت — حدّث الصفحة وجرّب تاني','unauthenticated':'⚠️ سجّل دخولك الأول','deadline-exceeded':'⚠️ السيرفر اتأخر — جرّب تاني','not-found':'⚠️ العنصر أو حسابك مش موجود'};
       toast((mm[c]||'⚠️ تعذّر الشراء ('+(c||String(e&&e.message||e).slice(0,60))+')'),'bad');await warmShop(true);drawShop()}}
