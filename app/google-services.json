@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "223114732611",
+    "project_id": "g-z-arena",
+    "storage_bucket": "g-z-arena.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:223114732611:android:1746e6987e1395659460f6",
+        "android_client_info": {
+          "package_name": "com.gzarena.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "223114732611-e214c0ra3bj21t3k7h2vb4end3d4sdcj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQpCyLyXxREYGIzqAOciqNdJwh_VIHpk0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "223114732611-e214c0ra3bj21t3k7h2vb4end3d4sdcj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

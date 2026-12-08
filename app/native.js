@@ -7,6 +7,7 @@ import {Network} from '@capacitor/network';
 import {Share} from '@capacitor/share';
 import {SplashScreen} from '@capacitor/splash-screen';
 import {StatusBar, Style} from '@capacitor/status-bar';
+import {initPush} from './push.js';
 
 const safe = f => { try { const r = f(); if (r && r.catch) r.catch(() => {}); } catch {} };
 let hidden = false;
@@ -74,6 +75,7 @@ window.GZN = {
 };
 
 if (Capacitor.isNativePlatform()) {
+  safe(() => initPush(window.GZN)); /* إشعارات FCM (الدفع من السيرفر) */
   safe(() => StatusBar.setStyle({ style: Style.Dark }));
   safe(() => StatusBar.setBackgroundColor({ color: '#070a1c' }));
   setTimeout(hideSplash, 7000); /* أمان: لو الصفحة اتأخرت */
