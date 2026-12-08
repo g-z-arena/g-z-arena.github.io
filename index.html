@@ -1925,7 +1925,23 @@ ACT.shtest=async()=>{const p=S.profile;if(!p)return;const out=[];const ok=(n,v,d
     out.push('فرق ساعة جهازك عن السيرفر: '+Math.round((r.skew||0)/1000)+' ثانية')}
   else out.push('مفيش عنصر متاح للفحص');
   const rep=out.join('\n');window.__gzShTest=rep;
-  amodal('<h3 style="margin:0 0 8px">🧪 فحص الشراء</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:13px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button>')};
+  amodal('<h3 style="margin:0 0 8px">🧪 فحص الشراء</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:13px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><div class="row"><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button><button class="btn ghost" data-a="shtestbuy">🛒 شراء تجريبي حقيقي (أرخص عنصر)</button></div>')};
+ACT.shtestbuy=async()=>{const p=S.profile;if(!p||SHBUSY)return;SHBUSY=true;const out=[];
+  try{const ref=doc(db,'users',me()),u=(await getDoc(ref)).data()||{},bal=gzBal(u);await warmShop(true);
+    const it=shItems().filter(x=>shAvail(x)&&!(u.inv||[]).includes(x.id)&&['frame','title','color'].includes(x.type)&&shPrice(x)<=bal).sort((a,b)=>shPrice(a)-shPrice(b))[0];
+    if(!it){out.push('مفيش عنصر مناسب للتجربة')}
+    else{const sref=doc(db,'shop',it.id),sh=(await getDoc(sref)).data(),price=shPrice({...sh,id:it.id});
+      out.push('العنصر: '+it.name+' ('+it.id+') | سعر '+price+' | sold='+(sh.sold)+' | sale='+sh.sale+' | saleUntil='+sh.saleUntil+' | until='+sh.until+' | stock='+sh.stock+' | on='+sh.on+' | type='+sh.type);
+      const upd={inv:[...(u.inv||[]),it.id],gzSpent:(u.gzSpent||0)+price};
+      const tryA=async(n,fn)=>{try{await fn();out.push('✅ '+n);return true}catch(e){out.push('❌ '+n+' ← '+(e.code||e.message));return false}};
+      let done=await tryA('شراء بـ batch (بدل transaction)',async()=>{const b=writeBatch(db);b.update(ref,upd);b.update(sref,{sold:(+sh.sold||0)+1});await b.commit()});
+      if(done){Object.assign(S.profile,upd);out.push('تم الشراء فعلًا بالـ batch — هغيّر الشراء ليستخدمه')}
+      else{
+        await tryA('الخطوة 1: تحديث الحساب لوحده (inv+gzSpent)',async()=>{await updateDoc(ref,upd)});
+        await tryA('الخطوة 2: تحديث عدّاد المتجر لوحده (sold)',async()=>{await updateDoc(sref,{sold:(+sh.sold||0)+1})})}}
+  }catch(e){out.push('خطأ: '+(e.code||e.message))}
+  SHBUSY=false;const rep=out.join('\n');window.__gzShTest=(window.__gzShTest||'')+'\n\n'+rep;
+  amodal('<h3 style="margin:0 0 8px">🛒 نتيجة الشراء التجريبي</h3><pre dir="auto" style="white-space:pre-wrap;text-align:start;font-size:13px;max-height:55vh;overflow:auto">'+esc(rep)+'</pre><button class="btn gold" data-a="shtestcopy">📋 نسخ التقرير</button>')};
 ACT.shtestcopy=async()=>{const ok=await copyText(window.__gzShTest||'');toast(ok?'اتنسخ — ابعته ليا':'تعذّر النسخ','ok')};
 ACT.shbuy=async el=>{
   const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
