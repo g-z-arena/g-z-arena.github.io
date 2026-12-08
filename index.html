@@ -764,9 +764,9 @@ import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,que
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
 const ADMIN_EMAIL="opaidamazed@gmail.com";
-const APP_DOWNLOAD_DEFAULT="https://github.com/g-z-arena/g-z-arena.github.io/releases/download/app-v1.0.1/GZ-Arena.apk";
-let APP_DOWNLOAD_URL=APP_DOWNLOAD_DEFAULT;
-const validAppDownloadUrl=v=>{try{const u=new URL(String(v||"").trim());return u.protocol==="https:"?u.href:""}catch{return ""}};
+const GH_REPO="g-z-arena/g-z-arena.github.io";
+/* رابط ثابت بيفتح دايمًا أحدث Release (الملف لازم اسمه GZ-Arena.apk) */
+const APP_DOWNLOAD_URL="https://github.com/"+GH_REPO+"/releases/latest/download/GZ-Arena.apk";
 /* =============================================== */
 const LOGO="Logo.png";
 const LOGOH=(st='',alt='')=>`<img class="${avCls(LOGO)} lg" src="${LOGO}" alt="${alt}" decoding="async"${st?` style="${st}"`:''}>`;
@@ -1146,7 +1146,7 @@ function buildShell(){
   <div class="bt"><span>© ${new Date().getFullYear()} GZ Arena — كل الحقوق محفوظة</span><span>تمت برمجة الموقع بواسطة <a href="https://www.facebook.com/DeOPAIDA8" target="_blank" rel="noopener noreferrer">عبيدة</a></span></div></footer>
   <button id="totop" class="totop" aria-label="لفوق" title="لفوق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><i></i></button>
   <nav class="nav">${ks.map(k=>`<a href="${pth(k)}" data-k="${k}"><span class="ni">${NIC(NVI[k])}</span><em>${NAVN[k]}</em></a>`).join('')}${S.user?'':`<a href="#" data-a="authopen" data-v="login" data-k="login"><span class="ni">${NIC('login')}</span><em>دخول</em></a>`}</nav>`;
-  updateHeader();refreshAppDownloadLink();sfxUI();
+  updateHeader();sfxUI();
   const tt=$('#totop');if(tt&&!window.__tt){window.__tt=1;let on=0;const chk=()=>{const v=scrollY>420&&!document.documentElement.classList.contains('imfit')&&!document.documentElement.classList.contains('imfs');if(v!==on){on=v;const b=$('#totop');if(b)b.classList.toggle('show',v)}};addEventListener('scroll',chk,{passive:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#totop'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
 }
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;if(p&&S.user)lvNote();
@@ -1159,7 +1159,6 @@ const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتص�
 /* التنقل: بنغيّر المسار بدون reload (History API) */
 function go(p,replace){const cur=location.pathname+location.search;if(p===cur&&!replace){Promise.resolve().then(route);return}
   history[replace?'replaceState':'pushState'](null,'',p);Promise.resolve().then(route)}
-async function refreshAppDownloadLink(){try{const s=await getDoc(doc(db,"config","appDownload"));const u=s.exists()?validAppDownloadUrl(s.data().url):"";if(u)APP_DOWNLOAD_URL=u}catch(e){console.warn("app download URL",e)}const a=$("#appdl-link");if(a)a.href=APP_DOWNLOAD_URL}
 function viewSponsor(){
   view().innerHTML=`<section class="sp-page">
     <div class="sp-hero"><div class="sp-orbit sp-orbit-a"></div><div class="sp-orbit sp-orbit-b"></div><div class="sp-mark">💜</div><span class="sp-kicker">GZ ARENA COMMUNITY</span><h1>ادعم الساحة، وخلّينا نكمّل المشوار!</h1><p>كل دعم بيساعد فريق GZ Arena يطوّر المنصّة، يضيف ألعاب جديدة، ويحسّن تجربة اللعب لكل أفراد المجتمع.</p><div class="sp-glowline"></div></div>
@@ -2034,22 +2033,23 @@ async function adminStats(box){
   <div class="card"><b>🛍️ المتجر والاقتصاد</b><div class="skg">${kp(tot&&tot.xp,'⭐ إجمالي XP عند اللاعبين')}${kp(tot&&tot.sp,'💸 إجمالي XP اللي اتبدّل')}${kp(tot&&tot.gz,'🪙 إجمالي GZ اتصدّر')}${kp(tot&&tot.gs,'🛒 إجمالي GZ اتصرف')}</div><div class="muted">${tot&&tot.xp?'اللاعبين صرفوا '+Math.round(tot.sp/tot.xp*100)+'% من كل XP اتكسب':''}</div>
   ${sell.map((x,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span>${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">اتباع ${nf(x.sold)} مرة • ~${nf((+x.sold)*iPrice(x))} GZ</div></div></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه مفيش مبيعات</p>'}</div>
   <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`;
-  await adminAppDownload(box);
+  await adminAppDl(box);
 }
-async function adminAppDownload(box){
+/* عدد تحميلات التطبيق (من عدّاد GitHub Releases — كل ضغطة على الزر بتنزّل الملف وبتتحسب) */
+async function adminAppDl(box){
   if(!box||!S.admin||AT!=="st")return;
-  try{const s=await getDoc(doc(db,"config","appDownload"));const u=s.exists()?validAppDownloadUrl(s.data().url):"";if(u)APP_DOWNLOAD_URL=u}catch(e){console.warn("app download setting",e)}
+  const kp=(n,l)=>`<div class="skp"><b>${nf(n)}</b><span>${l}</span></div>`;
+  let html;
+  try{
+    const r=await fetch("https://api.github.com/repos/"+GH_REPO+"/releases?per_page=30",{headers:{Accept:"application/vnd.github+json"}});
+    if(!r.ok)throw new Error("http "+r.status);
+    const rel=(await r.json()).map(x=>({tag:x.tag_name,n:(x.assets||[]).filter(a=>/\.apk$/i.test(a.name)).reduce((t,a)=>t+(a.download_count||0),0),d:(x.published_at||"").slice(0,10)})).filter(x=>x.n>0||true);
+    const tot=rel.reduce((t,x)=>t+x.n,0);
+    html=`<div class="skg">${kp(tot,"📲 إجمالي تحميلات التطبيق")}${kp(rel[0]?rel[0].n:0,"🆕 آخر إصدار")}</div>`+(rel.length?rel.slice(0,8).map(x=>`<div class="wr"><span>${esc(x.tag)} <small class="muted">${esc(x.d)}</small></span><div class="bar"><i style="width:${tot?Math.round(x.n/tot*100):0}%"></i></div><b>${nf(x.n)}</b></div>`).join(""):'<p class="muted">لسه مفيش إصدارات منشورة</p>');
+  }catch(e){html='<p class="muted">تعذّر تحميل العدّاد من GitHub — حاول تاني بعد شوية.</p>'}
   if(!$("#at")||AT!=="st")return;
-  box.insertAdjacentHTML("beforeend",`<div class="card"><b>📲 رابط تحميل تطبيق GZ Arena</b><p class="muted" style="margin:6px 0">الرابط ده هو اللي بيستخدمه زر تحميل التطبيق في الفوتر. تقدر تغيّره وقت إصدار نسخة جديدة من غير تعديل ملفات الموقع.</p><label for="appdl-url" class="muted">رابط ملف APK مباشر (HTTPS)</label><input id="appdl-url" type="url" dir="ltr" inputmode="url" value="${esc(APP_DOWNLOAD_URL)}" placeholder="https://example.com/GZ-Arena.apk"><div class="row" style="margin-top:8px"><button class="btn gold" data-a="appdlsave">💾 حفظ رابط التحميل</button><a class="btn ghost" href="${esc(APP_DOWNLOAD_URL)}" target="_blank" rel="noopener noreferrer">اختبار الرابط ↗</a></div></div>`);
+  box.insertAdjacentHTML("beforeend",`<div class="card"><b>📲 تحميلات تطبيق GZ Arena</b><p class="muted" style="margin:6px 0">الزر في الفوتر بيفتح أحدث إصدار تلقائي. العدد ده من عدّاد GitHub: كل مرة اللاعب يدوس الزر وينزل الملف بتتحسب.</p>${html}</div>`);
 }
-ACT.appdlsave=async()=>{
-  if(!S.admin)return;
-  const field=$("#appdl-url"),url=validAppDownloadUrl(field&&field.value);
-  if(!url)return toast("اكتب رابط تحميل صحيح يبدأ بـ HTTPS","bad");
-  await setDoc(doc(db,"config","appDownload"),{url,updatedAt:Date.now()});
-  APP_DOWNLOAD_URL=url;const a=$("#appdl-link");if(a)a.href=url;
-  toast("تم حفظ رابط تحميل التطبيق ✅","ok");await adminAppDownload($("#at"));
-};
 ACT.stdays=el=>{SSD=+el.dataset.v||14;adminStats($('#at'))};
 ACT.strefresh=()=>adminStats($('#at'));
 ACT.stexport=()=>{if(!ST)return;
