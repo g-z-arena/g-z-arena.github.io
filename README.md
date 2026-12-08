@@ -170,6 +170,7 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - Shop catalogue: frames, titles and name colours (48 default items across all rarities), avatar packs, level-reward avatars and exclusive avatars. Admins seed missing defaults with **Shop → Seed default items** and official packs with **Seed official packs**; **Check avatar/pack images** verifies every image reference.
 - Frames come in circle, rounded-square, hexagon and octagon shapes with animated effects (glow, pulse, spin, dashed orbit, double ring, fire, neon flicker, hue spectrum); name colours support animations (flow, shimmer, glow, rainbow, neon, fire). Both respect *reduced motion*.
 - **Multi-account switching**: a signed-in player can add up to 5 accounts on the same device (Profile → *Switch account*). Each account keeps its own independent Firebase session, so switching needs no password; removing an account signs it out on that device.
+- Shop v2: hero balance header, collapsible XP→GZ converter, sticky category tabs with search, sort and *hide owned* filters, sectioned *All* view (deals, packs, frames, colours, titles, avatars), avatars grouped by pack, rarity-coloured cards with shine for epic/legendary. Admin **Seed official packs** also repairs broken/placeholder (`ph-*`) avatar items and completes missing pack members.
 - Shop purchase errors are reported precisely (quota exhausted, offline, conflict, rules not published) instead of failing silently.
 
 ---
