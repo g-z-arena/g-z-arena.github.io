@@ -16,6 +16,9 @@ const MAXRD=10,PMIN=4;
 /* ---------- CSS ---------- */
 if(!document.getElementById('detcss')){const s=document.createElement('style');s.id='detcss';s.textContent=`
 .dt{max-width:720px;margin:0 auto}
+.dt-bn{position:relative;height:clamp(110px,26vw,170px);border-radius:16px;overflow:hidden;margin-bottom:10px;border:2px solid #7a4cff66;box-shadow:0 8px 24px #0007}
+.dt-bn img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;animation:dtBn 14s ease-in-out infinite alternate}@keyframes dtBn{to{transform:scale(1.07)}}
+.dt-bn::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#06031acc 0,#0000 60%)}.dt-bn b{position:absolute;z-index:2;inset-inline:14px;bottom:8px;font:900 22px Changa;color:#fff;text-shadow:0 2px 8px #000}.dt-bn b small{display:block;font:700 12px Cairo;color:#ffd990}
 .dt .tp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:10px}
 .dt-file{position:relative;background:linear-gradient(160deg,#241a10,#17110b);border:2px solid #7a5a2a;border-radius:16px;padding:18px 16px 14px;box-shadow:0 10px 30px #0008,inset 0 0 40px #0006;text-align:right;overflow:hidden}
 .dt-file::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 27px,#ffffff08 27px 28px);pointer-events:none}
@@ -104,10 +107,12 @@ Object.assign(G.det,{
     const m=me(),isNar=m===st.nar,mine=chOf(r,m),out=st.out.includes(m);
     const ph={intro:'📜 ملف القضية',cards:'🪪 توزيع البطاقات',clue:'🔎 دليل جديد',turn:'🎤 الاستعراض',vote:'🗳 التصويت',res:'⚖️ النتيجة',final:'🔒 القضية اتقفلت'}[st.ph];
     const top=`<div class="tp"><span class="chip gold">${esc(c.title)}</span><span class="chip">${ph}</span>${st.rd?`<span class="chip">الدليل ${st.rd}/${c.clues.length}</span>`:''}${st.tEnd&&st.ph!=='final'?`<span class="chip gold" id="dtm">⏱ ${clk(st.tEnd-Date.now())}</span>`:''}${isNar?'<span class="chip" style="background:#b07cff;color:#10002a">🎙 إنت المقدّم</span>':''}</div>`;
+    const BN={intro:['ملف القضية','اسمع السرد كويس'],cards:['بطاقات الشخصيات','كل واحد ليه سرّ'],clue:['دليل جديد','الحقيقة بتظهر حتة حتة'],turn:['وقت الاستعراض','بعّد الشبهات عنك'],vote:['وقت التصويت','مين المجرم؟'],res:['قرار المحققين','النتيجة'],final:['القضية اتقفلت','الحقيقة كاملة']}[st.ph],
+      bn=`<div class="dt-bn"><img src="/assets/detective/banners/${st.ph}.webp" alt="" decoding="async" onerror="this.onerror=null;this.src='/assets/banners/det.webp'"><b>${BN[0]}<small>${BN[1]}</small></b></div>`;
     const ghost=out&&st.ph!=='final'?'<div class="dt-ghost">👻 اتكشفت وخرجت من التحقيق… كمّل تفرّج</div>':'';
     let b='';
     try{b=({intro:()=>vIntro(r,c),cards:()=>vCards(r,c),clue:()=>vClue(r,c),turn:()=>vTurn(r,c),vote:()=>vVote(r,c),res:()=>vRes(r,c),final:()=>vFinal(r,c)})[st.ph]()}catch(e){console.error(e);b='<div class="card center"><p class="bad">حصلت مشكلة في العرض</p></div>'}
-    return `<div class="dt">${top}${ghost}${b}${isNar&&st.ph!=='final'?narHTML(r,c):''}</div>`},
+    return `<div class="dt">${bn}${top}${ghost}${b}${isNar&&st.ph!=='final'?narHTML(r,c):''}</div>`},
   tick(r){const st=r.state,now=Date.now();if(!CASES)return;const c=caseOf(st);if(!c)return;
     const t=$('#dtm');if(t&&st.tEnd)t.textContent='⏱ '+clk(st.tEnd-now);
     if(st.ph==='final'){const m=me(),cu=culUid(r),isNar=m===st.nar;if(st.asg[m]==null&&!isNar)return;

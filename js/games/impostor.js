@@ -22,7 +22,7 @@ const OPTS={imtk:{l:'🛠 عدد المهمات',d:'mid',a:[['few','قليل',2]
  imsp:{l:'👟 سرعة اللاعبين',d:'mid',a:[['slow','بطيئة',54],['mid','عادية',64],['fast','سريعة',76]]},
  imvi:{l:'👁 مدى الرؤية',d:'mid',a:[['low','قصير',.75],['mid','عادي',1],['high','واسع',1.25]]}};
 const optv=(r,k)=>{const o=OPTS[k],cur=String(opt(r,k,o.d));return o.a.find(x=>x[0]===cur)||o.a.find(x=>x[0]===o.d)};
-const optR=(r,k)=>{const o=OPTS[k],host=r.host===me(),cur=String(opt(r,k,o.d));return `<div class="opts"><span class="muted">${o.l}</span>${o.a.map(x=>`<button class="btn sm ${cur===x[0]?'':'ghost'}" data-a="setopt" data-k="${k}" data-v="${x[0]}" ${host?'':'disabled'}>${x[1]}</button>`).join('')}</div>`};
+const optR=(r,k)=>{const o=OPTS[k];return ctx.optRow(r,k,o.l,o.a.map(x=>[x[0],x[1]]),o.d)};
 const COLN=['أحمر','أزرق','أخضر','أصفر','بنفسجي','برتقالي','تركواز','وردي'];
 const TASKK=['hold','seq','sw'],TASKN={hold:'اضغط وامسك',seq:'رتّب الأرقام',sw:'شغّل المفاتيح'};
 
@@ -539,7 +539,7 @@ const lobbyFull=r=>{const g=G.imp,host=r.host===me(),n=r.playerIds.filter(u=>r.p
   <div class="vw lvw"><canvas id="imlcv"></canvas><div class="lbh">${host?'إنت الهوست — ابدأ لما الكل يجهز':'مستني الهوست يبدأ الجولة…'}</div><div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div></div></div>
   <div class="lbb">${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button><button class="btn ghost" data-a="imsetp">⚙ تخصيص اللعبة</button>`:`<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p><button class="btn ghost" data-a="imsetp">⚙ إعدادات الجولة</button>`}</div>
   <div class="lbs"${SETOPEN?'':' hidden'}>${lobbyOpts(r)}</div></div>`};
-const lobbyOpts=r=>'<div class="card inner" style="text-align:start"><b>⚙ تخصيص اللعبة'+(r.host===me()?'':' (الهوست بس بيغيّرها)')+'</b>'+['imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])+'</div>'+
+const lobbyOpts=r=>'<div class="rs-panel"><div class="rs-hd"><span>⚙️ إعدادات الغرفة</span><small>'+(r.host===me()?'اضغط على أي اختيار لتغييره':'🔒 الهوست بس هو اللي بيغيّر')+'</small></div><div class="rs-grid">'+['imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])+'</div></div>'+
   `<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🛠 <b>الأبرياء</b>: خلّصوا المهام (المربعات الصفراء) أو اكشفوا المخادع<br>🔪 <b>المخادع</b>: اقتل بهدوء، خرّب النور والأبواب، وانتقل بالتهوية<br>📢 لو لقيت جثة بلّغ، أو دوس 🚨 في الممر… وبعدين نقاش وتصويت!<br>🎮 جويستيك على الموبايل • WASD/الأسهم + (E) مهمة + (Q) قتل + (R) تبليغ على الكمبيوتر</div></div>`+previewBox(r);
 ACT.imsetp=()=>{SETOPEN=!SETOPEN;const e=$('.lbs');if(e)e.hidden=!SETOPEN};
 function wireJoy(){const joy=$('#imjoy'),kn=$('#imknob');if(!joy)return;let id=null;
