@@ -82,13 +82,14 @@ const ctl=r=>r.state.nar||r.host;
 const isCtl=r=>me()===ctl(r);
 const total=c=>c.story.length+1;
 let showUntil=0;
+const CR=()=>ctx.CR;
 
 /* ---------- تسجيل اللعبة ---------- */
 Object.assign(G.det,{
   lobby:r=>optRow(r,'dnar','🎙 المقدّم',[['auto','تلقائي (السيستم)'],['host','الهوست مقدّم (5+ لاعبين)']])
     +optRow(r,'dcase','📁 القضية',[['rnd','عشوائية'],...TITLES.map((t,i)=>[String(i+1),t])])
     +optRow(r,'dtm','🎤 وقت عرض كل لاعب',[['45','45 ث'],['30','30 ث'],['60','دقيقة'],['90','90 ث']])
-    +optRow(r,'dvt','🗳 وقت التصويت',[['45','45 ث'],['30','30 ث'],['60','دقيقة']]),
+    +optRow(r,'dvt','🗳 وقت التصويت',[['45','45 ث'],['30','30 ث'],['60','دقيقة']])+pvBox(r),
   async start(r){
     const D=await loadCases();
     const sel=opt(r,'dcase','rnd'),c=(sel!=='rnd'&&D.find(x=>String(x.id)===sel))||pick(D);
@@ -106,7 +107,7 @@ Object.assign(G.det,{
     const c=caseOf(st);if(!c)return `<div class="card center"><p class="bad">القضية مش موجودة</p></div>`;
     const m=me(),isNar=m===st.nar,mine=chOf(r,m),out=st.out.includes(m);
     const ph={intro:'📜 ملف القضية',cards:'🪪 توزيع البطاقات',clue:'🔎 دليل جديد',turn:'🎤 الاستعراض',vote:'🗳 التصويت',res:'⚖️ النتيجة',final:'🔒 القضية اتقفلت'}[st.ph];
-    const top=`<div class="tp"><span class="chip gold">${esc(c.title)}</span><span class="chip">${ph}</span>${st.rd?`<span class="chip">الدليل ${st.rd}/${c.clues.length}</span>`:''}${st.tEnd&&st.ph!=='final'?`<span class="chip gold" id="dtm">⏱ ${clk(st.tEnd-Date.now())}</span>`:''}${isNar?'<span class="chip" style="background:#b07cff;color:#10002a">🎙 إنت المقدّم</span>':''}</div>`;
+    const top=`<div class="tp"><span class="chip gold">${esc(c.title)}</span><span class="chip">${ph}</span>${st.rd?`<span class="chip">الدليل ${st.rd}/${c.clues.length}</span>`:''}${st.tEnd&&st.ph!=='final'?`<span class="chip gold" id="dtm">⏱ ${clk(st.tEnd-Date.now())}</span>`:''}${isNar?'<span class="chip" style="background:#b07cff;color:#10002a">🎙 إنت المقدّم</span>':''}${st.pv?'<span class="chip" style="background:#ffb400;color:#241200">🧪 معاينة</span>':''}</div>${st.pv&&r.host===me()?'<div class="center" style="margin:-4px 0 8px"><button class="btn ghost sm" data-a="detpvx">🧹 إنهاء المعاينة</button> <button class="btn ghost sm" data-a="detpvgo">🔁 إعادة بنفس الإعدادات</button></div>':''}`;
     const BN={intro:['ملف القضية','اسمع السرد كويس'],cards:['بطاقات الشخصيات','كل واحد ليه سرّ'],clue:['دليل جديد','الحقيقة بتظهر حتة حتة'],turn:['وقت الاستعراض','بعّد الشبهات عنك'],vote:['وقت التصويت','مين المجرم؟'],res:['قرار المحققين','النتيجة'],final:['القضية اتقفلت','الحقيقة كاملة']}[st.ph],
       bn=`<div class="dt-bn"><img src="/assets/detective/banners/${st.ph}.webp" alt="" decoding="async" onerror="this.onerror=null;this.src='/assets/banners/det.webp'"><b>${BN[0]}<small>${BN[1]}</small></b></div>`;
     const ghost=out&&st.ph!=='final'?'<div class="dt-ghost">👻 اتكشفت وخرجت من التحقيق… كمّل تفرّج</div>':'';
@@ -115,11 +116,11 @@ Object.assign(G.det,{
     return `<div class="dt">${bn}${top}${ghost}${b}${isNar&&st.ph!=='final'?narHTML(r,c):''}</div>`},
   tick(r){const st=r.state,now=Date.now();if(!CASES)return;const c=caseOf(st);if(!c)return;
     const t=$('#dtm');if(t&&st.tEnd)t.textContent='⏱ '+clk(st.tEnd-now);
-    if(st.ph==='final'){const m=me(),cu=culUid(r),isNar=m===st.nar;if(st.asg[m]==null&&!isNar)return;
+    if(st.ph==='final'){if(st.pv)return;const m=me(),cu=culUid(r),isNar=m===st.nar;if(st.asg[m]==null&&!isNar)return;
       const win=isNar?false:((m===cu)===(st.win==='cul'));
       lock('df'+r.id+st.v,()=>{if(isNar){sfx('pop')}else if(win){confetti(40);sfx('win')}else sfx('bad');
         return finalize('d'+r.id+st.v,{xp:isNar?25:(win?(m===cu?70:45):15),win,g:'det',sc:isNar?'كمقدّم':(m===cu?'كمجرم':'كمحقق')})});return}
-    if(r.host!==m)return;dTick(r,c,now)}
+    if(r.host!==m)return;if(st.pv)botAct(r,c,now);dTick(r,c,now)}
 });
 
 /* ---------- المنطق (الهوست بس بيشغّله) ---------- */
@@ -225,10 +226,59 @@ function vFinal(r,c){const st=r.state,cu=culUid(r),cp=r.players[cu],x=c.chars[c.
   <div class="cu"><span class="pa">${cp?AVH(cp.avatar,cp.fr):''}</span><div style="text-align:right"><small class="muted">المجرم كان</small><div style="font:900 22px Changa">${esc(x.n)}</div><div class="muted">${cp?esc(cp.name):'(خرج من الغرفة)'}</div></div></div>
   <div class="dt-file" style="margin-top:10px"><span class="dt-stamp" style="color:#2ee59d;border-color:#2ee59d">القضية اتقفلت</span><h2>📂 التحقيق النهائي</h2>${body}</div>
   <h3>🎭 مين لعب إيه؟</h3><div class="dt-who">${who}</div>
-  ${r.host===m?'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" data-a="detnew">🔄 قضية جديدة</button><button class="btn ghost" data-a="tolobby">↩ لوبي</button></div>':'<p class="muted">مستني الهوست…</p>'}</div>`}
+  ${r.host===m&&st.pv?'<p class="muted">🧪 ده وضع المعاينة — استخدم الأزرار اللي فوق</p>':r.host===m?'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" data-a="detnew">🔄 قضية جديدة</button><button class="btn ghost" data-a="tolobby">↩ لوبي</button></div>':'<p class="muted">مستني الهوست…</p>'}</div>`}
+
+
+/* ---------- معاينة الأدمن: لاعبين وهميين بيتصرفوا لوحدهم ---------- */
+const PV={n:5,ph:'clue',role:'inn',rd:1,case:'rnd'};
+const PHN=[['intro','📜 الملف'],['cards','🪪 البطاقات'],['clue','🔎 دليل'],['turn','🎤 استعراض'],['vote','🗳 تصويت'],['res','⚖️ نتيجة'],['final','🔒 خاتمة']];
+const BOTN=['ليلى','عمر','سلمى','كريم','هنا','يوسف','منى','ياسر'];
+const pvBtn=(k,v,t)=>`<button class="rs-b${String(PV[k])===String(v)?' on':''}" data-a="detpv" data-k="${k}" data-v="${v}">${t}</button>`;
+function pvBox(r){if(!ctx.S||!ctx.S.admin)return '';
+  const real=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot).length,bots=r.playerIds.filter(u=>r.players[u]&&r.players[u].bot).length,ok=r.host===me()&&real<=1;
+  return `<div class="rs wide" style="border:2px dashed #ffb400"><div class="rs-t"><span class="rs-i">🧪</span><div class="rs-n"><b>معاينة الأدمن</b><small>جرّب أي مرحلة مع لاعبين وهميين — من غير XP ولا تأثير</small></div></div>
+  ${ok?`<div class="muted small">عدد اللاعبين (مع إنت)</div><div class="rs-o">${[4,5,6,8].map(n=>pvBtn('n',n,n)).join('')}</div>
+  <div class="muted small">المرحلة</div><div class="rs-o sc">${PHN.map(([k,t])=>pvBtn('ph',k,t)).join('')}</div>
+  <div class="muted small">رقم الجولة (الأدلة السابقة + لاعبين خارجين)</div><div class="rs-o">${[1,3,5].map(n=>pvBtn('rd',n,n)).join('')}</div>
+  <div class="muted small">دورك</div><div class="rs-o">${pvBtn('role','inn','🟢 بريء')}${pvBtn('role','cul','🔪 المجرم')}${pvBtn('role','nar','🎙 مقدّم')}</div>
+  <div class="muted small">القضية</div><div class="rs-o sc">${pvBtn('case','rnd','عشوائية')}${TITLES.map((t,i)=>pvBtn('case',i+1,t)).join('')}</div>
+  <button class="btn gold" data-a="detpvgo" style="margin-top:4px">▶ ابدأ المعاينة</button>`:'<div class="muted small">⚠️ المعاينة بتشتغل لما تكون لوحدك في الغرفة وإنت الهوست.</div>'}
+  ${bots?`<button class="btn ghost sm" data-a="detpvx">🧹 شيل الوهميين (${bots})</button>`:''}</div>`}
+async function pvStart(){const r=CR();if(!ctx.S.admin||r.host!==me())return;
+  const real=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot);if(real.length>1)return toast('المعاينة بتشتغل لما تكون لوحدك في الغرفة','bad');
+  const D=await loadCases(),c=PV.case!=='rnd'&&D.find(x=>String(x.id)===String(PV.case))||pick(D),m=me(),av=(r.players[m]||{}).avatar||'';
+  const nb=PV.role==='nar'?PV.n:PV.n-1,bots=Array.from({length:Math.min(8,nb)},(_,i)=>'bot'+(i+1));
+  const o={},pl={...r.players};Object.keys(pl).forEach(u=>{if(pl[u].bot){o['players.'+u]=ctx.deleteField();delete pl[u]}});
+  bots.forEach((b,i)=>{const v={name:'🤖 '+BOTN[i],avatar:av,fr:'',score:0,bot:1};pl[b]=v;o['players.'+b]=v});
+  const nar=PV.role==='nar'?m:'',chars=PV.role==='nar'?bots:[m,...bots],k=chars.length,idx=shuffle([...Array(k).keys()]),asg={};
+  chars.forEach((u,i)=>asg[u]=idx[i]);
+  const cu=chars.find(u=>c.chars[asg[u]].cul);
+  if(PV.role!=='nar'){const want=PV.role==='cul';if((cu===m)!==want){const oth=want?cu:chars.find(u=>u!==m);const t=asg[m];asg[m]=asg[oth];asg[oth]=t}}
+  const cul=chars.find(u=>c.chars[asg[u]].cul),now=Date.now(),ph=PV.ph,rd=ph==='intro'||ph==='cards'?0:Math.max(1,Math.min(+PV.rd||1,c.clues.length));
+  const order=shuffle([...chars]),out=[],sh={};
+  if(rd>1){const pool=shuffle(order.filter(u=>u!==m&&u!==cul));pool.slice(0,Math.max(0,Math.min(rd-1,order.length-3))).forEach(u=>{out.push(u);sh[u]=true})}
+  const aliveL=order.filter(u=>!out.includes(u));
+  const st={v:now,cs:c.id,ph,nar,order,asg,pi:ph==='intro'?1:total(c),pAt:now,tEnd:now+60000,rd,ti:0,rdy:{},votes:{},out,sh,hits:{},res:null,win:'',tm:30,vt:30,pv:1};
+  if(ph==='clue')st.tEnd=now+(nar?80000:22000);
+  if(ph==='turn'){st.sh[aliveL[0]]=true;st.tEnd=now+st.tm*1000}
+  if(ph==='vote'){st.ti=aliveL.length;st.tEnd=now+st.vt*1000}
+  if(ph==='cards')st.tEnd=now+150000
+  if(ph==='res'){const cand=aliveL.filter(u=>u!==cul),vic=Math.random()<.6?cand[0]:'',cnt={};if(vic){cnt[vic]=3;if(aliveL[1])cnt[aliveL.find(u=>u!==vic)]=1;st.out=[...out,vic];st.sh[vic]=true}st.res={out:vic,cnt,culp:0}}
+  if(ph==='final'){const inn=Math.random()<.5;st.win=inn?'inn':'cul';if(inn){st.out=[...out,cul];st.sh[cul]=true}order.forEach(u=>st.sh[u]=true)}
+  await upd({...o,playerIds:[...real,...bots],status:'playing',state:st,'opts.chat':'off'})}
+async function pvExit(){const r=CR();if(r.host!==me())return;const o={status:'lobby',state:{}},real=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot);
+  Object.keys(r.players).forEach(u=>{if(r.players[u].bot)o['players.'+u]=ctx.deleteField();else o[`players.${u}.score`]=0});o.playerIds=real;await upd(o)}
+/* سلوك الوهميين: الهوست بيحرّكهم */
+function botAct(r,c,now){const st=r.state,al=alive(r),bots=al.filter(u=>r.players[u]&&r.players[u].bot),cu=culUid(r);
+  if(st.ph==='cards'){const need=present(r).filter(u=>r.players[u].bot&&!st.rdy[u]);if(need.length&&now>st.pAt+1800)lock('dbr'+st.v,()=>{const o={};need.forEach(u=>o[`state.rdy.${u}`]=true);return upd(o)})}
+  else if(st.ph==='turn'){const cur=al[st.ti];if(cur&&r.players[cur]&&r.players[cur].bot&&now>st.tEnd-st.tm*1000+5000)lock(`dt${st.v}.${st.rd}.${st.ti}`,()=>nextTurn(r))}
+  else if(st.ph==='vote'){const left=bots.filter(u=>!st.votes[u]);if(left.length&&now>st.tEnd-st.vt*1000+3000)lock(`dbv${st.v}.${st.rd}`,()=>{const o={};
+    left.forEach(u=>{const others=al.filter(x=>x!==u),pool=u===cu?others.filter(x=>x!==cu):others;let t;
+      if(Math.random()<.12)t='skip';else if(u!==cu&&Math.random()<.35&&others.includes(cu))t=cu;else t=pool[Math.floor(Math.random()*pool.length)]||'skip';o[`state.votes.${u}`]=t});return upd(o)})}}
+ACT.detpv=el=>{const k=el.dataset.k;PV[k]=['n','rd'].includes(k)?+el.dataset.v:el.dataset.v;if(CR())paint(view())};
+ACT.detpvgo=()=>pvStart();ACT.detpvx=()=>pvExit();
 
 /* ---------- الأفعال ---------- */
-const CR=()=>ctx.CR;
 ACT.detcard=()=>{showUntil=Date.now()+(Date.now()<showUntil?0:12000);if(CR())paint(view());setTimeout(()=>{if(CR()&&CR().game==='det')paint(view())},12100)};
 ACT.detrdy=()=>upd({[`state.rdy.${me()}`]:true});
 ACT.detvote=el=>{const r=CR(),st=r.state;if(st.ph!=='vote'||!alive(r).includes(me())||st.votes[me()])return;sfx('pop');return upd({[`state.votes.${me()}`]:el.dataset.v})};
