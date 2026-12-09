@@ -9,7 +9,7 @@
    الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
 
 const ORIGINS = ['https://g-z-arena.github.io', 'https://localhost', 'http://localhost'];
-const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', zero: 'العملية صفر', chess: 'الشطرنج'};
+const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', det: 'المحقق', zero: 'العملية صفر', chess: 'الشطرنج'};
 const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore';
 const MAX_TOKENS_PER_USER = 10;
 const BATCH = 30; /* حد الـ subrequests في الخطة المجانية = 50 لكل طلب */

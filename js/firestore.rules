@@ -153,7 +153,7 @@ service cloud.firestore {
     // games: مفاتيح الألعاب المعروفة بس
     function gamesOk() {
       return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
-        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp']);
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det']);
     }
 
     // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
@@ -354,7 +354,7 @@ service cloud.firestore {
 
     // إحصائيات الأدمن: stats/d{YYYYMMDD} عدّادات يومية (بتزيد بس، بحدود صغيرة لكل كتابة) — القراءة للأدمن بس.
     // (القاعدة دي كانت ناقصة: من غيرها كل الإحصائيات كانت بتترفض ومابتظهرش في لوحة الأدمن)
-    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp']; }
+    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det']; }
     function statOld() { return resource == null ? {} : resource.data; }
     function statOk() {
       let a = request.resource.data;
