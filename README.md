@@ -124,7 +124,7 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 </td>
 <td width="50%" valign="top" align="center">
 <b>🕵️‍♂️ The Detective (المحقق)</b> · <sub>Rooms · 4–9 players</sub><br>
-<sub>A story-driven mystery: a narrator (a player or the automatic system) reads the case file, every player gets a secret character card (one is the culprit), then each round reveals a new clue, players defend themselves around a circular table and vote someone out. 8 full cases (hotel, museum, yacht, tender file, will, lab, theatre, billion-pound fraud) with 10 clues each. Case data lives in <code>assets/detective/cases.json</code>.</sub>
+<sub>A story-driven mystery: a narrator (a player or the automatic system) reads the case file, every player gets a secret character card (one is the culprit), then each round reveals a new clue, players defend themselves around a circular table and vote someone out. 8 full cases (hotel, museum, yacht, archive file, will, lab, theatre, corporate fraud) each with its own banner in <code>assets/detective/cases/</code> with 10 clues each. Case data lives in <code>assets/detective/cases.json</code>.</sub>
 </td>
 </tr>
 </table>
