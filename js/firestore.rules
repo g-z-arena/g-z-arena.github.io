@@ -28,6 +28,8 @@ service cloud.firestore {
         && sa.get('quizPerfect', 0) - sb.get('quizPerfect', 0) <= 1
         && (sa.get('quiz', 0) <= 400 || sa.get('quiz', 0) == sb.get('quiz', 0))
         && (sa.get('snake', 0) <= 400 || sa.get('snake', 0) == sb.get('snake', 0))
+        && (sa.get('space', 0) <= 30000 || sa.get('space', 0) == sb.get('space', 0))
+        && (sa.get('flap', 0) <= 300 || sa.get('flap', 0) == sb.get('flap', 0))
         && (sa.get('g2048', 0) <= 1000000 || sa.get('g2048', 0) == sb.get('g2048', 0))
         && (sa.get('typing', 0) == sb.get('typing', 0) || sa.get('typing', 0) <= acCap('typing', 200))
         && (sa.get('reaction', 9999) == sb.get('reaction', 9999) || sa.get('reaction', 9999) >= acCap('reaction', 100))
@@ -154,7 +156,7 @@ service cloud.firestore {
     // games: مفاتيح الألعاب المعروفة بس
     function gamesOk() {
       return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
-        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det']);
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det']);
     }
 
     // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
@@ -355,7 +357,7 @@ service cloud.firestore {
 
     // إحصائيات الأدمن: stats/d{YYYYMMDD} عدّادات يومية (بتزيد بس، بحدود صغيرة لكل كتابة) — القراءة للأدمن بس.
     // (القاعدة دي كانت ناقصة: من غيرها كل الإحصائيات كانت بتترفض ومابتظهرش في لوحة الأدمن)
-    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det']; }
+    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det']; }
     function statOld() { return resource == null ? {} : resource.data; }
     function statOk() {
       let a = request.resource.data;

@@ -95,7 +95,23 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 <b>🔢 2048</b> · <sub>Solo</sub><br>
 <sub>Slide and merge tiles to reach 2048 — swipe or use the arrow keys, with 3 undos per game.</sub>
 </td>
-<td width="50%"></td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/space.webp" alt="🚀 Space War" width="100%"><br>
+<b>🚀 Space War</b> · <sub>Solo</sub><br>
+<sub>Vertical shooter: waves of enemies, power-ups (shield, triple shot, rapid fire) and score chasing.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/flap.webp" alt="🦅 Flappy Bird-style" width="100%"><br>
+<b>🦅 Flappy Bird-style</b> · <sub>Solo</sub><br>
+<sub>Tap to fly through the pipes — it speeds up and the gap shrinks as you score.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/xo.webp" alt="⭕ X O" width="100%"><br>
+<b>⭕ X O</b> · <sub>Solo</sub><br>
+<sub>Tic-tac-toe vs the computer with 3 levels (the hardest one is unbeatable).</sub>
+</td>
 </tr>
 <tr>
 <td width="50%" valign="top" align="center">

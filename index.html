@@ -1196,7 +1196,7 @@ const BADGES=[
 {id:'spy',n:'🕵️ جاسوس ماهر',d:'اكسب كجاسوس في برا السالفة',ok:p=>p.spyWins>=1},
 {id:'chs',n:'♟️ لاعب شطرنج',d:'اكسب لعبة شطرنج',ok:p=>(p.games?.chess?.w||0)>=1}];
 const GRAD={guess:'linear-gradient(135deg,#1e5bff,#7a2cff)',spy:'linear-gradient(135deg,#7a2cff,#c0267a)',memory:'linear-gradient(135deg,#0a9a9a,#2f7bff)',who:'linear-gradient(135deg,#ff7a00,#c0267a)',chess:'linear-gradient(135deg,#3b2a8f,#0a9a9a)',zero:'linear-gradient(135deg,#c0267a,#ff7a00)',imp:'linear-gradient(135deg,#7a2cff,#ff3355)',det:'linear-gradient(135deg,#7a4a12,#c0267a)'};
-const SOLO=[{href:'/quiz',icon:'🧠',name:'جيمر كويز',desc:'240+ سؤال عن Hollow Knight وPUBG وRoblox وBomb Squad وثقافة جيمنج — بـ3 مستويات',g:'linear-gradient(135deg,#16a36b,#2f7bff)'},{href:'/play/snake',icon:'🐍',name:'ثعبان',desc:'كل تفاحة نقطة… لحد ما تخسر',g:'linear-gradient(135deg,#0b8f4d,#6fb800)'},{href:'/play/g2048',icon:'🔢',name:'2048',desc:'ادمج الأرقام المتشابهة… وحاول توصل لـ2048 وأكتر',g:'linear-gradient(135deg,#7a2cff,#ffb400)'},{href:'/play/reaction',icon:'⚡',name:'رد الفعل',desc:'مين أسرع إيد في الشلة؟',g:'linear-gradient(135deg,#ff4d6d,#ff7a00)'},{href:'/play/typing',icon:'⌨️',name:'سرعة الكتابة',desc:'اكتب بالعربي بأسرع ما تقدر',g:'linear-gradient(135deg,#8b3dff,#2f7bff)'}];
+const SOLO=[{href:'/quiz',icon:'🧠',name:'جيمر كويز',desc:'240+ سؤال عن Hollow Knight وPUBG وRoblox وBomb Squad وثقافة جيمنج — بـ3 مستويات',g:'linear-gradient(135deg,#16a36b,#2f7bff)'},{href:'/play/snake',icon:'🐍',name:'ثعبان',desc:'كل تفاحة نقطة… لحد ما تخسر',g:'linear-gradient(135deg,#0b8f4d,#6fb800)'},{href:'/play/g2048',icon:'🔢',name:'2048',desc:'ادمج الأرقام المتشابهة… وحاول توصل لـ2048 وأكتر',g:'linear-gradient(135deg,#7a2cff,#ffb400)'},{href:'/play/space',icon:'🚀',name:'حرب الفضاء',desc:'دمّر موجات الأعداء، اجمع الأسلحة، واصمد أطول وقت',g:'linear-gradient(135deg,#1b2a7a,#ff4d6d)'},{href:'/play/flap',icon:'🦅',name:'طيّارة',desc:'اضغط عشان تطير وعدّي من بين الأعمدة… أعصابك هتولّع',g:'linear-gradient(135deg,#7a3dd0,#ffb400)'},{href:'/play/xo',icon:'⭕',name:'X O',desc:'العب ضد الكمبيوتر بـ3 مستويات… جرّب تعادل المستحيل',g:'linear-gradient(135deg,#2f7bff,#ffc83d)'},{href:'/play/reaction',icon:'⚡',name:'رد الفعل',desc:'مين أسرع إيد في الشلة؟',g:'linear-gradient(135deg,#ff4d6d,#ff7a00)'},{href:'/play/typing',icon:'⌨️',name:'سرعة الكتابة',desc:'اكتب بالعربي بأسرع ما تقدر',g:'linear-gradient(135deg,#8b3dff,#2f7bff)'}];
 const ERR={'auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/user-not-found':'الحساب مش موجود','auth/wrong-password':'الباسورد غلط','auth/email-already-in-use':'الإيميل ده مسجل قبل كده','auth/weak-password':'الباسورد ضعيف (6 حروف على الأقل)','auth/invalid-email':'الإيميل مش صحيح','auth/network-request-failed':'مشكلة في النت','auth/too-many-requests':'محاولات كتير، استنى شوية'};
 
 /* ---------- وضع الأوفلاين (التطبيق + الموقع) ---------- */
@@ -1519,7 +1519,7 @@ function route(){
   const seg=location.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
   const page=seg[0]||'home',arg=seg[1];
   const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,shop:viewShop,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag,sponsor:viewSponsor};
-  const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing','chess','g2048'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
+  const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing','chess','g2048','xo','space','flap'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));
   if(bad){view404();return}
   if(!NET.on&&!OFF_OK.has(page)){viewOffline();return}
@@ -1541,13 +1541,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.en
 
 /* ---------- XP والشارات ---------- */
 /* ---------- بيانات البروفايل: أسماء الألعاب / الألقاب ---------- */
-const GN={guess:'خمّن اللعبة',spy:'برا السالفة',memory:'دبل الذاكرة',who:'خمّن الشخصية',quiz:'جيمر كويز',snake:'ثعبان',g2048:'2048',reaction:'رد الفعل',typing:'سرعة الكتابة',chess:'الشطرنج',zero:'العملية صفر',imp:'المخادع الأفضل',det:'المحقق'};
-const GI={guess:'🧩',spy:'🕵️',memory:'🃏',who:'🎭',quiz:'🧠',snake:'🐍',g2048:'🔢',reaction:'⚡',typing:'⌨️',chess:'♟️',zero:'💣',imp:'🤖',det:'🕵️‍♂️'};
-const WING=new Set(['guess','spy','memory','who','quiz','chess','zero','imp','det']); /* ألعاب فيها فوز/خسارة */
+const GN={guess:'خمّن اللعبة',spy:'برا السالفة',memory:'دبل الذاكرة',who:'خمّن الشخصية',quiz:'جيمر كويز',snake:'ثعبان',g2048:'2048',xo:'X O',space:'حرب الفضاء',flap:'طيّارة',reaction:'رد الفعل',typing:'سرعة الكتابة',chess:'الشطرنج',zero:'العملية صفر',imp:'المخادع الأفضل',det:'المحقق'};
+const GI={guess:'🧩',spy:'🕵️',memory:'🃏',who:'🎭',quiz:'🧠',snake:'🐍',g2048:'🔢',xo:'⭕',space:'🚀',flap:'🦅',reaction:'⚡',typing:'⌨️',chess:'♟️',zero:'💣',imp:'🤖',det:'🕵️‍♂️'};
+const WING=new Set(['guess','spy','memory','who','quiz','chess','zero','imp','det','xo']); /* ألعاب فيها فوز/خسارة */
 const MK=()=>'m'+new Date().toISOString().slice(0,7).replace('-',''); /* مفتاح الشهر (UTC) */
 /* ===== مكافآت XP لكل لعبة (قابلة للتعديل من الأدمن: config/xp) ===== */
 /* XPB = المدى المعتاد الافتراضي (من أضعف نتيجة لأحسن نتيجة معتادة). التعديل بيعمل remap خطي من المدى ده للمدى الجديد */
-const XPB={quiz:[30,450],guess:[25,120],memory:[20,100],spy:[15,60],who:[15,45],snake:[8,185],g2048:[5,200],reaction:[5,45],typing:[8,55],chess:[8,75],zero:[8,120],imp:[8,120],det:[10,90]};
+const XPB={quiz:[30,450],guess:[25,120],memory:[20,100],spy:[15,60],who:[15,45],snake:[8,185],g2048:[5,200],xo:[3,70],space:[5,160],flap:[3,115],reaction:[5,45],typing:[8,55],chess:[8,75],zero:[8,120],imp:[8,120],det:[10,90]};
 let XPC={},XPW=null,XPT=0;
 const warmXp=force=>{if(force||(XPW&&Date.now()-XPT>6e5))XPW=null;
   return XPW||(XPW=(async()=>{try{const s=await getDoc(doc(db,'config','xp'));XPC=(s.exists()&&s.data().games)||{}}catch(e){console.error('xp',e)}XPT=Date.now()})())};
@@ -1594,6 +1594,9 @@ const GSVG={
   who:'<g transform="rotate(12 43 23)"><path d="M29 7h28v18c0 11-7 18-14 18s-14-7-14-18z" fill="#8b3dff"/><path d="M35 18l6 2M51 18l-6 2M37 33c3-5 9-5 12 0" fill="none" stroke="#fff" stroke-width="3"/></g><g transform="rotate(-10 23 39)"><path d="M7 21h32v21c0 12-8 19-16 19S7 54 7 42z" fill="#ffb400"/><path d="M13 33q4-5 8 0M26 33q4-5 8 0" fill="none" stroke="#070a1c" stroke-width="3"/><path d="M14 43h18c-2 12-16 12-18 0z" fill="#fff"/></g>',
   quiz:'<path d="M31 12c-6-6-17-2-16 6-8 2-10 12-4 17-4 7 2 16 10 14 2 7 8 7 10 4z" fill="#eef1ff"/><path d="M33 12c6-6 17-2 16 6 8 2 10 12 4 17 4 7-2 16-10 14-2 7-8 7-10 4z" fill="#8b3dff"/><path d="M17 24c6-1 9 3 7 8M15 39c4-3 9-2 11 2M47 24c-6-1-9 3-7 8M49 39c-4-3-9-2-11 2" fill="none" stroke="#8b3dff" stroke-width="2.5" opacity=".9"/><circle cx="50" cy="50" r="12" fill="#ffb400"/><path d="M46 46c0-5 9-5 9 0 0 3-4.5 3-4.5 6" fill="none" stroke="#070a1c" stroke-width="3"/><circle cx="50.5" cy="57" r="1.8" fill="#070a1c" stroke="none"/>',
   snake:'<path d="M9 53h27a9 9 0 0 0 0-18H24a9 9 0 0 1 0-18h18" fill="none" stroke="#070a1c" stroke-width="15"/><path d="M9 53h27a9 9 0 0 0 0-18H24a9 9 0 0 1 0-18h18" fill="none" stroke="#8b3dff" stroke-width="10"/><path d="M13 53h23a9 9 0 0 0 0-18H24a9 9 0 0 1 0-18h14" fill="none" stroke="#eef1ff" stroke-width="3" stroke-dasharray="1 9"/><path d="M53 17h8l3-3M61 17l3 3" fill="none" stroke="#ffb400" stroke-width="2"/><ellipse cx="46" cy="17" rx="10" ry="9" fill="#8b3dff"/><circle cx="48" cy="14" r="3" fill="#fff" stroke="none"/><circle cx="49" cy="14" r="1.6" fill="#070a1c" stroke="none"/><circle cx="52" cy="46" r="8" fill="#ffb400"/><path d="M52 38c0-4 2-6 5-6" fill="none" stroke="#8b3dff" stroke-width="3"/>',
+  xo:'<path d="M9 9l22 22M31 9L9 31" fill="none" stroke="#070a1c" stroke-width="13"/><path d="M9 9l22 22M31 9L9 31" fill="none" stroke="#8b3dff" stroke-width="8"/><circle cx="43" cy="43" r="12" fill="none" stroke="#070a1c" stroke-width="13"/><circle cx="43" cy="43" r="12" fill="none" stroke="#ffb400" stroke-width="8"/><path d="M9 43l4 0M13 55h-4" stroke="#eef1ff" stroke-width="3"/>',
+  space:'<path d="M32 4c9 8 12 20 10 34H22C20 24 23 12 32 4z" fill="#eef1ff"/><path d="M22 38l-10 12 4 2 6-4zM42 38l10 12-4 2-6-4z" fill="#8b3dff"/><circle cx="32" cy="22" r="5" fill="#8b3dff"/><path d="M26 40h12l-6 18z" fill="#ffb400"/>',
+  flap:'<ellipse cx="30" cy="34" rx="20" ry="16" fill="#ffb400"/><path d="M12 36c6 10 18 12 24 6-4-8-14-12-24-6z" fill="#8b3dff"/><circle cx="40" cy="28" r="6" fill="#eef1ff"/><circle cx="42" cy="28" r="2.4" fill="#070a1c"/><path d="M48 32l12 4-12 5z" fill="#ff8a00"/>',
   g2048:'<rect x="6" y="6" width="24" height="24" rx="6" fill="#8b3dff"/><rect x="34" y="6" width="24" height="24" rx="6" fill="#ffb400"/><rect x="6" y="34" width="24" height="24" rx="6" fill="#2f7bff"/><rect x="34" y="34" width="24" height="24" rx="6" fill="#eef1ff"/><path d="M13 15h10M18 15v10M42 14l8 0 0 5-8 6h8" fill="none" stroke="#070a1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   reaction:'<circle cx="32" cy="32" r="27" fill="#8b3dff" opacity=".4" stroke="none"/><path d="M38 3L12 37h16l-5 24 29-37H35z" fill="#ffb400"/><path d="M35 11L20 32h13" fill="none" stroke="#fff3b0" stroke-width="3"/><path d="M5 18h9M3 28h6M50 44h10M47 53h7" fill="none" stroke="#eef1ff" stroke-width="3.5"/>',
   zero:'<path d="M32 17c0-7 6-9 11-7" fill="none" stroke="#070a1c" stroke-width="7"/><path d="M32 17c0-7 6-9 11-7" fill="none" stroke="#ffb400" stroke-width="3.5"/><path d="M50 2l2.5 6.5 6.5 1-5 4.5 1.5 6.5-5.5-4-6 3 2.5-6.5-4.5-5 6.5-.5z" fill="#ffb400"/><rect x="25" y="13" width="14" height="11" rx="3" fill="#eef1ff"/><circle cx="32" cy="42" r="21" fill="#8b3dff"/><path d="M17 36a16 16 0 0 1 10-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="32" cy="42" r="8" fill="#eef1ff"/><path d="M32 36v6l4 3" fill="none" stroke="#e53935" stroke-width="3" stroke-linecap="round"/>',
@@ -1602,7 +1605,7 @@ const GSVG={
   typing:'<rect x="3" y="15" width="58" height="42" rx="9" fill="#eef1ff"/><rect x="9" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="19" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="29" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="39" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="48" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="9" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="19" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="29" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="39" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="48" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="17" y="43" width="30" height="7" rx="3" fill="#ffb400" stroke="none"/><path d="M32 15c0-8 12-3 12-11" fill="none" stroke="#8b3dff" stroke-width="3"/>'
 };
 /* بانر اللعبة: صورة ثابتة من /assets/banners (بتتخزّن في كاش الـ service worker). بيظهر في اللوبي/شاشة بداية كل لعبة */
-const BANNERS=new Set(['guess','spy','memory','who','quiz','snake','g2048','reaction','typing','chess','zero','imp','det']);
+const BANNERS=new Set(['guess','spy','memory','who','quiz','snake','g2048','xo','space','flap','reaction','typing','chess','zero','imp','det']);
 const gBanner=k=>BANNERS.has(k)?`<div class="gbn"><img src="/assets/banners/${k}.webp" width="1200" height="675" alt="${esc((G[k]||{}).name||GN[k]||'')}" decoding="async"><i></i></div>`:'';
 const gameIcon=k=>`<span class="gi" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="#070a1c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${GSVG[k]}</svg></span>`;
 function gameCards(guest,type){
@@ -1905,7 +1908,7 @@ const G={
 };
 const clk=ms=>{const l=Math.max(0,ms);return Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0')};
 /* ---------- تحميل الألعاب عند الطلب ---------- */
-const GAME_FILES={guess:'/js/games/guess.js',spy:'/js/games/spy.js',memory:'/js/games/memory.js',who:'/js/games/who.js',chess:'/chess.js',quiz:'/js/games/quiz.js',snake:'/js/games/snake.js',g2048:'/js/games/g2048.js',reaction:'/js/games/reaction.js',typing:'/js/games/typing.js',zero:'/js/games/zero.js',imp:'/js/games/impostor.js',det:'/js/games/detective.js'};
+const GAME_FILES={guess:'/js/games/guess.js',spy:'/js/games/spy.js',memory:'/js/games/memory.js',who:'/js/games/who.js',chess:'/chess.js',quiz:'/js/games/quiz.js',snake:'/js/games/snake.js',g2048:'/js/games/g2048.js',xo:'/js/games/xo.js',space:'/js/games/space.js',flap:'/js/games/flap.js',reaction:'/js/games/reaction.js',typing:'/js/games/typing.js',zero:'/js/games/zero.js',imp:'/js/games/impostor.js',det:'/js/games/detective.js'};
 const gameCtx=()=>({G,ACT,S,QG,FL,db,doc,collection,query,where,getDocs,setDoc,deleteDoc,onSnapshot,runTransaction,serverTimestamp,increment,deleteField,arrayUnion,
   $,esc,norm,shuffle,pick,AVH,LD,clk,sleep,RETRY,toast,sfx,ac:()=>{if(!SFX_ON||!UA)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch{return null}},confetti,listen,lock,view,go,amodal,gIco,warmGames,paint,viewPlay,
   gBanner,me,upd,promoteSpecs,opt,optRow,rankHTML,isTop,celebrate,finalize,best,acOn,acVal,
@@ -1966,7 +1969,7 @@ function viewPlay(g){return openSolo(g,g==='chess'?'بنجهّز لوحة الش
 
 /* ---------- المتصدرين ---------- */
 let LBC={};
-const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 انتصارات',f:'wins',d:'desc',u:' فوز'},quiz:{n:'🧠 كويز',f:'scores.quiz',d:'desc',u:' نقطة'},snake:{n:'🐍 ثعبان',f:'scores.snake',d:'desc',u:' نقطة'},g2048:{n:'🔢 2048',f:'scores.g2048',d:'desc',u:' نقطة'},reaction:{n:'⚡ رد الفعل',f:'scores.reaction',d:'asc',u:'ms'},typing:{n:'⌨️ كتابة',f:'scores.typing',d:'desc',u:' ك/د'}};
+const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 انتصارات',f:'wins',d:'desc',u:' فوز'},quiz:{n:'🧠 كويز',f:'scores.quiz',d:'desc',u:' نقطة'},snake:{n:'🐍 ثعبان',f:'scores.snake',d:'desc',u:' نقطة'},g2048:{n:'🔢 2048',f:'scores.g2048',d:'desc',u:' نقطة'},space:{n:'🚀 حرب الفضاء',f:'scores.space',d:'desc',u:' نقطة'},flap:{n:'🦅 طيّارة',f:'scores.flap',d:'desc',u:' نقطة'},reaction:{n:'⚡ رد الفعل',f:'scores.reaction',d:'asc',u:'ms'},typing:{n:'⌨️ كتابة',f:'scores.typing',d:'desc',u:' ك/د'}};
 const LBN=13;
 /* ترتيبي لو برّه أول 13 */
 async function myRankHTML(docs,t){const uid=S.user&&S.user.uid,p=S.profile;if(!uid||!p||docs.some(d=>d.id===uid))return '';
@@ -2033,7 +2036,7 @@ function pStats(p){const g=p.games||{};let cp=0,cw=0;
   WING.forEach(k=>{cp+=g[k]?.p||0;cw+=g[k]?.w||0});
   const top=Object.entries(g).filter(([k,v])=>GN[k]&&v?.p>0).sort((a,b)=>(b[1].p-a[1].p)||((b[1].w||0)-(a[1].w||0))).slice(0,3);
   return {cp,cw,rate:cp?Math.round(cw/cp*100):null,top}}
-const bestTxt=(k,p)=>{const s=p.scores||{};return k==='snake'?'أفضل: '+(s.snake||0)+' نقطة':k==='g2048'?'أفضل: '+(s.g2048||0)+' نقطة':k==='reaction'?'أفضل: '+(s.reaction?s.reaction+'ms':'—'):k==='typing'?'أفضل: '+(s.typing||0)+' ك/د':'أفضل: '+(s.quiz||0)+' نقطة'};
+const bestTxt=(k,p)=>{const s=p.scores||{};return k==='snake'?'أفضل: '+(s.snake||0)+' نقطة':k==='g2048'?'أفضل: '+(s.g2048||0)+' نقطة':k==='space'?'أفضل: '+(s.space||0)+' نقطة':k==='flap'?'أفضل: '+(s.flap||0)+' نقطة':k==='reaction'?'أفضل: '+(s.reaction?s.reaction+'ms':'—'):k==='typing'?'أفضل: '+(s.typing||0)+' ك/د':'أفضل: '+(s.quiz||0)+' نقطة'};
 
 let pickedAv=null,CARD={};
 async function viewProfile(uid){
