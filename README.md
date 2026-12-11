@@ -82,6 +82,14 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 </tr>
 <tr>
 <td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/g2048.webp" alt="2048" width="100%"><br>
+<b>🔢 2048</b> · <sub>Solo</sub><br>
+<sub>Slide and merge tiles to reach 2048 — swipe or use the arrow keys, with 3 undos per game.</sub>
+</td>
+<td width="50%"></td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/guess.webp" alt="Guess the Game" width="100%"><br>
 <b>🎯 Guess the Game</b> · <sub>Rooms</sub><br>
 <sub>Decode emoji clues and name the game before your friends do.</sub>
@@ -278,7 +286,7 @@ g-z-arena.github.io/
 ├── js/
 │   ├── icons.js          # in-code SVG icon set (auto-replaces <span class="ms">name</span>)
 │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
-│   └── games/            # guess, spy, memory, who, quiz, snake, reaction, typing, zero, impostor, detective
+│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, reaction, typing, zero, impostor, detective
 │
 └── assets/
     ├── banners/          # one banner per game (webp)

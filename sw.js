@@ -4,7 +4,7 @@ const CACHE = 'gz-assets-v1';
 const BANNER_CACHE = 'gz-banners-v2';
 /* أصول لعبة المخادع الأفضل (خريطة + روبوتات + بيانات): ثابتة، cache-first بالـ URL كامل (فيه ?v= عشان التحديث) */
 const IMP_CACHE = 'gz-imp-v1';
-const BANNERS = ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det'].map(k => '/assets/banners/' + k + '.webp');
+const BANNERS = ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det'].map(k => '/assets/banners/' + k + '.webp');
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(BANNER_CACHE).then(c => Promise.all(BANNERS.map(u => c.match(u).then(h => h || c.add(u)).catch(() => {})))));
