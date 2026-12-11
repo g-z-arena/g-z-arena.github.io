@@ -446,3 +446,9 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 **GZ Arena — Built for the love of gaming.**
 
 </div>
+
+## تحديث التطبيق من جوّاه (أندرويد)
+التطبيق بيفحص آخر إصدار من GitHub Releases، وبيحمّل الـAPK بنسبة تقدّم ويفتح مثبّت أندرويد (بتأكيد من المستخدم؛ مفيش تثبيت صامت). لإجبار التحديث اكتب `[force]` في وصف الـRelease. محتاج نفس مفتاح التوقيع بين الإصدارات.
+
+## البروفايل أوفلاين
+البروفايل بيفتح بدون نت وتعديل الاسم/الأفاتار بيتحفظ محليًا ويتزامن مع Firestore أول ما النت يرجع.

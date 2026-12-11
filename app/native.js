@@ -49,13 +49,24 @@ async function checkUpdate() {
   if (!r.ok) throw new Error('http ' + r.status);
   const j = await r.json(), m = /app-v1\.0\.(\d+)/.exec(j.tag_name || ''), remote = m ? +m[1] : 0, cur = +info.build || 0;
   const a = (j.assets || []).find(x => /\.apk$/i.test(x.name));
-  return {ver: info.version, tag: j.tag_name, newer: remote > cur, url: a ? a.browser_download_url : j.html_url};
+  return {ver: info.version, tag: j.tag_name, newer: remote > cur, url: a ? a.browser_download_url : j.html_url, apk: !!a, size: a ? a.size : 0, force: /\[force\]/i.test(j.body || ''), notes: String(j.body || '').replace(/\[force\]/ig, '').trim().slice(0, 400)};
 }
 
 /* سيرفر الشبكة المحلية (LanHost) — plugin أندرويد اتكتب جوّه المشروع (app/lan/android) */
 const LanHost = Capacitor.isNativePlatform() ? registerPlugin('LanHost') : null;
 
+/* تحديث من جوّه التطبيق (AppUpdate plugin) */
+const AppUpd = Capacitor.isNativePlatform() ? registerPlugin('AppUpdate') : null;
+
 window.GZN = {
+  updater: AppUpd && {
+    canInstall: async () => (await AppUpd.canInstall()).ok,
+    openSettings: () => AppUpd.openSettings(),
+    download: url => AppUpd.download({url}),
+    install: () => AppUpd.install(),
+    cancel: () => AppUpd.cancel(),
+    onProgress: fn => AppUpd.addListener('progress', fn),
+  },
   lan: LanHost && {start: port => LanHost.start({port: port || 8080}), stop: () => LanHost.stop(), status: () => LanHost.status()},
   native: Capacitor.isNativePlatform(),
   cfg,

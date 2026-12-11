@@ -919,6 +919,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 @media(max-width:620px){.sp-page{padding-top:10px}.sp-hero{padding:32px 15px 25px;border-radius:20px}.sp-grid{grid-template-columns:1fr}.sp-card{padding:20px}.sp-card p{min-height:0}.sp-contact{min-height:0;padding:22px}.sp-contact .sp-wa{align-self:stretch}.sp-actions{flex-direction:column}.sp-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.sp-orbit,.sp-mark{animation:none!important}.sp-card,.sp-card:before,.sp-card:after,.sp-card-icon,.sp-number,.sp-wa,.sp-wa span{transition:none!important}.sp-card:hover,.sp-wa:hover{transform:none!important}}
 
+.updov{position:fixed;inset:0;z-index:99999;background:rgba(7,10,28,.94);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}.updc{max-width:360px;width:100%;text-align:center;background:var(--card,#12163a);border:1px solid var(--line,#2a3070);border-radius:18px;padding:24px 20px}.updi{font-size:44px}.updn{font-size:13px;line-height:1.8;white-space:pre-wrap;text-align:start;opacity:.85}.updb{height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0}.updb i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#facc15);transition:width .2s}
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -971,8 +972,8 @@ const validAvFile=f=>/^[\w.-]+\.(?:png|webp|jpe?g|gif)$/i.test(f);
 /* قايمة الأفاتارات الأساسية: الأدمن بيديرها من تاب 🖼️ وبتتخزن في config/avatars (لو مفيش بتستخدم القايمة الافتراضية اللي فوق) */
 let AVW=null,AVT=0;
 const warmAv=force=>{if(force||(AVW&&Date.now()-AVT>300000))AVW=null;
-  return AVW||(AVW=(async()=>{try{const sn=await getDoc(doc(db,'config','avatars'));
-    if(sn.exists()&&Array.isArray(sn.data().list))AVIMG=sn.data().list.filter(x=>x&&validAvFile(String(x.f))).map(x=>[String(x.f),String(x.n||x.f).slice(0,24)])}
+  return AVW||(AVW=(async()=>{if(!NET.on){try{const c=JSON.parse(localStorage.getItem('gz_avimg')||'null');if(Array.isArray(c))AVIMG=c}catch{}AVT=Date.now();return}try{const sn=await getDoc(doc(db,'config','avatars'));
+    if(sn.exists()&&Array.isArray(sn.data().list))AVIMG=sn.data().list.filter(x=>x&&validAvFile(String(x.f))).map(x=>[String(x.f),String(x.n||x.f).slice(0,24)]);try{localStorage.setItem('gz_avimg',JSON.stringify(AVIMG))}catch{}}
     catch(e){console.error('avatars',e)}AVT=Date.now()})())};
 const saveAv=()=>setDoc(doc(db,'config','avatars'),{list:AVIMG.map(([f,n])=>({f,n})),t:Date.now()});
 const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:sh\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'shop/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
@@ -1073,7 +1074,7 @@ const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0,LVR={};
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
 const warmShop=force=>{if(force||(SHW&&Date.now()-SHT>300000))SHW=null;
-  return SHW||(SHW=(async()=>{try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m;try{const lr=await getDoc(doc(db,'config','lvrewards'));LVR=lr.exists()&&lr.data().r&&typeof lr.data().r==='object'?lr.data().r:{}}catch{LVR={}}}catch(e){console.error('shop',e)}SHT=Date.now()})())};
+  return SHW||(SHW=(async()=>{if(!NET.on){try{const c=JSON.parse(localStorage.getItem('gz_shopc')||'null');if(c){SHOPC=c.s||{};LVR=c.l||{}}}catch{}SHT=Date.now();return}try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m;try{const lr=await getDoc(doc(db,'config','lvrewards'));LVR=lr.exists()&&lr.data().r&&typeof lr.data().r==='object'?lr.data().r:{}}catch{LVR={}}try{localStorage.setItem('gz_shopc',JSON.stringify({s:SHOPC,l:LVR}))}catch{}}catch(e){console.error('shop',e)}SHT=Date.now()})())};
 const FRX=id=>id?(SHOPC[id]||DEFI[id]||null):null;
 const bal=p=>Math.max(0,((p&&p.xp)||0)-((p&&p.spent)||0));
 /* عملة GZ: العملة الرسمية للموقع — اللاعب بيبدّل XP بـ GZ (GZ_RATE نقطة XP لكل 1 GZ) وكل مشتريات المتجر بـ GZ */
@@ -1219,7 +1220,8 @@ if(window.GZN&&GZN.Network){GZN.Network.getStatus().then(s=>netChange(!!s.connec
 document.addEventListener('DOMContentLoaded',offBar);if(document.readyState!=='loading')offBar();
 /* نتايج اللعب أوفلاين: بتتحفظ على الجهاز وبتتزامن لما النت يرجع */
 const offQ=()=>{try{return JSON.parse(localStorage.getItem(OFFQ)||'[]')}catch{return[]}};
-const offQSet=a=>{try{localStorage.setItem(OFFQ,JSON.stringify(a.slice(-30)))}catch{}};
+const offQSet=a=>{try{const pf=a.filter(x=>x.t==='p'),o=a.filter(x=>x.t!=='p').slice(-30);localStorage.setItem(OFFQ,JSON.stringify(o.concat(pf)))}catch{}};
+const offPend=uid=>{const o={};offQ().filter(x=>x.t==='p'&&x.u===uid).forEach(x=>Object.assign(o,x.a));return o};
 function offSave(t,key,a){
   if(S.user&&!S.guest){const q=offQ();
     if(t==='f'){const x={...a};delete x.ql;const ex={};Object.keys(x.extra||{}).forEach(k=>ex[k]=1);x.extra=ex;x.sc=String(x.sc||'');q.push({t,u:S.user.uid,k:key,a:x});toast('📴 النتيجة اتسجّلت على جهازك وهتتزامن لما النت يرجع','ok')}
@@ -1230,8 +1232,9 @@ async function syncOffQ(){if(!NET.on||!S.user||!S.profile||S.guest||S.off||S.syn
   const all=offQ(),q=all.filter(x=>x.u===S.user.uid);if(!q.length)return;S.syncing=1;
   try{for(const it of q){
       if(it.t==='f'){const a={...it.a,extra:Object.fromEntries(Object.keys(it.a.extra||{}).map(k=>[k,increment(1)]))};await finalize('off'+it.k,a)}
+      else if(it.t==='p'){await updateDoc(doc(db,'users',it.u),it.a)}
       else await best(...it.a)}
-    offQSet(all.filter(x=>x.u!==S.user.uid));toast('🔄 اتزامنت نتايج اللعب أوفلاين','ok')}
+    offQSet(all.filter(x=>x.u!==S.user.uid));toast('🔄 اتزامنت بياناتك اللي اتعدّلت أوفلاين','ok')}
   catch(e){console.error('offq',e)}S.syncing=0}
 function offBoot(u){S.off=true;let p=null;
   try{const c=JSON.parse(localStorage.getItem('gz_pf')||'null');if(c&&c.uid===u.uid)p=c.p}catch{}
@@ -1253,7 +1256,7 @@ async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
   ${c.rem?`<div class="row" style="justify-content:space-between;gap:10px;margin:6px 0"><span>⏰ وقت التذكير</span><input type="time" value="${esc(c.remT)}" data-ch="appremt" style="width:auto"></div>`:''}
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <div class="muted" style="font-size:13px">الإصدار: <b>${esc(i.version||'—')}</b> ${i.build?'(بناء '+esc(i.build)+')':''}</div>
-  ${up?`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`:''}
+  ${up?(g.updater&&up.apk?`<button class="btn" style="margin-top:10px;width:100%" data-a="updgo">⬇ حدّث الآن (${esc(up.tag||'')})</button>`:`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`):''}
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
 const lanModal=(body)=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card lanm" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>🛜 لعب محلي بدون إنترنت</h2>${body}</div></div>`};
 ACT.lanhost=()=>lanModal(`<p class="muted" style="font-size:13px;line-height:1.8">الألعاب الجماعية بتشتغل على موبايلك مباشرة، واللاعبين بيتصلوا بيك من غير إنترنت — فمفيش لاج السيرفر.</p>
@@ -1270,7 +1273,27 @@ ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v,v=!g.cfg[k];const ok=await g.se
 ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok')}};
 ACT.appupd=async()=>{toast('🔄 بنفحص التحديثات…');try{const u=await GZN.checkUpdate();if(u.newer){GZN.upd=u;toast('🆕 فيه إصدار جديد!','ok')}else toast('✅ إنت على آخر إصدار','ok');ACT.appset()}catch{toast('تعذّر الفحص — اتأكد من النت','bad')}};
 ACT.appshare=()=>GZN.share('GZ Arena','نزّل تطبيق GZ Arena للأندرويد 🎮','https://github.com/g-z-arena/g-z-arena.github.io/releases/latest');
-addEventListener('gz-update',e=>{GZN.upd=e.detail;toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
+/* ===== التحديث من جوّه التطبيق: تنزيل APK بنسبة تقدّم ثم مثبّت أندرويد ===== */
+const updUI=(h,force)=>{let o=$('#updov');if(!o){o=document.createElement('div');o.id='updov';document.body.appendChild(o)}
+  o.className='updov';o.innerHTML=`<div class="updc">${h}</div>`};
+const updClose=()=>{const o=$('#updov');if(o)o.remove()};
+const updAsk=u=>updUI(`<div class="updi">🆕</div><h2>إصدار جديد من التطبيق</h2><p class="muted">${esc(u.tag||'')}${u.size?' · '+(u.size/1048576).toFixed(1)+' ميجا':''}</p>${u.notes?`<p class="updn">${esc(u.notes)}</p>`:''}${u.force?'<p class="warn">التحديث ده إجباري عشان اللعب يفضل شغّال.</p>':''}<button class="btn" style="width:100%" data-a="updgo">⬇ حدّث الآن</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}`);
+ACT.updlater=()=>{try{localStorage.setItem('gz_updskip',GZN.upd.tag)}catch{}updClose()};
+ACT.updcancel=()=>{try{GZN.updater.cancel()}catch{}if(GZN.upd&&GZN.upd.force)updAsk(GZN.upd);else updClose()};
+ACT.updgo=async()=>{const u=GZN.upd,g=GZN.updater;if(!u||!g)return;
+  let st=0;const bar=p=>updUI(`<div class="updi">⬇</div><h2>بنحمّل التحديث…</h2><div class="updb"><i style="width:${p}%"></i></div><p class="muted">${p}% — سيب التطبيق مفتوح</p><button class="btn ghost" style="width:100%" data-a="updcancel">إلغاء</button>`);
+  bar(0);let h;try{h=await g.onProgress(e=>{const p=e.total>0?Math.min(100,Math.floor(e.loaded*100/e.total)):0;if(p!==st){st=p;bar(p)}})}catch{}
+  try{await g.download(u.url)}catch(e){try{h&&h.remove()}catch{}const m=(e&&e.message)||'';if(/اتلغى/.test(m))return;
+    return updUI(`<div class="updi">⚠️</div><h2>التحميل فشل</h2><p class="muted">${esc(m||'اتأكد من النت وجرّب تاني')}</p><button class="btn" style="width:100%" data-a="updgo">🔄 جرّب تاني</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}<a class="btn ghost" style="width:100%;margin-top:8px;text-decoration:none" href="${esc(u.url)}" target="_blank" rel="noopener">نزّله من المتصفح</a>`)}
+  try{h&&h.remove()}catch{}ACT.updinst()};
+ACT.updinst=async()=>{const g=GZN.updater;
+  if(!await g.canInstall())return updUI(`<div class="updi">🔐</div><h2>محتاج إذن مرة واحدة</h2><p class="muted">أندرويد بيطلب تسمح لـ GZ Arena بتثبيت التحديثات. فعّل "السماح من هذا المصدر" وارجع للتطبيق.</p><button class="btn" style="width:100%" data-a="updperm">فتح الإعدادات</button>`);
+  updUI(`<div class="updi">✅</div><h2>التحديث جاهز</h2><p class="muted">اضغط "تثبيت" في النافذة اللي هتظهر، والتطبيق هيتقفل ويتحدّث لوحده. بعدها افتحه تاني.</p><button class="btn" style="width:100%" data-a="updinst">📲 تثبيت</button>`);
+  try{await g.install()}catch(e){if((e&&e.message)==='need-permission')ACT.updinst();else toast((e&&e.message)||'تعذّر التثبيت','bad')}};
+ACT.updperm=()=>GZN.updater.openSettings();
+document.addEventListener('visibilitychange',()=>{const o=$('#updov');if(!document.hidden&&o&&/محتاج إذن/.test(o.textContent))ACT.updinst()});
+addEventListener('gz-update',e=>{GZN.upd=e.detail;const u=e.detail;let sk='';try{sk=localStorage.getItem('gz_updskip')}catch{}
+  if(GZN.updater&&u.apk&&(u.force||sk!==u.tag))updAsk(u);else toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
 
 /* ---------- الدخول ---------- */
 
@@ -1295,7 +1318,7 @@ onAuthStateChanged(auth,async u=>{
     }else await setDoc(ref,pr)}}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
-  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=s.data();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
+  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
@@ -1522,7 +1545,7 @@ function route(){
   const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing','chess','g2048','xo','space','flap'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));
   if(bad){view404();return}
-  if(!NET.on&&!OFF_OK.has(page)){viewOffline();return}
+  if(!NET.on&&!OFF_OK.has(page)&&!(page==='profile'&&S.user&&!S.guest&&(!arg||arg===me()))){viewOffline();return}
   if(!S.user&&!NET.on&&OFF_OK.has(page)&&page!=='home'){S.guest=true;S.profile=S.profile||GUESTP()}
   else if(!S.user&&!['home','sponsor'].includes(page)){sessionStorage.setItem('gz_next',location.pathname+location.search);history.replaceState(null,'','/');showAuth('login');toast('🔒 سجّل دخولك الأول عشان تدخل','bad');return route()}
   const nav=['room','play','quiz'].includes(page)?'games':page;
@@ -2075,11 +2098,13 @@ async function viewProfile(uid){
   ${mine?clWrap('ed','✏️ تعديل البروفايل',`<span class="fav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span>`,`<div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
   <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}${shAvList(p).length?`<div class="avt">🛍️ أفاتارات من المتجر</div><div class="avi">${shAvList(p).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>${esc(avNm(v))}</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button>`)+`
   <button class="btn ghost" data-a="accsw" style="width:100%;margin-bottom:8px">🔄 تبديل الحساب</button><button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
-  frDraw();if(mine)loadFrUsers(true).then(frDraw);
+  frDraw();if(mine&&NET.on)loadFrUsers(true).then(frDraw);
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
 ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv,CARD.p&&CARD.p.eq&&CARD.p.eq.frame)};
-ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast('الاسم قصير','bad');await updateDoc(doc(db,'users',me()),{name:n,avatar:pickedAv});Object.assign(S.profile,{name:n,avatar:pickedAv});toast('اتحفظ ✅','ok');viewProfile()};
+ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast('الاسم قصير','bad');const pt={name:n,avatar:pickedAv};
+  if(!NET.on||S.off){const q=offQ().filter(x=>!(x.t==='p'&&x.u===me()));q.push({t:'p',u:me(),a:{...offPend(me()),...pt}});offQSet(q);Object.assign(S.profile,pt);try{localStorage.setItem('gz_pf',JSON.stringify({uid:me(),p:S.profile}))}catch{}toast('📴 اتحفظ على جهازك وهيظهر للعامة لما النت يرجع','ok');viewProfile();return}
+  await updateDoc(doc(db,'users',me()),pt);Object.assign(S.profile,pt);toast('اتحفظ ✅','ok');viewProfile()};
 
 /* ---------- متجر XP ---------- */
 let SHF='all',SHBUSY=false,SHE=null;

@@ -25,7 +25,7 @@ console.log('build.gradle patched: versionCode', vc, 'versionName', vn, 'signed:
 /* ---------- وضع الشبكة المحلية: كود Java + تسجيل الـplugin + صلاحيات ---------- */
 const pkgDir = 'android/app/src/main/java/com/gzarena/app';
 fs.mkdirSync(pkgDir, { recursive: true });
-for (const j of ['LanHub.java', 'LanHostPlugin.java']) fs.copyFileSync(path.join('app/lan/android', j), path.join(pkgDir, j));
+for (const j of ['LanHub.java', 'LanHostPlugin.java', 'AppUpdatePlugin.java']) fs.copyFileSync(path.join('app/lan/android', j), path.join(pkgDir, j));
 fs.writeFileSync(path.join(pkgDir, 'MainActivity.java'), `package com.gzarena.app;
 
 import android.os.Bundle;
@@ -35,6 +35,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(LanHostPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
@@ -43,8 +44,12 @@ const mf = 'android/app/src/main/AndroidManifest.xml';
 let m = fs.readFileSync(mf, 'utf8');
 /* HTTP/WS على الشبكة المحلية (127.0.0.1 والهوتسبوت) محتاج السماح بـcleartext */
 if (!/usesCleartextTraffic/.test(m)) m = m.replace('<application', '<application android:usesCleartextTraffic="true"');
-for (const perm of ['ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'INTERNET']) {
+for (const perm of ['ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'INTERNET', 'REQUEST_INSTALL_PACKAGES']) {
   if (!m.includes('android.permission.' + perm)) m = m.replace('</manifest>', `    <uses-permission android:name="android.permission.${perm}" />\n</manifest>`);
 }
 fs.writeFileSync(mf, m);
-console.log('LanHost plugin + manifest patched');
+/* FileProvider (بيجي مع قالب Capacitor) لازم يغطّي مجلد الكاش اللي بنحفظ فيه APK التحديث */
+const fp = 'android/app/src/main/res/xml/file_paths.xml';
+if (fs.existsSync(fp)) { let x = fs.readFileSync(fp, 'utf8'); if (!/<cache-path/.test(x)) { x = x.replace('</paths>', '    <cache-path name="gz_cache" path="." />\n</paths>'); fs.writeFileSync(fp, x); } }
+else { fs.mkdirSync(path.dirname(fp), { recursive: true }); fs.writeFileSync(fp, '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <cache-path name="gz_cache" path="." />\n</paths>\n'); }
+console.log('LanHost + AppUpdate plugins, manifest patched');
