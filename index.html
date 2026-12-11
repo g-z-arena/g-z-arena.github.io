@@ -920,6 +920,17 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 @media(prefers-reduced-motion:reduce){.sp-orbit,.sp-mark{animation:none!important}.sp-card,.sp-card:before,.sp-card:after,.sp-card-icon,.sp-number,.sp-wa,.sp-wa span{transition:none!important}.sp-card:hover,.sp-wa:hover{transform:none!important}}
 
 .updov{position:fixed;inset:0;z-index:99999;background:rgba(7,10,28,.94);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}.updc{max-width:360px;width:100%;text-align:center;background:var(--card,#12163a);border:1px solid var(--line,#2a3070);border-radius:18px;padding:24px 20px}.updi{font-size:44px}.updn{font-size:13px;line-height:1.8;white-space:pre-wrap;text-align:start;opacity:.85}.updb{height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0}.updb i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#facc15);transition:width .2s}
+.fx-art{overflow:visible;border-radius:50%!important}.fx-art::after{display:none!important}.fx-art .aimg{border-radius:50%!important}.av2 .fx-art{border-radius:50%!important}
+.frart{position:absolute;inset:-22%;width:144%;height:144%;pointer-events:none;overflow:visible;z-index:2;filter:drop-shadow(0 2px 4px #0008)}
+.fa-spin{transform-origin:50px 50px;animation:frsp 40s linear infinite}.fa-spin2{transform-origin:50px 50px;animation:frsp 90s linear infinite reverse}
+.fa-red{animation:fard 2.4s ease-in-out infinite}@keyframes fard{50%{opacity:.45}}
+.fa-royal{filter:drop-shadow(0 0 5px #ffb52ecc)}.fa-tw{transform-box:fill-box;transform-origin:center;animation:fatw 2.2s ease-in-out infinite}.fa-tw2{transform-box:fill-box;transform-origin:center;animation:fatw 1.5s ease-in-out infinite .4s}@keyframes fatw{50%{transform:scale(.72) rotate(18deg);opacity:.7}}
+.fa-soul{filter:drop-shadow(0 0 6px #4b6bffcc)}.fa-fl{transform-box:fill-box;transform-origin:50% 100%;animation:fafl 1.3s ease-in-out infinite alternate}.fa-fl1{animation-duration:.95s;animation-delay:.2s}.fa-fl2{animation-duration:1.7s;animation-delay:.5s}@keyframes fafl{0%{transform:scale(1,.82) skewX(-6deg)}100%{transform:scale(1.08,1.12) skewX(7deg)}}
+.fa-sp{animation:fasp 2.6s ease-in infinite}.fa-sp1{animation-delay:.9s}.fa-sp2{animation-delay:1.7s}@keyframes fasp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-12px);opacity:0}}
+.fa-bolt{filter:drop-shadow(0 0 5px #7fe9ffcc)}.fa-bt{animation:fabt 1.6s steps(1) infinite}.fa-bt1{animation-delay:.5s}.fa-bt2{animation-delay:1.1s}@keyframes fabt{0%,52%{opacity:1}56%{opacity:.1}62%{opacity:1}70%{opacity:.2}74%,100%{opacity:1}}
+.fa-arc{animation:fadsh 1.1s linear infinite}@keyframes fadsh{to{stroke-dashoffset:-41}}
+.fa-her{filter:drop-shadow(0 0 3px #c8201b99)}.fa-glint{animation:fagl 3s ease-in-out infinite}@keyframes fagl{50%{opacity:.55}}.fa-tass{transform-box:fill-box;transform-origin:50% 0;animation:fats 2.4s ease-in-out infinite alternate}@keyframes fats{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.shp .fx-art,.shp{overflow:visible}
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -942,6 +953,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 <script src="/js/icons.js?v=8"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {artSvg} from "/js/frames-art.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch,getCountFromServer,getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -998,7 +1010,7 @@ function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('
 (()=>{const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
   if('serviceWorker' in navigator&&!window.GZAPP&&/^https?:$/.test(location.protocol)){document.readyState==='complete'?reg():addEventListener('load',reg)}})();
 /* ===== متجر XP: الكتالوج الافتراضي + عرض الإطارات ===== */
-const FXS=['solid','glow','spin','pulse','rainbow','dash','double','orbit','fire','neon','hue','sq','sqspin','oct'],NFX=['flow','shimmer','glow','rainbow','neon','fire'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة'};
+const FXS=['solid','glow','spin','pulse','rainbow','dash','double','orbit','fire','neon','hue','sq','sqspin','oct','ink','royal','soul','bolt','heritage'],ARTFX=['ink','royal','soul','bolt','heritage'],NFX=['flow','shimmer','glow','rainbow','neon','fire'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة'};
 const cssC=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#ffb400';
 const DEF_SHOP=[
 {id:'fr_bronze',type:'frame',name:'إطار برونزي',price:15,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
@@ -1069,6 +1081,11 @@ const DEF_SHOP=[
 {id:'nc_flame',type:'color',name:'اسم ناري',price:170,rarity:'epic',c1:'#ff3d00',c2:'#ffd000',fx:'fire',ord:124},
 {id:'nc_spectrum',type:'color',name:'اسم الطيف',price:260,rarity:'legend',c1:'#ffffff',c2:'#ffffff',fx:'rainbow',ord:125},
 {id:'nc_goldflow',type:'color',name:'اسم ذهبي متدفّق',price:230,rarity:'legend',c1:'#fff3b0',c2:'#ff9a00',fx:'flow',ord:126},
+{id:'fr_ink',type:'frame',name:'إطار الحبر الأسود',price:2600,rarity:'legend',c1:'#14100f',c2:'#d41f1a',fx:'ink',ord:200},
+{id:'fr_royalgold',type:'frame',name:'التاج الذهبي الملكي',price:3000,rarity:'legend',c1:'#ffb52e',c2:'#fff0a8',fx:'royal',ord:201},
+{id:'fr_soulflame',type:'frame',name:'لهب الروح الأزرق',price:3400,rarity:'legend',c1:'#4b6bff',c2:'#c9b6ff',fx:'soul',ord:202},
+{id:'fr_thunder',type:'frame',name:'غضب الصاعقة',price:3200,rarity:'legend',c1:'#7fe9ff',c2:'#ffe46a',fx:'bolt',ord:203},
+{id:'fr_heritage',type:'frame',name:'إطار الساموراي القرمزي',price:3800,rarity:'legend',c1:'#c8201b',c2:'#f5c451',fx:'heritage',ord:204},
 {id:'nc_iceshine',type:'color',name:'اسم جليدي لامع',price:200,rarity:'legend',c1:'#e6fbff',c2:'#4aa8ff',fx:'shimmer',ord:127}];
 const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0,LVR={};
@@ -1081,7 +1098,7 @@ const bal=p=>Math.max(0,((p&&p.xp)||0)-((p&&p.spent)||0));
 const GZ_RATE=10,gzBal=p=>Math.max(0,((p&&p.gz)||0)-((p&&p.gzSpent)||0));
 const GZI='<img class="gzc" src="/assets/gz-coin.png" alt="GZ" width="22" height="15" decoding="async">';
 const gzT=n=>`${n} ${GZI}`;
-const frWrap=(it,h)=>`<span class="avfr fx-${FXS.includes(it.fx)?it.fx:'solid'}" style="--c1:${cssC(it.c1)};--c2:${cssC(it.c2||it.c1)}">${h}</span>`;
+const frWrap=(it,h)=>{const fx=FXS.includes(it.fx)?it.fx:'solid',art=ARTFX.includes(fx);return `<span class="avfr ${art?'fx-art ':''}fx-${fx}" style="--c1:${cssC(it.c1)};--c2:${cssC(it.c2||it.c1)}">${h}${art?artSvg(fx):''}</span>`};
 let _avn=null;
 const avNm=v=>{if(!_avn){_avn={};try{AVPK.packs.forEach(k=>k.f.forEach(([f,n])=>_avn['img:sh/'+f]=n))}catch{}try{DEF_SHOP.forEach(x=>{if(x.type==='avatar'&&x.file)_avn['img:sh/'+x.file]=x.name})}catch{}}
   let n=_avn[v];if(!n)try{const x=Object.values(SHOPC||{}).find(i=>i.type==='avatar'&&('img:sh/'+i.file)===v);if(x)n=x.name}catch{}return n||'متجر'};
@@ -2393,7 +2410,7 @@ async function adminShop(box){
   <input id="sh-name" placeholder="الاسم (مثال: 🔥 أسطورة الساحة)" maxlength="30" value="${esc(v.name||'')}">
   <div class="row"><input id="sh-price" type="number" min="1" placeholder="السعر بالـ GZ" value="${iPrice(v)||''}"><select id="sh-rar">${o(Object.entries(RAR).map(([k,a])=>[k,a[0]]),v.rarity||'common')}</select></div>
   <div id="sh-g-col" class="row"><label class="muted">اللون 1 <input id="sh-c1" type="color" value="${cssC(v.c1)}"></label><label class="muted">اللون 2 <input id="sh-c2" type="color" value="${cssC(v.c2||v.c1)}"></label></div>
-  <div id="sh-g-fx"><label class="muted">شكل/حركة الإطار</label><select id="sh-fx">${o([['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح'],['dash','متقطّع دوّار'],['double','حلقة مزدوجة'],['orbit','كوكب بيدور'],['fire','نار'],['neon','نيون بيرمش'],['hue','طيف متحرّك'],['sq','مربع مدوّر'],['sqspin','مربع مدوّر دوّار'],['oct','مثمّن']],v.fx||'solid')}</select></div>
+  <div id="sh-g-fx"><label class="muted">شكل/حركة الإطار</label><select id="sh-fx">${o([['ink','🖌 حبر وفرشاة (فنّي)'],['royal','👑 ذهبي ملكي (فنّي)'],['soul','🔥 لهب أزرق وروح (فنّي)'],['bolt','⚡ صاعقة (فنّي)'],['heritage','🏯 تراثي ياباني/صيني (فنّي)'],['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح'],['dash','متقطّع دوّار'],['double','حلقة مزدوجة'],['orbit','كوكب بيدور'],['fire','نار'],['neon','نيون بيرمش'],['hue','طيف متحرّك'],['sq','مربع مدوّر'],['sqspin','مربع مدوّر دوّار'],['oct','مثمّن']],v.fx||'solid')}</select></div>
   <div id="sh-g-nfx"><label class="muted">حركة اسم اللاعب</label><select id="sh-nfx">${o([['solid','ثابت'],['flow','تدفّق'],['shimmer','لمعان'],['glow','توهّج'],['rainbow','قوس قزح'],['neon','نيون بيرمش'],['fire','نار']],v.fx||'solid')}</select></div>
   <div id="sh-g-file"><label class="muted">اسم ملف الأفاتار (مرفوع على الريبو في <span dir="ltr">assets/avatars/shop/</span>)</label><input id="sh-file" dir="ltr" placeholder="dragon.png" value="${esc(v.file||'')}"></div>
   <div class="pv" id="sh-pv"></div>
