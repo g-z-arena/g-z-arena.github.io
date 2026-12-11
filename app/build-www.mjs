@@ -38,6 +38,8 @@ const common = {bundle: true, format: 'esm', minify: true, target: 'es2020', log
 await build({...common, entryPoints: [rel('app/firebase-entry.js')], outfile: path.join(WWW, 'vendor/firebase.js')});
 await build({...common, entryPoints: [rel('app/supabase-entry.js')], outfile: path.join(WWW, 'vendor/supabase.js')});
 await build({...common, format: 'iife', entryPoints: [rel('app/native.js')], outfile: path.join(WWW, 'vendor/native.js')});
+/* وضع الشبكة المحلية (LAN): سيرفر الهوست بيقدّم النسخ دي بدل firebase.js/supabase.js — من غير تجميع عشان نواة lan-core تفضل نسخة واحدة */
+for (const f of ['lan-core.js', 'firebase-lan.js', 'supabase-lan.js']) fs.copyFileSync(rel('app/lan', f), path.join(WWW, 'vendor', f));
 log('vendor bundles ✔');
 
 /* ---------- 3) الخطوط (Google Fonts → ملفات محلية) ---------- */

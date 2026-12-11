@@ -1,5 +1,5 @@
 /* جسر التطبيق (Capacitor) — بيتجمّع بـ esbuild في www/vendor/native.js ويفضل خامل على الموقع العادي */
-import {Capacitor} from '@capacitor/core';
+import {Capacitor, registerPlugin} from '@capacitor/core';
 import {App} from '@capacitor/app';
 import {Haptics, ImpactStyle, NotificationType} from '@capacitor/haptics';
 import {LocalNotifications} from '@capacitor/local-notifications';
@@ -52,7 +52,11 @@ async function checkUpdate() {
   return {ver: info.version, tag: j.tag_name, newer: remote > cur, url: a ? a.browser_download_url : j.html_url};
 }
 
+/* سيرفر الشبكة المحلية (LanHost) — plugin أندرويد اتكتب جوّه المشروع (app/lan/android) */
+const LanHost = Capacitor.isNativePlatform() ? registerPlugin('LanHost') : null;
+
 window.GZN = {
+  lan: LanHost && {start: port => LanHost.start({port: port || 8080}), stop: () => LanHost.stop(), status: () => LanHost.status()},
   native: Capacitor.isNativePlatform(),
   cfg,
   setCfg(k, v) { cfg[k] = v; saveCfg(); if (k === 'rem' || k === 'remT') return scheduleReminder(); if (k === 'imm' || k === 'awake') this.onRoute(location.pathname); },

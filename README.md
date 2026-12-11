@@ -35,6 +35,15 @@
 
 </div>
 
+## 🛜 Local play (no internet) — Android host
+
+In the Android app, **Games → "لعب محلي بدون إنترنت"** starts a tiny LAN server on the host phone (`app/lan/android/LanHub.java`, no third-party libraries).
+Other players join the host's hotspot and open `http://<host-ip>:8080` in **any browser** — the whole site is served from the host's phone, no internet needed.
+
+- The server only relays messages and serves the bundled `www`; all room logic runs in the host's page (`app/lan/firebase-lan.js` replaces Firebase, `app/lan/supabase-lan.js` replaces Supabase broadcast).
+- Local mode uses a device-local guest profile; XP/points are **not** saved to the online account.
+- The build copies the shims to `www/vendor/` and `app/patch-android.mjs` adds the plugin, `MainActivity` registration, cleartext permission and `allowNavigation` for `127.0.0.1`.
+
 ## ⚡ Welcome to GZ Arena
 
 **GZ Arena** is a browser-based gaming platform that brings together mini-games, skill challenges, party games, and player competition in one place.

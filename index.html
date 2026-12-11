@@ -225,6 +225,9 @@ main{padding-bottom:18px}main:has(#rzb){padding-bottom:96px}@media(min-width:760
 .gzf .fb.sp .fbi{animation:spheart 2.8s ease-in-out infinite;font-size:19px}
 @keyframes spheart{0%,100%{transform:scale(1)}8%{transform:scale(1.18)}16%{transform:scale(1)}}
 .gzapp .appdl{display:none!important}
+.lanbtn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid #4be3a866;background:linear-gradient(120deg,#0b2a22,#0a1a3a);color:#fff;text-align:start;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.lanbtn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px #4be3a8}.lanbtn .lani{font-size:26px;flex:0 0 auto}.lanbtn b{display:block;font-size:15px}.lanbtn small{display:block;font-size:12px;color:#9fd6c0;line-height:1.5;margin-top:2px}
+.lanm ol{margin:8px 0 12px;padding-inline-start:20px;line-height:2;font-size:14px}.lanm code{display:block;direction:ltr;text-align:left;margin:4px 0;padding:8px 10px;border-radius:10px;background:#0b2a20;color:#7dffc8;user-select:all;font-size:14px}.lanm .warn{padding:8px 10px;border-radius:10px;background:#3a1a1f;color:#ffb4b4;font-size:13px;margin:8px 0}
+
 .gzf h4{position:relative;margin:0 0 14px;padding-bottom:10px;color:#fff;font:800 14px Cairo}.gzf h4:after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:26px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),#8b3dff);transition:width .3s}.gzf .col:hover h4:after{width:44px}
 .gzf ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .gzf li a{display:inline-flex;align-items:center;gap:8px;padding:5px 0;color:var(--mut);text-decoration:none;font-size:13px;transition:color .2s,transform .2s}.gzf li a:before{content:"";width:5px;height:5px;border-radius:50%;background:#4c5bd6;opacity:.6;transition:background .2s,transform .2s,opacity .2s}.gzf li a:hover{color:#fff;transform:translateX(-4px)}.gzf li a:hover:before{background:var(--gold);opacity:1;transform:scale(1.5)}
@@ -1252,6 +1255,16 @@ async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
   <div class="muted" style="font-size:13px">الإصدار: <b>${esc(i.version||'—')}</b> ${i.build?'(بناء '+esc(i.build)+')':''}</div>
   ${up?`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`:''}
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
+const lanModal=(body)=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card lanm" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>🛜 لعب محلي بدون إنترنت</h2>${body}</div></div>`};
+ACT.lanhost=()=>lanModal(`<p class="muted" style="font-size:13px;line-height:1.8">الألعاب الجماعية بتشتغل على موبايلك مباشرة، واللاعبين بيتصلوا بيك من غير إنترنت — فمفيش لاج السيرفر.</p>
+  <ol><li>شغّل <b>نقطة الاتصال (الهوتسبوت)</b> من إعدادات الموبايل — مش لازم تكون فيها إنترنت.</li><li>خلّي صحابك يتصلوا بشبكة الواي فاي بتاعتك (لو الموبايل سأل "تفضل متصل من غير إنترنت؟" يوافقوا).</li><li>اضغط <b>ابدأ</b> وابعتلهم العنوان اللي هيظهر لتفتحوه في أي متصفح.</li></ol>
+  <button class="btn" style="width:100%" data-a="lango">▶ ابدأ وضع الشبكة المحلية</button>
+  <p class="muted" style="font-size:12px;margin-top:10px">ملحوظة: النقاط والـXP مش بتتسجّل على حسابك في الوضع ده.</p>`);
+ACT.lango=async()=>{try{const r=await GZN.lan.start(8080),urls=(r.ips||[]).map(ip=>'http://'+ip+':'+r.port);
+  lanModal(urls.length?`<p style="font-size:14px">السيرفر اشتغل ✅ اللاعبين يفتحوا في المتصفح:</p>${urls.map(u=>`<code>${u}</code>`).join('')}<button class="btn" style="width:100%;margin-top:6px" data-a="lanenter" data-v="${r.port}">دخول وإنشاء غرفة ▶</button>`
+  :`<div class="warn">مش لاقي عنوان شبكة. شغّل نقطة الاتصال (الهوتسبوت) الأول وبعدها جرّب تاني.</div><button class="btn" style="width:100%" data-a="lango">🔄 جرّب تاني</button><button class="btn ghost" style="width:100%;margin-top:8px" data-a="lanenter" data-v="${r.port}">دخول على أي حال</button>`)}
+  catch(e){lanModal(`<div class="warn">تعذّر تشغيل السيرفر المحلي: ${esc((e&&e.message)||'')}</div>`)}};
+ACT.lanenter=el=>{location.href='http://127.0.0.1:'+(+el.dataset.v||8080)+'/games?lanhost=1'};
 ACT.appset=async()=>{if(!window.GZN)return;$('#modal').innerHTML=await appSetHTML()};
 ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v,v=!g.cfg[k];const ok=await g.setCfg(k,v);if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}ACT.appset()};
 ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok')}};
@@ -1662,6 +1675,7 @@ function viewGames(){warmGames();warmAv();
   const nm=Object.values(G).filter(g=>!g.mix).length,nx=Object.values(G).filter(g=>g.mix).length,ns=SOLO.length;
   view().innerHTML=`<section class="pgh"><div class="pb">${pgBanner()}</div>
   <div class="pstats"><div class="ps"><b>${nm}</b><span>ألعاب جماعية</span></div><div class="ps"><b>${ns}</b><span>تحديات فردية</span></div><div class="ps"><b class="live" id="rcnt">0</b><span>🔴 غرف مفتوحة</span></div></div></section>
+  ${window.GZN&&GZN.lan&&!window.__GZLAN?`<button class="lanbtn" data-a="lanhost"><span class="lani">🛜</span><span><b>لعب محلي بدون إنترنت</b><small>افتح هوتسبوت وخلّي صحابك يلعبوا معاك على نفس الشبكة — من غير لاج</small></span></button>`:''}
   <div class="tabs gfil"><button class="btn ghost sm on" data-a="gfil" data-v="all">🎮 الكل</button><button class="btn ghost sm" data-a="gfil" data-v="mp">🌐 جماعي مباشر</button>${nx?'<button class="btn ghost sm" data-a="gfil" data-v="mix">♟️ فردي + جماعي</button>':''}<button class="btn ghost sm" data-a="gfil" data-v="solo">🧠 فردي</button></div>
   <div class="gl"><div class="gmain">
     <div class="sec" data-k="mp"><h2>🌐 ألعاب جماعية مباشرة<span class="cnt">${nm}</span></h2></div><div class="gg" data-k="mp">${gameCards(false,'mp')}</div>

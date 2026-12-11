@@ -5,7 +5,8 @@
   "backgroundColor": "#070a1c",
   "server": {
     "androidScheme": "https",
-    "hostname": "localhost"
+    "hostname": "localhost",
+    "allowNavigation": ["127.0.0.1", "127.0.0.1:8080"]
   },
   "android": {
     "allowMixedContent": false,
