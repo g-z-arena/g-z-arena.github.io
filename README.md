@@ -15,15 +15,15 @@
 </a>
 
 <a href="https://github.com/g-z-arena/g-z-arena.github.io">
-<img src="https://img.shields.io/badge/SOURCE-GITHUB-242938?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository">
+<img src="https://img.shields.io/badge/SOURCE-GITHUB-24104A?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository">
 </a>
 
 <br><br>
 
-<img src="https://img.shields.io/badge/ARABIC-FIRST-06B6D4?style=flat-square&logo=googletranslate&logoColor=white" alt="Arabic First">
-<img src="https://img.shields.io/badge/LAYOUT-RTL-8B5CF6?style=flat-square" alt="RTL">
-<img src="https://img.shields.io/badge/DESIGN-RESPONSIVE-10B981?style=flat-square" alt="Responsive">
-<img src="https://img.shields.io/badge/STATUS-LIVE-F59E0B?style=flat-square" alt="Live">
+<img src="https://img.shields.io/badge/ARABIC-FIRST-8B5CF6?style=for-the-badge&logo=googletranslate&logoColor=white" alt="Arabic First">
+<img src="https://img.shields.io/badge/LAYOUT-RTL-6D28D9?style=for-the-badge" alt="RTL">
+<img src="https://img.shields.io/badge/DESIGN-RESPONSIVE-A78BFA?style=for-the-badge" alt="Responsive">
+<img src="https://img.shields.io/badge/STATUS-LIVE-22D3EE?style=for-the-badge" alt="Live">
 
 </div>
 
@@ -221,13 +221,13 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 
 <div align="center">
 
-<img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
-<img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827" alt="JavaScript">
-<img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=111827" alt="Firebase">
-<img src="https://img.shields.io/badge/Firestore-FF6F00?style=for-the-badge&logo=firebase&logoColor=white" alt="Cloud Firestore">
-<img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase Realtime">
-<img src="https://img.shields.io/badge/GitHub%20Pages-181717?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages">
+<img src="https://img.shields.io/badge/HTML5-7C3AED?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
+<img src="https://img.shields.io/badge/CSS3-6D28D9?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
+<img src="https://img.shields.io/badge/JavaScript-5B21B6?style=for-the-badge&logo=javascript&logoColor=white" alt="JavaScript">
+<img src="https://img.shields.io/badge/Firebase-4C1D95?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase">
+<img src="https://img.shields.io/badge/Firestore-3B1B70?style=for-the-badge&logo=firebase&logoColor=white" alt="Cloud Firestore">
+<img src="https://img.shields.io/badge/Supabase-31205A?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase Realtime">
+<img src="https://img.shields.io/badge/GitHub%20Pages-24104A?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages">
 
 </div>
 
