@@ -4,18 +4,11 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- أيقونة زين العائمة (مرسومة بالكود: غطا رأس + وش أسود + عيون مضيئة + سماعة) ---------- */
-const FAB_SVG=`<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
-<radialGradient id="zbg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#232a9c"/><stop offset="1" stop-color="#070a2e"/></radialGradient>
-<linearGradient id="zrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19d3ff"/><stop offset=".55" stop-color="#4a5bff"/><stop offset="1" stop-color="#d23cff"/></linearGradient>
-<linearGradient id="zhood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5cff"/><stop offset="1" stop-color="#5a24c9"/></linearGradient>
-<linearGradient id="zcup" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c86d6"/><stop offset="1" stop-color="#2b3490"/></linearGradient></defs>
-<rect x="3" y="3" width="94" height="94" rx="28" fill="url(#zbg)" stroke="url(#zrim)" stroke-width="4"/>
-<path d="M50 9C79 9 95 30 95 58 95 82 78 96 50 96 22 96 5 82 5 58 5 30 21 9 50 9Z" fill="url(#zhood)" stroke="#0a0d3a" stroke-width="2.5"/>
-<path d="M27 36L72 27 91 50 87 80 54 92 28 74Z" fill="#04051a" stroke="#9fc0ff" stroke-width="2.2" stroke-linejoin="round"/>
-<g class="zeyes"><path class="zeye" d="M43 47Q60 40 64 58Q61 73 49 70Q40 63 43 47Z" fill="#eafcff"/><path class="zeye" d="M70 56Q85 50 84 63Q79 75 69 71Q66 63 70 56Z" fill="#eafcff"/></g>
-<path d="M22 46C22 10 78 0 92 34" fill="none" stroke="#a4acdf" stroke-width="6.5" stroke-linecap="round"/><path d="M22 46C22 10 78 0 92 34" fill="none" stroke="#0a0d3a" stroke-width="1" stroke-linecap="round" opacity=".5"/>
-<circle cx="21" cy="56" r="17" fill="url(#zcup)" stroke="#0a0d3a" stroke-width="2.5"/><circle cx="21" cy="56" r="11" fill="#10166a" stroke="#19d3ff" stroke-width="2.4"/><circle cx="21" cy="56" r="4.5" fill="#1b2399"/>
-<path d="M44 86q-2 7 1 10M64 84q2 7-1 11" stroke="#b9c2f0" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const FAB_SVG=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#6d28d9"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="#ffc21a" stroke-width="2"/>
+<path d="M32 12v6" stroke="#ffc21a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="10.5" r="3" fill="#ffc21a" class="zant"/>
+<rect x="15" y="19" width="34" height="27" rx="9" fill="#ffc21a"/><rect x="10" y="28" width="5" height="10" rx="2.5" fill="#ffc21a"/><rect x="49" y="28" width="5" height="10" rx="2.5" fill="#ffc21a"/>
+<g class="zeyes"><circle class="zeye" cx="25" cy="31" r="4" fill="#6d28d9"/><circle class="zeye" cx="39" cy="31" r="4" fill="#6d28d9"/></g>
+<path d="M25 39.5Q32 44 39 39.5" fill="none" stroke="#6d28d9" stroke-width="2.6" stroke-linecap="round"/><path d="M24 48v3.5M40 48v3.5" stroke="#ffc21a" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 /* ---------- قاعدة المعرفة ---------- */
 const A=(t,p)=>({t,p});            /* زرار تنقّل: نص + مسار */
@@ -84,19 +77,18 @@ const GREET=/^(سلام|السلام|هاي|هلا|اهلا|مرحبا|صباح|
 const THX=/(شكرا|تسلم|ميرسي|thanks|thx|تمام كده|جميل)/;
 
 /* ---------- الواجهة ---------- */
-const CSS=`.zen-fab{position:fixed;z-index:34;inset-inline-end:14px;bottom:calc(138px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 14px #000a) drop-shadow(0 0 12px #4a5bff88);transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
+const CSS=`.zen-fab{position:fixed;z-index:34;right:14px;left:auto;bottom:calc(80px + env(safe-area-inset-bottom));width:46px;height:46px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 14px #000a);transition:transform .25s cubic-bezier(.2,1.5,.4,1)}
 .zen-fab:hover{transform:scale(1.1) rotate(-4deg)}.zen-fab:active{transform:scale(.92)}.zen-fab svg{width:100%;height:100%;display:block;overflow:visible}
-.zen-fab .zeye{transform-box:fill-box;transform-origin:center;animation:zblink 5s infinite;filter:drop-shadow(0 0 3px #7fe9ff)}.zen-fab .zeye:last-child{animation-delay:.05s}
+.zen-fab .zeye{transform-box:fill-box;transform-origin:center;animation:zblink 5s infinite}.zen-fab .zant{animation:zpl 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.zen-fab .zeye:last-child{animation-delay:.05s}
 @keyframes zblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.zen-fab::before{content:"";position:absolute;inset:-6px;border-radius:30px;border:2px solid #4a5bff;opacity:0;animation:zring 3.2s ease-out infinite;pointer-events:none}@keyframes zring{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
-.zen-fab .zdot{position:absolute;top:-2px;inset-inline-start:-2px;width:14px;height:14px;border-radius:50%;background:#ff4d6d;border:2px solid #0b1030;animation:zpl 1.4s ease-in-out infinite}@keyframes zpl{50%{transform:scale(1.25)}}
+.zen-fab::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffc21a;opacity:0;animation:zring 3.2s ease-out infinite;pointer-events:none}@keyframes zring{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.zen-fab .zdot{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#ffc21a;border:2px solid #6d28d9;animation:zpl 1.4s ease-in-out infinite}@keyframes zpl{50%{transform:scale(1.25)}}
 .zen-fab.on .zdot{display:none}
-@media(min-width:760px){.zen-fab{bottom:86px;inset-inline-end:22px;width:60px;height:60px}}
+@media(min-width:760px){.zen-fab{bottom:24px;right:22px;width:50px;height:50px}}
 html[data-pg=play] .zen,html[data-pg=room] .zen,html[data-pg=quiz] .zen,html.imfit .zen,html.imfs .zen{display:none!important}
-.zen-pn{position:fixed;z-index:60;inset-inline-end:12px;bottom:calc(202px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 240px));display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#0e1442,#080b26);border:1.5px solid #3a47c9;box-shadow:0 24px 60px #000c,0 0 34px #4a5bff55;opacity:0;visibility:hidden;transform:translateY(16px) scale(.96);transform-origin:bottom right;transition:opacity .22s,transform .28s cubic-bezier(.2,1.2,.4,1),visibility 0s .28s}
-[dir=rtl] .zen-pn,html[dir=rtl] .zen-pn{transform-origin:bottom left}
+.zen-pn{position:fixed;z-index:60;right:12px;left:auto;bottom:calc(136px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 170px));display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#0e1442,#080b26);border:1.5px solid #3a47c9;box-shadow:0 24px 60px #000c,0 0 34px #4a5bff55;opacity:0;visibility:hidden;transform:translateY(16px) scale(.96);transform-origin:bottom right;transition:opacity .22s,transform .28s cubic-bezier(.2,1.2,.4,1),visibility 0s .28s}
 .zen-pn.open{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .28s cubic-bezier(.2,1.2,.4,1),visibility 0s}
-@media(min-width:760px){.zen-pn{bottom:158px;inset-inline-end:22px;height:min(580px,calc(100dvh - 200px))}}
+@media(min-width:760px){.zen-pn{bottom:86px;right:22px;height:min(580px,calc(100dvh - 120px))}}
 .zen-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#1a2290,#5a24c9);border-bottom:1px solid #ffffff22}
 .zen-hd img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #7fe9ff;box-shadow:0 0 14px #19d3ff88}
 .zen-hd b{display:block;font-size:16px;color:#fff}.zen-hd small{color:#cfe0ff;font-size:12px}.zen-hd .zg{flex:1;min-width:0}
