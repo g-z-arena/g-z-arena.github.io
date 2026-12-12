@@ -22,7 +22,7 @@ const CSS=`.xob{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:
 function playXO(el){
   if(!$('#xocss')){const s=document.createElement('style');s.id='xocss';s.textContent=CSS;document.head.appendChild(s)}
   let lvl='mid',b,over,you,sc={w:0,d:0,l:0},streak=0,starter='X',busy=false,tm;
-  el.innerHTML=`<div class="card center">${ctx.gBanner('xo')}<h2 class="ch">⭕ X O</h2>
+  el.innerHTML=`<div class="card center">${ctx.gBanner('xo')}<h2 class="ch">⭕ تيك تاك تو</h2>
   <div class="xolv">${Object.entries(LV).map(([k,v])=>`<button class="btn ghost sm${k===lvl?' on':''}" data-l="${k}">${v[0]}</button>`).join('')}</div>
   <div class="hud"><span class="chip">🏆 فوزك: <b id="xw">0</b></span><span class="chip">🤝 تعادل: <b id="xd">0</b></span><span class="chip">🤖 خسارة: <b id="xl">0</b></span><span class="chip">🔥 سلسلة: <b id="xs">0</b></span></div>
   <div class="xost" id="xst"></div><div class="xob" id="xob"></div><button class="btn" id="xnw">🔄 جولة جديدة</button>
