@@ -83,9 +83,20 @@ async function fsGet(env, path) {
   const r = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/' + path, {headers: {Authorization: 'Bearer ' + await accessToken(env)}});
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('firestore ' + r.status);
-  const out = {}, f = (await r.json()).fields || {};
+  return fsDecode((await r.json()).fields || {});
+}
+function fsDecode(f) {
+  const out = {};
   for (const k in f) { const v = f[k]; out[k] = v.stringValue ?? (v.integerValue !== undefined ? +v.integerValue : v.doubleValue ?? v.booleanValue ?? null); }
   return out;
+}
+/* استعلام Firestore (REST runQuery) — بيرجّع [{id, ...fields}] */
+async function fsQuery(env, structuredQuery) {
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents:runQuery', {
+    method: 'POST', headers: {Authorization: 'Bearer ' + await accessToken(env), 'Content-Type': 'application/json'}, body: JSON.stringify({structuredQuery}),
+  });
+  if (!r.ok) throw new Error('runQuery ' + r.status);
+  return (await r.json()).filter(x => x.document).map(x => ({id: x.document.name.split('/').pop(), ...fsDecode(x.document.fields || {})}));
 }
 
 /* ---------- D1 ---------- */
@@ -131,6 +142,9 @@ const AUTO_DEF = {
   weekStart: {on: true, h: 13},      /* السبت: تحدي الأسبوع الجديد */
   weekEnd: {on: true, h: 18},        /* الجمعة: آخر يوم */
   weekend: {on: false, h: 19},       /* الخميس: دعوة ويك إند */
+  shop: {on: true, h: 0},            /* عناصر جديدة في المتجر (بيتجمّع 10 دقايق) */
+  overtake: {on: true, h: 0},        /* لاعب من أعلى 5 XP اتخطّى */
+  event1h: {on: true, h: 0},         /* فعالية/بطولة هتبدأ بعد ساعة */
 };
 const AUTO_MSG = {
   quests: {url: '/', list: [
@@ -144,6 +158,10 @@ const AUTO_MSG = {
   weekStart: {url: '/', list: [['🏆 تحدي الأسبوع الجديد بدأ', 'افتح الرئيسية وشوف التحدي ومكافأته']]},
   weekEnd: {url: '/', list: [['⏳ آخر يوم في تحدي الأسبوع', 'كمّل تحديك واستلم المكافأة قبل ما يتجدد']]},
   weekend: {url: '/games', list: [['🎉 ويك إند الألعاب', 'ادخل غرفة مع صحابك دلوقتي']]},
+  /* دي بتتبعت بالأحداث (مش بالجدول) — موجودة هنا لزرار التجربة */
+  shop: {url: '/shop', list: [['🛍️ جديد في المتجر', 'عناصر جديدة اتضافت — الحق قبل ما تخلص']]},
+  overtake: {url: '/leaderboard', list: [['😮 اتخطّيت في المتصدرين', 'لاعب عدّاك في أعلى 5 — رجّع مكانك']]},
+  event1h: {url: '/events', list: [['📅 فعالية هتبدأ بعد ساعة', 'جهّز نفسك وادخل مع الناس']]},
 };
 const mergeAuto = o => {
   const c = JSON.parse(JSON.stringify(AUTO_DEF)), hr = v => Math.max(0, Math.min(23, v | 0));
@@ -186,6 +204,37 @@ async function scheduleAuto(env) {
     if (ins.meta.changes) await startCampaign(env, name, {day: t.day});
   }
 }
+async function startCamp(env, title, body, url) {
+  await env.DB.prepare("INSERT INTO camp(title,body,url,cur,status,created) VALUES(?1,?2,?3,'','run',?4)").bind(title, body, url, Date.now()).run();
+}
+/* المتجر: الأدمن لما يضيف عنصر الموقع بيبعت حدث (/auto {event:'shop'}) — بنجمّع اللي اتضاف وبنبعت إشعار واحد بعد 10 دقايق هدوء */
+async function processShop(env, cfg, t) {
+  if (!cfg.shop.on || inQuiet(t.h, cfg.quiet)) return;
+  const row = await env.DB.prepare("SELECT v FROM kv WHERE k='pend_shop'").first();
+  if (!row) return;
+  let p; try { p = JSON.parse(row.v); } catch { await env.DB.prepare("DELETE FROM kv WHERE k='pend_shop'").run(); return; }
+  if (Date.now() - p.last < 10 * 60e3) return;
+  let ok = false;
+  for (const i of [1, 2]) { /* بحد أقصى إشعارين متجر في اليوم */
+    const ins = await env.DB.prepare('INSERT OR IGNORE INTO notif_log(k,t) VALUES(?1,?2)').bind('shop:' + t.day + ':' + i, Date.now()).run();
+    if (ins.meta.changes) { ok = true; break; }
+  }
+  await env.DB.prepare("DELETE FROM kv WHERE k='pend_shop'").run();
+  if (!ok) return;
+  const body = p.n === 1 && p.names && p.names[0] ? clean(p.names[0], 40) + ' نزل دلوقتي — الحق قبل ما يخلص' : p.n + ' عناصر جديدة اتضافت في المتجر — شوفهم';
+  await startCamp(env, '🛍️ جديد في المتجر', body, '/shop');
+}
+/* الفعاليات: أي فعالية/بطولة موعدها بعد 50–60 دقيقة (مرة واحدة لكل فعالية) */
+async function processEvents(env, cfg, t) {
+  if (!cfg.event1h.on || inQuiet(t.h, cfg.quiet)) return;
+  const now = Date.now(), f = (op, v) => ({fieldFilter: {field: {fieldPath: 'date'}, op, value: {integerValue: String(v)}}});
+  const evs = await fsQuery(env, {from: [{collectionId: 'events'}], where: {compositeFilter: {op: 'AND', filters: [f('GREATER_THAN_OR_EQUAL', now + 50 * 60e3), f('LESS_THAN_OR_EQUAL', now + 60 * 60e3)]}}, limit: 5});
+  for (const e of evs) {
+    const ins = await env.DB.prepare('INSERT OR IGNORE INTO notif_log(k,t) VALUES(?1,?2)').bind('ev:' + e.id, now).run();
+    if (!ins.meta.changes) continue;
+    await startCamp(env, '📅 ' + clean(e.title, 40) + ' هتبدأ بعد ساعة', e.prize ? 'الجايزة: ' + clean(e.prize, 50) + ' — ادخل وشارك' : 'جهّز نفسك وشارك مع الناس', '/events');
+  }
+}
 /* بيبعت دفعة من أقدم حملة شغّالة */
 async function runCampaign(env) {
   const c = await env.DB.prepare("SELECT * FROM camp WHERE status='run' ORDER BY id LIMIT 1").first();
@@ -221,13 +270,26 @@ async function buildNotification(env, from, type, to, rid) {
     if (!room) return null;
     return {type, title: 'دعوة للعب 🎮', body: name + ' بيدعوك للعب ' + (GAMES[inv.gm] || ''), url: '/room/' + room};
   }
+  if (type === 'overtake') {
+    /* المستلم لازم يكون في أعلى 5 XP، والمرسل (اللي عدّاه) XP بتاعه أعلى منه */
+    const top = await fsQuery(env, {from: [{collectionId: 'users'}], orderBy: [{field: {fieldPath: 'xp'}, direction: 'DESCENDING'}], limit: 5});
+    const tgt = top.find(u => u.id === to);
+    if (!tgt || !me || !(+me.xp > +tgt.xp)) return null;
+    return {type, title: '😮 اتخطّيت في المتصدرين', body: name + ' عدّاك في أعلى 5 — رجّع مكانك!', url: '/leaderboard'};
+  }
   return null;
 }
 
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
-      try { await ensureDb(env); await scheduleAuto(env); await runCampaign(env); }
+      try {
+        await ensureDb(env); await scheduleAuto(env);
+        const cfg = await getAuto(env), t = cairoNow();
+        await processShop(env, cfg, t);
+        try { await processEvents(env, cfg, t); } catch (e) { console.log('events error', e && e.message); }
+        await runCampaign(env);
+      }
       catch (e) { console.log('cron error', e && e.message); }
     })());
   },
@@ -261,11 +323,15 @@ export default {
         const type = String(b.type || ''), to = String(b.to || '');
         if (!/^[\w-]{6,128}$/.test(to) || to === uid) return json(req, {error: 'to'}, 400);
         /* ريت ليمت: نفس النوع من نفس المرسل لنفس المستلم مرة كل 60 ثانية */
-        const now = Date.now();
-        const rl = await env.DB.prepare('INSERT INTO notif_log(k,t) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET t=?2 WHERE t<?3').bind(type + ':' + uid + ':' + to, now, now - 60000).run();
-        if (!rl.meta.changes) return json(req, {ok: true, skipped: 'rate'});
+        const now = Date.now(), ov = type === 'overtake';
+        const cfg = ov ? await getAuto(env) : null;
+        if (ov && !cfg.overtake.on) return json(req, {ok: true, skipped: 'off'});
+        const lim = async (k, ms) => (await env.DB.prepare('INSERT INTO notif_log(k,t) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET t=?2 WHERE t<?3').bind(k, now, now - ms).run()).meta.changes;
+        if (!ov && !await lim(type + ':' + uid + ':' + to, 60000)) return json(req, {ok: true, skipped: 'rate'});
         const n = await buildNotification(env, uid, type, to, b.rid);
         if (!n) return json(req, {error: 'not-found'}, 404);
+        /* التخطّي: بعد التحقق، مرة كل 6 ساعات للاعب المستلم (مش بتتحرق بطلبات غلط) */
+        if (ov && !await lim('ov:' + to, 6 * 3600e3)) return json(req, {ok: true, skipped: 'rate'});
         const {results} = await env.DB.prepare('SELECT token FROM tokens WHERE uid=?').bind(to).all();
         let sent = 0;
         await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
@@ -279,6 +345,14 @@ export default {
           const cfg = mergeAuto(b.set);
           await env.DB.prepare("INSERT INTO kv(k,v) VALUES('auto',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(JSON.stringify(cfg)).run();
           return json(req, {ok: true, cfg});
+        }
+        if (b.event === 'shop') {
+          if (!(await getAuto(env)).shop.on) return json(req, {ok: true, skipped: 'off'});
+          const row = await env.DB.prepare("SELECT v FROM kv WHERE k='pend_shop'").first();
+          let p = {n: 0, names: [], last: 0}; try { if (row) p = JSON.parse(row.v); } catch {}
+          p.n = Math.min(99, (p.n || 0) + 1); p.names = [...(p.names || []), clean(b.name, 40)].slice(0, 3); p.last = Date.now();
+          await env.DB.prepare("INSERT INTO kv(k,v) VALUES('pend_shop',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(JSON.stringify(p)).run();
+          return json(req, {ok: true});
         }
         if (b.test) {
           const name = String(b.test);
