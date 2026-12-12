@@ -463,3 +463,6 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 **GZ Arena — Built for the love of gaming.**
 
 </div>
+
+- **App settings sync**: the Android settings sheet (⚙️) saves vibration/keep-awake/fullscreen/daily-reminder to `users/{uid}.ac`; on a fresh install (no local `gz_app`) they are restored after login.
+- **Unexpected sign-out guard**: sign-outs the player didn't request are logged to `localStorage.gz_lo` (time, visibility, online) and show a notice instead of failing silently.

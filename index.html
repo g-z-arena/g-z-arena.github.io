@@ -933,6 +933,11 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .shp .fx-art,.shp{overflow:visible}
 .sec .more{margin-inline-start:auto;font:700 13px Changa,Cairo;color:var(--gold);text-decoration:none;white-space:nowrap}.sec .more:hover{text-decoration:underline}
 .hq{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}@media(min-width:760px){.hq{grid-template-columns:repeat(4,1fr)}}
+.st-hd{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding-inline-end:28px}.st-lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#8b3dff,#5a1fd0);box-shadow:0 6px 18px #8b3dff55}
+.st-sec{font-size:12px;font-weight:800;color:var(--gold,#ffc21a);margin:14px 4px 6px;letter-spacing:.3px}.st-box{border:1px solid var(--line);border-radius:16px;background:#ffffff08;overflow:hidden}
+.st-r{display:flex;align-items:center;gap:12px;padding:12px 14px}.st-r+.st-r{border-top:1px solid var(--line)}.st-i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:#8b3dff26;flex:none}
+.st-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.st-n small{color:var(--muted,#9aa3c7);font-size:12px}
+.st-sw{position:relative;flex:none;width:46px;height:26px;border-radius:99px;border:0;padding:0;background:#3a4166;cursor:pointer;transition:background .2s}.st-sw i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px #0006}.st-sw.on{background:linear-gradient(90deg,#8b3dff,#ffc21a)}.st-sw.on i{transform:translateX(-20px)}
 .hqt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--q) 55%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--q) 26%,#0b1030),#0b1030);color:#fff;text-decoration:none;cursor:pointer;font:inherit;text-align:start;transition:transform .2s,box-shadow .2s}
 .hqt:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0008,0 0 18px color-mix(in srgb,var(--q) 50%,transparent)}.hqt i{font-style:normal;font-size:26px}.hqt b{font:800 16px Changa,Cairo}.hqt small{color:var(--mut);font-size:12px}
 .fcar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcar::-webkit-scrollbar{display:none}
@@ -1214,7 +1219,7 @@ ACT.accsw=()=>{accSave();accModal()};
 ACT.accgo=el=>{const k=el.dataset.v,x=accGet()[k];if(!x)return;try{if(x.pend){sessionStorage.setItem('gz_addacc','1');sessionStorage.setItem('gz_prefill',x.email||'')}else sessionStorage.setItem('gz_accchk',k)}catch{}accSwitchTo(k)};
 ACT.accadd=()=>{const a=accGet();let k=1;while(a[String(k)]||String(k)===SLOT)k++;if(k>=MAXACC+5)return;try{sessionStorage.setItem('gz_addacc','1')}catch{}accSwitchTo(k)};
 ACT.accrm=async el=>{const k=el.dataset.v,a=accGet();if(!a[k]||k===SLOT)return;if(!await gzConfirm('تشيل حساب "'+a[k].name+'" من الجهاز؟ هتحتاج تسجّل دخوله بالباسورد تاني.',{icon:'🗑️',danger:true,ok:'شيله'}))return;
-  if(!a[k].pend)try{const ex=initializeApp(firebaseConfig,slotName(k)),xa=getAuth(ex);await xa.authStateReady();await signOut(xa)}catch(e){console.warn('accrm',e)}
+  if(!a[k].pend&&slotName(k)!==slotName(SLOT))try{const ex=initializeApp(firebaseConfig,slotName(k)),xa=getAuth(ex);if(xa!==auth){await xa.authStateReady();await signOut(xa)}}catch(e){console.warn('accrm',e)}
   try{if(S.user&&a[k].uid)await deleteDoc(doc(db,'users',me(),'accs',a[k].uid))}catch{}delete a[k];accPut(a);ACCSIG='';accModal();toast('اتشال من الجهاز')};
 
 /* ---------- بيانات ثابتة ---------- */
@@ -1296,16 +1301,15 @@ ACT.retrynet=()=>{if(navigator.onLine!==false){NET.on=true;offBar();RELOAD_NEXT=
 
 /* ---------- إعدادات التطبيق (الأندرويد فقط) ---------- */
 async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
-  const tg=(k,l,d)=>`<div class="row" style="justify-content:space-between;gap:10px;margin:10px 0"><span>${l}${d?`<br><small class="muted">${d}</small>`:''}</span><button class="btn sm ${c[k]?'':'ghost'}" data-a="appcfg" data-v="${k}">${c[k]?'شغّال':'مقفول'}</button></div>`;
+  const tg=(k,l,d)=>{const m=/^(\S+)\s+(.*)$/.exec(l)||['',' ',l];return `<div class="st-r"><span class="st-i">${m[1]}</span><div class="st-n"><b>${m[2]}</b>${d?`<small>${d}</small>`:''}</div><button class="st-sw${c[k]?' on':''}" role="switch" aria-checked="${!!c[k]}" aria-label="${esc(m[2])}" data-a="appcfg" data-v="${k}"><i></i></button></div>`};
   const up=g.upd;
-  return `<div class="modal" data-a="closeauth"><div class="card" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>⚙️ إعدادات التطبيق</h2>
-  ${tg('hap','📳 الاهتزاز','عند الضغط والفوز والخسارة')}
+  return `<div class="modal" data-a="closeauth"><div class="card" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><div class="st-hd"><span class="st-lg">⚙️</span><div><h2 style="margin:0">إعدادات التطبيق</h2><small class="muted">☁️ بتتحفظ على حسابك وترجع لو نزّلت التطبيق تاني</small></div></div>
+  <div class="st-sec">اللعب</div><div class="st-box">${tg('hap','📳 الاهتزاز','عند الضغط والفوز والخسارة')}
   ${tg('awake','🔆 إبقاء الشاشة شغّالة','أثناء اللعب والغرف')}
-  ${tg('imm','🖥 ملء الشاشة في الألعاب','إخفاء شريط الحالة وقت اللعب')}
-  ${tg('rem','🔔 تذكير يومي','إشعار بيفكّرك تلعب')}
-  ${c.rem?`<div class="row" style="justify-content:space-between;gap:10px;margin:6px 0"><span>⏰ وقت التذكير</span><input type="time" value="${esc(c.remT)}" data-ch="appremt" style="width:auto"></div>`:''}
-  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-  <div class="muted" style="font-size:13px">الإصدار: <b>${esc(i.version||'—')}</b> ${i.build?'(بناء '+esc(i.build)+')':''}</div>
+  ${tg('imm','🖥 ملء الشاشة في الألعاب','إخفاء شريط الحالة وقت اللعب')}</div>
+  <div class="st-sec">التنبيهات</div><div class="st-box">${tg('rem','🔔 تذكير يومي','إشعار بيفكّرك تلعب')}
+  ${c.rem?`<div class="st-r"><span class="st-i">⏰</span><div class="st-n"><b>وقت التذكير</b></div><input type="time" value="${esc(c.remT)}" data-ch="appremt" style="width:auto"></div>`:''}</div>
+  <div class="st-sec">عن التطبيق</div><div class="st-box"><div class="st-r"><span class="st-i">📦</span><div class="st-n"><b>الإصدار</b><small>${esc(i.version||'—')} ${i.build?'(بناء '+esc(i.build)+')':''}</small></div></div></div>
   ${up?(g.updater&&up.apk?`<button class="btn" style="margin-top:10px;width:100%" data-a="updgo">⬇ حدّث الآن (${esc(up.tag||'')})</button>`:`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`):''}
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
 const lanModal=(body)=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card lanm" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>🛜 لعب محلي بدون إنترنت</h2>${body}</div></div>`};
@@ -1319,8 +1323,9 @@ ACT.lango=async()=>{try{const r=await GZN.lan.start(8080),urls=(r.ips||[]).map(i
   catch(e){lanModal(`<div class="warn">تعذّر تشغيل السيرفر المحلي: ${esc((e&&e.message)||'')}</div>`)}};
 ACT.lanenter=el=>{location.href='http://127.0.0.1:'+(+el.dataset.v||8080)+'/games?lanhost=1'};
 ACT.appset=async()=>{if(!window.GZN)return;$('#modal').innerHTML=await appSetHTML()};
-ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v,v=!g.cfg[k];const ok=await g.setCfg(k,v);if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}ACT.appset()};
-ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok')}};
+function cfgSync(){try{if(!S.user||S.guest||!NET.on||!window.GZN)return;const c=GZN.cfg;updateDoc(doc(db,'users',S.user.uid),{ac:{hap:!!c.hap,rem:!!c.rem,remT:String(c.remT||'20:00'),awake:!!c.awake,imm:!!c.imm}}).catch(()=>{})}catch{}}
+ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v,v=!g.cfg[k];const ok=await g.setCfg(k,v);if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}cfgSync();ACT.appset()};
+ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok');cfgSync()}};
 ACT.appupd=async()=>{toast('🔄 بنفحص التحديثات…');try{const u=await GZN.checkUpdate();if(u.newer){GZN.upd=u;toast('🆕 فيه إصدار جديد!','ok')}else toast('✅ إنت على آخر إصدار','ok');ACT.appset()}catch{toast('تعذّر الفحص — اتأكد من النت','bad')}};
 ACT.appshare=()=>GZN.share('GZ Arena','نزّل تطبيق GZ Arena للأندرويد 🎮','https://github.com/g-z-arena/g-z-arena.github.io/releases/latest');
 /* ===== التحديث من جوّه التطبيق: تنزيل APK بنسبة تقدّم ثم مثبّت أندرويد ===== */
@@ -1352,13 +1357,18 @@ const newProfile=n=>({name:n,avatar:pick(AV),xp:0,wins:0,played:0,spyWins:0,badg
 onAuthStateChanged(auth,async u=>{
   cleanup();S.pu&&S.pu();S.pu=null;stopSocial();
   if(u)acStart();else acStop();
-  if(!u){S.user=null;S.profile=null;S.admin=false;S.reg=null;buildShell();route();
+  if(!u){const lost=HAD_USER&&!LO_OK&&!sessionStorage.getItem('gz_accchk');HAD_USER=false;
+    if(lost){ /* خروج مش بإيد اللاعب: نسجّل السبب ونديه فرصة تانية قبل ما نرميه برّه */
+      try{localStorage.setItem('gz_lo',JSON.stringify({t:Date.now(),vis:document.visibilityState,on:navigator.onLine,slot:SLOT}))}catch{}
+      await sleep(1500);if(auth.currentUser){location.reload();return}}
+    S.user=null;S.profile=null;S.admin=false;S.reg=null;buildShell();route();
+    if(lost)setTimeout(()=>toast('⚠️ الجلسة اتقفلت لوحدها — سجّل دخول تاني','bad'),400);
     try{const chk=sessionStorage.getItem('gz_accchk'),add=sessionStorage.getItem('gz_addacc');sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc');
       if(chk){const a=accGet();delete a[chk];accPut(a);toast('جلسة الحساب ده انتهت — سجّل دخوله تاني','bad');showAuth('login')}
       else if(add){const pf=sessionStorage.getItem('gz_prefill');sessionStorage.removeItem('gz_prefill');toast('سجّل دخول بالحساب التاني (أو أنشئ حساب جديد)','ok');showAuth('login');if(pf)setTimeout(()=>{const e=$('#em');if(e){e.value=pf;const w=$('#pw');w&&w.focus()}},60)}}catch{}
     return}
   try{sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc')}catch{}
-  S.user=u;S.admin=(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
+  S.user=u;HAD_USER=!u.isAnonymous;LO_OK=false;S.admin=(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
   if(!NET.on){offBoot(u);return}
   const ref=doc(db,'users',u.uid);
   try{const sn=await getDoc(ref);if(!sn.exists()){
@@ -1369,7 +1379,7 @@ onAuthStateChanged(auth,async u=>{
     }else await setDoc(ref,pr)}}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
-  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
+  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));try{if(window.GZN&&GZN.applyCfg){if(GZN.cfgFresh&&S.profile.ac)GZN.applyCfg(S.profile.ac);else if(!S.profile.ac&&!GZN.cfgFresh)cfgSync()}}catch{}if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
@@ -1447,7 +1457,8 @@ ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast(
   S.reg={name:n,un};
   try{const c=await createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);await updateProfile(c.user,{displayName:n})}catch(e){S.reg=null;toast(ERR[e.code]||e.code,'bad')}};
 ACT.logout=async()=>{try{if(window.GZN&&GZN.pushLogout&&S.user){const t=await S.user.getIdToken();await Promise.race([GZN.pushLogout(t),sleep(2500)])}}catch{}return ACT.logout0()}
-ACT.logout0=()=>signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')});
+let LO_OK=false,HAD_USER=false;
+ACT.logout0=()=>{LO_OK=true;return signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')})};
 
 /* ---------- username في البروفايل (للحسابات القديمة) ---------- */
 const unCardHTML=p=>p.username
