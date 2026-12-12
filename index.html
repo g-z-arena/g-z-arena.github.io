@@ -1309,6 +1309,7 @@ ACT.updinst=async()=>{const g=GZN.updater;
   try{await g.install()}catch(e){if((e&&e.message)==='need-permission')ACT.updinst();else toast((e&&e.message)||'تعذّر التثبيت','bad')}};
 ACT.updperm=()=>GZN.updater.openSettings();
 document.addEventListener('visibilitychange',()=>{const o=$('#updov');if(!document.hidden&&o&&/محتاج إذن/.test(o.textContent))ACT.updinst()});
+setTimeout(()=>import('/js/zen.js').then(m=>m.initZen({name:()=>S.profile&&!S.profile.guest?S.profile.name:'',go:p=>go(p)})).catch(()=>{}),1500);
 addEventListener('gz-update',e=>{GZN.upd=e.detail;const u=e.detail;let sk='';try{sk=localStorage.getItem('gz_updskip')}catch{}
   if(GZN.updater&&u.apk&&(u.force||sk!==u.tag))updAsk(u);else toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
 
@@ -1558,6 +1559,7 @@ function route(){
   if(S.user){const nx=sessionStorage.getItem('gz_next');if(nx){sessionStorage.removeItem('gz_next');history.replaceState(null,'',nx)}}
   const seg=location.pathname.split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch{return x}});
   const page=seg[0]||'home',arg=seg[1];
+  document.documentElement.dataset.pg=page;
   const V={home:viewHome,games:viewGames,room:viewRoom,leaderboard:viewLB,events:viewEvents,shop:viewShop,profile:viewProfile,admin:viewAdmin,play:viewPlay,quiz:viewQuiz,diag:viewDiag,sponsor:viewSponsor};
   const bad=!V[page]||seg.length-1>SEG_MAX[page]||((page==='room'||page==='play')&&!arg)||(page==='play'&&!['snake','reaction','typing','chess','g2048','xo','space','flap'].includes(arg))||(page==='admin'&&arg&&!ADMIN_TABS[arg]);
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.remove('on'));

@@ -199,6 +199,7 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - Polished header (gradient accent line, active-page indicator), a responsive footer with **Sponsor Us 💜**, **Star us on GitHub ⭐**, and **Download App 📲** actions, plus a floating back-to-top button.
 - Footer download always points to the latest published Android APK release; administrators can monitor release download counts in the statistics dashboard.
 - Centered footer attribution linking to the project developer.
+- **Zen — the site assistant** (`js/zen.js`): a floating hooded-character icon (drawn in SVG) above the back-to-top arrow opens a chat with *Zen*, GZ Arena's mascot. It starts with suggested questions and answers about the games, XP/GZ, shop, rooms, the app and the site owner from a built-in Arabic knowledge base, with fuzzy matching for free-typed questions. Hidden inside games/rooms. An optional AI endpoint can be plugged in later via `initZen({ai:url})` for questions outside the knowledge base.
 - Bottom navigation on mobile with consistent icons and a per-icon animation (respects *reduced motion*).
 - The admin link lives in the admin's own profile page instead of the public header.
 - Profile page uses collapsible sections (titles, recent matches, achievements, edit profile), a friends avatar grid and a larger avatar picker, on both the website and the app.
@@ -310,6 +311,7 @@ g-z-arena.github.io/
 │
 ├── js/
 │   ├── icons.js          # in-code SVG icon set (auto-replaces <span class="ms">name</span>)
+│   ├── zen.js            # Zen assistant (floating icon, chat UI, knowledge base)
 │   ├── frames-art.js     # premium anime/action avatar frames (SVG generated in code)
 │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
 │   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, reaction, typing, zero, impostor, detective
