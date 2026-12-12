@@ -4,7 +4,7 @@ const {S,$,toast,finalize,best,listen}=ctx;
 const W=320,H=480,G=520;
 /* الفاكهة رسومات كرتونية من أيقونات Noto Emoji (Apache 2.0) في assets/games/fruits.webp — لو الصورة ما تحمّلتش بنرجع للإيموجي */
 const FR=[['🍉','#ff4d6d',0],['🍊','#ff9a2e',1],['🍎','#ff3b3b',2],['🍋','#ffe14a',3],['🍇','#b06bff',4],['🍓','#ff5a7a',5],['🥝','#7ed957',6],['🍍','#ffc83d',7],['🍌','#ffe14a',8]];
-const SPR=new Image();let sprOk=false;SPR.onload=()=>{sprOk=true};SPR.src='/assets/games/fruits.webp';
+const SPR=new Image();let sprOk=false;SPR.onload=()=>{sprOk=true};SPR.src='/assets/games/fruits.png';
 function playSlice(el){
   el.innerHTML=`<div class="card center">${ctx.gBanner('slice')}<h2 class="ch">🍉 خفة اليد</h2>
   <div class="hud"><span class="chip">⭐ النقاط: <b id="ssc">0</b></span><span class="chip">❤️ <b id="shp">3</b></span><span class="chip">🏆 الأفضل: <b>${S.profile.scores?.slice||0}</b></span></div>
@@ -36,10 +36,12 @@ function playSlice(el){
   }
   function segHit(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1;let u=((p.x-a.x)*dx+(p.y-a.y)*dy)/l2;u=Math.max(0,Math.min(1,u));const qx=a.x+u*dx-p.x,qy=a.y+u*dy-p.y;return qx*qx+qy*qy<(p.r+6)**2}
   function draw(){
+    c.globalAlpha=1;c.shadowBlur=0;c.shadowColor='transparent';c.globalCompositeOperation='source-over';
     const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#20124a');g.addColorStop(1,'#5a2a8a');c.fillStyle=g;c.fillRect(0,0,W,H);
     c.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<5;i++)c.fillRect(0,i*100+((t*10)%100),W,2);
     c.textAlign='center';c.textBaseline='middle';
     parts.forEach(p=>{c.globalAlpha=Math.max(0,p.l);if(p.half){c.save();c.translate(p.x,p.y);c.rotate(p.rot);if(sprOk){const d=p.r*2.3;c.beginPath();c.rect(p.side?0:-d/2,-d/2,d/2,d);c.clip();c.drawImage(SPR,p.si*64,0,64,64,-d/2,-d/2,d,d)}else{c.font='26px serif';c.fillText(p.e,0,0)}c.restore()}else{c.fillStyle=p.c;c.fillRect(p.x,p.y,p.s,p.s)}});c.globalAlpha=1;
+    c.globalAlpha=1;
     it.forEach(p=>{c.save();c.translate(p.x,p.y);c.rotate(p.rot);if(p.bomb){c.shadowColor='#ff3b3b';c.shadowBlur=14}if(sprOk){const d=p.r*2.3;c.drawImage(SPR,p.si*64,0,64,64,-d/2,-d/2,d,d)}else{c.font=(p.r*2)+'px serif';c.fillText(p.e,0,2)}c.restore()});
     if(trail.length>1){c.lineCap='round';for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];c.strokeStyle='rgba(255,255,255,'+Math.max(0,b.l)+')';c.lineWidth=2+b.l*6;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
     texts.forEach(q=>{c.globalAlpha=Math.max(0,q.l);c.fillStyle=q.col;c.font='900 22px Changa,sans-serif';c.fillText(q.t,q.x,q.y)});c.globalAlpha=1;

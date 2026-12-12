@@ -468,4 +468,4 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 - **Unexpected sign-out guard**: sign-outs the player didn't request are logged to `localStorage.gz_lo` (time, visibility, online) and show a notice instead of failing silently.
 
 - **Solo games added**: 🏎️ Street Race (`js/games/race.js`: 3 lanes, swipe/tap/arrows, ⚡ nitro pickups, speed ramps up) and 🍉 Fruit Slice (`js/games/slice.js`: swipe to cut fruit, avoid 💣, combos, 3 lives). Scores are capped in `firestore.rules` (race ≤ 8000, slice ≤ 2500); banners come from `tools/gen_banners_solo2.py`.
-- Banners for Street Race / Fruit Slice are the artwork supplied by the owner. Fruit Slice sprites (`assets/games/fruits.webp`) are cartoon fruit/bomb icons from Noto Emoji (Apache 2.0) via `emoji-datasource-google`; `tools/gen_banners_solo2.py` is now only a fallback banner generator.
+- Banners for Street Race / Fruit Slice are the artwork supplied by the owner. Fruit Slice sprites (`assets/games/fruits.png`) are cartoon fruit/bomb icons from Noto Emoji (Apache 2.0) via `emoji-datasource-google`; `tools/gen_banners_solo2.py` is now only a fallback banner generator.
