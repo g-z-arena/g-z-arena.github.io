@@ -935,6 +935,7 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .shp .fx-art,.shp{overflow:visible}
 .sec .more{margin-inline-start:auto;font:700 13px Changa,Cairo;color:var(--gold);text-decoration:none;white-space:nowrap}.sec .more:hover{text-decoration:underline}
 .hq{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}@media(min-width:760px){.hq{grid-template-columns:repeat(4,1fr)}}
+.solo-x{position:fixed;top:calc(64px + env(safe-area-inset-top));inset-inline-start:12px;z-index:25;display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;font:800 13px Changa,Cairo;color:#fff;text-decoration:none;background:#10163acc;border:1px solid #ffc83d88;backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007}.solo-x:active{transform:scale(.95)}
 .st-hd{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding-inline-end:28px}.st-lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#8b3dff,#5a1fd0);box-shadow:0 6px 18px #8b3dff55}
 .st-sec{font-size:12px;font-weight:800;color:var(--gold,#ffc21a);margin:14px 4px 6px;letter-spacing:.3px}.st-box{border:1px solid var(--line);border-radius:16px;background:#ffffff08;overflow:hidden}
 .st-r{display:flex;align-items:center;gap:12px;padding:12px 14px}.st-r+.st-r{border-top:1px solid var(--line)}.st-i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:#8b3dff26;flex:none}
@@ -1604,6 +1605,7 @@ function view404(){document.title='404 • GZ Arena';
 const SEG_MAX={home:0,shop:0,games:0,leaderboard:0,events:0,profile:1,room:1,admin:1,play:1,quiz:1,diag:0,sponsor:0};
 function route(){
   if(RELOAD_NEXT&&NET.on){location.reload();return}
+  const sx=document.getElementById('soloX');if(sx)sx.remove();
   cleanup();if(!view())return;
   if(S.user&&!S.profile)return;
   if(S.user){const nx=sessionStorage.getItem('gz_next');if(nx){sessionStorage.removeItem('gz_next');history.replaceState(null,'',nx)}}
@@ -2162,7 +2164,8 @@ const inNC=t=>{t=t&&t.nodeType===3?t.parentNode:t;return !!(t&&t.closest&&t.clos
 async function openSolo(k,loading){
   const el=view(),nav=NAV;el.innerHTML=loading?LD(loading):'';
   let m;try{m=await loadGame(k)}catch{if(nav===NAV){toast(GAME_ERR,'bad');go('/games')}return}
-  if(nav===NAV&&view()===el)await m.play(el); /* لو اللاعب ساب الصفحة أثناء التحميل مانرسمش حاجة */
+  if(nav===NAV&&view()===el){await m.play(el); /* لو اللاعب ساب الصفحة أثناء التحميل مانرسمش حاجة */
+    if(nav===NAV&&k!=='chess'&&!document.getElementById('soloX')){const b=document.createElement('a');b.id='soloX';b.href='/';b.className='solo-x';b.setAttribute('aria-label','الرئيسية');b.innerHTML='<span>🏠</span> الرئيسية';document.body.appendChild(b)}}
 }
 const viewQuiz=()=>openSolo('quiz','بنجهّز الألعاب…');
 function viewPlay(g){return openSolo(g,g==='chess'?'بنجهّز لوحة الشطرنج…':'بنحمّل اللعبة…')}
