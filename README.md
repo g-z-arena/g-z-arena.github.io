@@ -319,7 +319,7 @@ g-z-arena.github.io/
 │   ├── zen.js            # Zen assistant (floating icon, chat UI, knowledge base)
 │   ├── frames-art.js     # premium anime/action avatar frames (SVG generated in code)
 │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
-│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, reaction, typing, zero, impostor, detective
+│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, race, slice, reaction, typing, zero, impostor, detective
 │
 └── assets/
     ├── banners/          # one banner per game (webp)
@@ -466,3 +466,5 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 
 - **App settings sync**: the Android settings sheet (⚙️) saves vibration/keep-awake/fullscreen/daily-reminder to `users/{uid}.ac`; on a fresh install (no local `gz_app`) they are restored after login.
 - **Unexpected sign-out guard**: sign-outs the player didn't request are logged to `localStorage.gz_lo` (time, visibility, online) and show a notice instead of failing silently.
+
+- **Solo games added**: 🏎️ Street Race (`js/games/race.js`: 3 lanes, swipe/tap/arrows, ⚡ nitro pickups, speed ramps up) and 🍉 Fruit Slice (`js/games/slice.js`: swipe to cut fruit, avoid 💣, combos, 3 lives). Scores are capped in `firestore.rules` (race ≤ 8000, slice ≤ 2500); banners come from `tools/gen_banners_solo2.py`.
