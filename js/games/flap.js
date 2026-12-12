@@ -3,7 +3,7 @@ export function install(ctx){
 const {S,$,toast,finalize,best,listen}=ctx;
 const W=320,H=480,G=1500,JUMP=-430,PW=56;
 function playFlap(el){
-  el.innerHTML=`<div class="card center">${ctx.gBanner('flap')}<h2 class="ch">🦅 طيّارة</h2>
+  el.innerHTML=`<div class="card center">${ctx.gBanner('flap')}<h2 class="ch">🦅 فلابي بيرد</h2>
   <div class="hud"><span class="chip">⭐ النقاط: <b id="fsc">0</b></span><span class="chip">🏆 الأفضل: <b>${S.profile.scores?.flap||0}</b></span></div>
   <canvas id="fcv" width="${W}" height="${H}" style="width:min(92vw,320px);aspect-ratio:${W}/${H};border-radius:16px;border:1px solid #2a3470;display:block;margin:10px auto;touch-action:none"></canvas>
   <p class="muted">اضغط على الشاشة أو Space عشان تطير • عدّي من بين الأعمدة من غير ما تخبط</p></div>`;
