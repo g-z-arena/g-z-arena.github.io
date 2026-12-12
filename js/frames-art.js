@@ -54,6 +54,30 @@ function heritage(){let wave='';for(let k=0;k<20;k++){const a=k/20*Math.PI*2,p=P
   <g transform="translate(${f(top[0])} ${f(top[1]-6)})"><path d="M0 -9L8 0L0 9L-8 0Z" fill="#f5c451" stroke="#8a1c18" stroke-width=".8"/><circle r="2.6" fill="#c8201b"/></g>
   <g transform="translate(${f(bot[0])} ${f(bot[1]+4)})"><g class="fa-tass"><path d="M0 0L0 8" stroke="#f5c451" stroke-width="1.2"/><path d="M-3 8H3L2 15H-2Z" fill="#c8201b" stroke="#f5c451" stroke-width=".7"/></g></g></svg>`}
 
-export const ART={ink,royal,soul,bolt,heritage};
+
+/* 6) مانجا: حلقة أبيض/أسود بشرائح + نقط هاف-تون + علامة ؟! + نجمة لامعة */
+function manga(){_s=31;let bars='';for(let k=0;k<22;k++){const a=k/22*Math.PI*2,p=P(a,56),rot=a*180/Math.PI+90;bars+=`<rect x="-4.2" y="-1.6" width="8.4" height="3.2" rx=".6" transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f(rot)})" fill="${k%2?'#fff':'#9aa0ad'}" stroke="#0b0c10" stroke-width=".6"/>`}
+  let dots='';for(let r=0;r<5;r++)for(let k=0;k<9;k++){const a=-1.2+k*.17+(r%2)*.085,q=P(a,64+r*3.4);dots+=`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(1.3-r*.2)}"/>`}
+  const sp=P(.78,62);
+  return `<svg class="frart fa-mg" viewBox="-22 -22 144 144"><circle cx="50" cy="50" r="58.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="54" fill="none" stroke="#0b0c10" stroke-width="7"/><g class="fa-spin">${bars}</g><circle cx="50" cy="50" r="51" fill="none" stroke="#0b0c10" stroke-width="1.6"/>
+  <g class="fa-ht" fill="#0b0c10">${dots}</g>
+  <g transform="translate(${f(sp[0])} ${f(sp[1])})"><g class="fa-tw"><path d="${star(0,0,19,3.4,4,-.6)}" fill="#0b0c10" stroke="#fff" stroke-width="1.2"/><path d="${star(0,0,8,2,4,-.6)}" fill="#fff"/></g></g>
+  <g transform="translate(-4 4)"><g class="fa-qm"><path d="M0 18C0 3 20 2 20 15C20 24 10 24 10 33" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M0 18C0 3 20 2 20 15C20 24 10 24 10 33" fill="none" stroke="#0b0c10" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="44" r="4.6" fill="#0b0c10" stroke="#fff" stroke-width="1.6"/></g></g></svg>`}
+
+/* 7) الظل الشائك: هالة سوداء بأشواك + عيون ماسية متوهجة */
+function thorn(){_s=47;let sp='';const N=18;for(let k=0;k<N;k++){const a=k/N*Math.PI*2,h=9+rnd()*13+(k%3?0:6),w=.16+rnd()*.07,b1=P(a-w,54),b2=P(a+w,54),t=P(a+(rnd()-.5)*.12,54+h);
+    sp+=`<path d="M${f(b1[0])} ${f(b1[1])}Q${f(P(a-w*.4,54+h*.5)[0])} ${f(P(a-w*.4,54+h*.5)[1])} ${f(t[0])} ${f(t[1])}Q${f(P(a+w*.4,54+h*.5)[0])} ${f(P(a+w*.4,54+h*.5)[1])} ${f(b2[0])} ${f(b2[1])}Z" fill="${k%2?'#1b1d2b':'#3a3f55'}"/>`}
+  const eye=(a,r,sz)=>{const c=P(a,r),rot=a*180/Math.PI;return `<g transform="translate(${f(c[0])} ${f(c[1])}) rotate(${f(rot+90)})"><path d="M0 ${-sz}L${sz*.55} 0L0 ${sz}L${-sz*.55} 0Z" fill="#0b0c10" stroke="#e9ecff" stroke-width="1.1"/><path d="M0 ${-sz*.5}L0 ${sz*.5}" stroke="#ff4d6d" stroke-width="1.3" class="fa-red"/></g>`};
+  return `<svg class="frart fa-th" viewBox="-22 -22 144 144"><g class="fa-spin2">${sp}</g><circle cx="50" cy="50" r="54" fill="none" stroke="#0b0c10" stroke-width="7"/><circle cx="50" cy="50" r="57.6" fill="none" stroke="#c8ccf0" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>
+  ${eye(-.7,66,9)}${eye(.6,70,6)}${eye(2.3,67,8)}${eye(3.7,70,6)}${eye(-2.2,72,5)}</svg>`}
+
+/* 8) الغضب القرمزي: حلقة داكنة بأقواس حمراء + علامة الغضب + فقاعة تعجّب */
+function rage(){const arc=(a,b,r,w,o)=>{const p=P(a,r),q=P(b,r);return `<path d="M${f(p[0])} ${f(p[1])}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${f(q[0])} ${f(q[1])}" fill="none" stroke="#ff2b3a" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`};
+  const an=P(-.8,60),bb=P(2.35,62);
+  return `<svg class="frart fa-rg" viewBox="-22 -22 144 144"><circle cx="50" cy="50" r="55" fill="none" stroke="#120507" stroke-width="9"/><g class="fa-red">${arc(-2.9,-.1,57,2.6,1)}${arc(.3,1.7,57,2,.9)}</g>${arc(2.0,3.4,52,1.4,.7)}${arc(1.2,2.0,62,1.6,.8)}
+  <g transform="translate(${f(an[0])} ${f(an[1])}) rotate(10)"><g class="fa-tw"><g fill="none" stroke="#ff2b3a" stroke-width="3.6" stroke-linecap="round"><path d="M-9 -3Q-3 -3 -3 -9M9 -3Q3 -3 3 -9M-9 3Q-3 3 -3 9M9 3Q3 3 3 9"/></g></g></g>
+  <g transform="translate(${f(bb[0])} ${f(bb[1])})"><path d="M-12 0A12 12 0 1 1 6 10.4L12 18L1 13Z" fill="#fff" stroke="#120507" stroke-width="1.4" transform="translate(0 -4)"/><path d="M0 -10V2" stroke="#120507" stroke-width="3.2" stroke-linecap="round" transform="translate(-1 0)"/><circle cx="-1" cy="7" r="2" fill="#120507"/></g></svg>`}
+
+export const ART={ink,royal,soul,bolt,heritage,manga,thorn,rage};
 export const artCache={};
 export const artSvg=k=>ART[k]?(artCache[k]||(artCache[k]=ART[k]())):'';
