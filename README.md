@@ -204,7 +204,7 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - Profile page uses collapsible sections (titles, recent matches, achievements, edit profile), a friends avatar grid and a larger avatar picker, on both the website and the app.
 - Avatar loading is hardened: images that finished loading before the page attached listeners are revealed immediately, failed requests are retried once, and a short fallback prevents blank slots.
 - Shop catalogue: frames, titles and name colours (48 default items across all rarities), avatar packs, level-reward avatars and exclusive avatars. Admins seed missing defaults with **Shop → Seed default items** and official packs with **Seed official packs**; **Check avatar/pack images** verifies every image reference.
-- Frames come in circle, rounded-square, hexagon and octagon shapes with animated effects (glow, pulse, spin, dashed orbit, double ring, fire, neon flicker, hue spectrum); name colours support animations (flow, shimmer, glow, rainbow, neon, fire). Both respect *reduced motion*.
+- Frames: classic circle / rounded-square / octagon rings with animated effects (glow, pulse, spin, dashed orbit, double ring, fire, neon flicker, hue spectrum), plus **5 premium anime/action art frames** drawn entirely in code (`js/frames-art.js`, original SVG art with CSS animation): *Ink Brush*, *Royal Gold*, *Blue Soul Flame*, *Thunder* and *Crimson Samurai* (priced at ~10× the classic top frame). They extend slightly outside the avatar. Admins add them via **Shop → Seed defaults**; any frame's effect can be switched in the admin form.  Name colours support animated effects too.
 - **Multi-account switching**: a signed-in player can add up to 5 accounts on the same device (Profile → *Switch account*). Each account keeps its own independent Firebase session, so switching needs no password; removing an account signs it out on that device.
 - Shop v2: hero balance header, collapsible XP→GZ converter, sticky category tabs with search, sort and *hide owned* filters, sectioned *All* view (deals, packs, frames, colours, titles, avatars), avatars grouped by pack, rarity-coloured cards with shine for epic/legendary. Admin **Seed official packs** also repairs broken/placeholder (`ph-*`) avatar items and completes missing pack members.
 - Accounts list survives app reinstall: linked accounts (email, name, avatar only — never passwords) are stored in `users/{uid}/accs`; after reinstalling and signing in to one account, the others reappear in *Switch account* as 🔑 *Sign in* entries with the email prefilled. Requires the updated `js/firestore.rules`.
@@ -310,8 +310,9 @@ g-z-arena.github.io/
 │
 ├── js/
 │   ├── icons.js          # in-code SVG icon set (auto-replaces <span class="ms">name</span>)
+│   ├── frames-art.js     # premium anime/action avatar frames (SVG generated in code)
 │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
-│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, reaction, typing, zero, impostor, detective
+│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, reaction, typing, zero, impostor, detective
 │
 └── assets/
     ├── banners/          # one banner per game (webp)
@@ -331,12 +332,19 @@ GZ Arena is also distributed as a native Android app built with **Capacitor 6**.
 
 **[⬇ Download the latest GZ Arena APK](https://github.com/g-z-arena/g-z-arena.github.io/releases/latest/download/GZ-Arena.apk)** — this stable URL always targets the latest published GitHub Release (the APK asset is named `GZ-Arena.apk`). The website footer's **Download App** button uses the same latest-release destination.
 
+### In-app updates
+
+On Android the app checks the latest GitHub Release (at most once a day, or manually from App Settings) and shows an **update screen** with the size and release notes. *Update now* downloads the APK with a progress bar (`AppUpdatePlugin.java`), verifies it is a valid APK of the same package, then opens Android's installer. Android requires the user to confirm the install (one tap; a one-time "install unknown apps" permission is requested), after which the app restarts on the new version — silent updates are not possible outside Google Play/system apps. Write `[force]` in the Release description to make an update mandatory (no *Later* button). The APK must be signed with the same key as the installed one.
+
 ### Offline support
+
 
 When the device has no internet connection:
 - **Available offline:** solo Snake, Reaction Test, Typing Challenge and Gamer Quiz, plus local chess (vs bot / pass-and-play).
 - **Requires internet:** sign-in, online rooms, leaderboards, events, the shop and other account-backed features. The app displays an offline/connection state for online features.
 - Results played offline by a signed-in player are stored on the device and synced automatically when the connection returns.
+- **Your profile opens offline** from the cached copy (with cached avatars/shop items). Name and avatar edits made offline are saved on the device, shown immediately, and pushed to Firestore (becoming public) as soon as the connection returns. Username claims, friends and other players' profiles still need internet.
+- Solo games available offline also include 2048, X O, Space War and Flappy-style.
 
 ### Native features and app settings
 
@@ -376,7 +384,9 @@ app/build-www.mjs             # prepares www/, bundles Firebase/Supabase/native 
 app/firebase-entry.js         # Firebase bundle entry point
 app/supabase-entry.js         # Supabase bundle entry point
 app/native.js                 # native bridge: splash, haptics, notifications, wake lock, share, updates
-app/patch-android.mjs         # version code/name and optional release signing
+app/patch-android.mjs         # version code/name, optional signing, registers native plugins + manifest
+app/lan/                      # local-network (hotspot) mode: JS shims + Java LanHub/LanHostPlugin
+app/lan/android/AppUpdatePlugin.java  # in-app APK download + installer launch
 resources/                    # app icon and splash source images
 resources/ic_stat_icon.png    # Android notification small icon
 .github/workflows/android.yml # automated APK build and GitHub Release publishing
@@ -446,9 +456,3 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 **GZ Arena — Built for the love of gaming.**
 
 </div>
-
-## تحديث التطبيق من جوّاه (أندرويد)
-التطبيق بيفحص آخر إصدار من GitHub Releases، وبيحمّل الـAPK بنسبة تقدّم ويفتح مثبّت أندرويد (بتأكيد من المستخدم؛ مفيش تثبيت صامت). لإجبار التحديث اكتب `[force]` في وصف الـRelease. محتاج نفس مفتاح التوقيع بين الإصدارات.
-
-## البروفايل أوفلاين
-البروفايل بيفتح بدون نت وتعديل الاسم/الأفاتار بيتحفظ محليًا ويتزامن مع Firestore أول ما النت يرجع.
