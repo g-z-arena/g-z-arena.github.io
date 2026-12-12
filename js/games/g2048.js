@@ -19,7 +19,7 @@ const CSS=`.g48{position:relative;width:min(92vw,380px);aspect-ratio:1;margin:12
 
 function play2048(el){
   if(!$('#g48css')){const s=document.createElement('style');s.id='g48css';s.textContent=CSS;document.head.appendChild(s)}
-  el.innerHTML=`<div class="card center">${ctx.gBanner('g2048')}<h2 class="ch">🔢 2048</h2>
+  el.innerHTML=`<div class="card center">${ctx.gBanner('g2048')}<h2 class="ch">🔢 كلاسيكيات ال 2048</h2>
   <div class="hud"><span class="chip">⭐ النقاط: <b id="gs">0</b></span><span class="chip">🏆 الأفضل: <b id="gb">${S.profile.scores?.g2048||0}</b></span><span class="chip">🎯 أعلى رقم: <b id="gm">2</b></span></div>
   <div class="g48" id="g48"><div class="g48bg">${Array.from({length:16},(_,i)=>`<i style="${pos(i>>2,i&3)};width:${CELL}%;height:${CELL}%"></i>`).join('')}</div><div class="g48t" id="g48t"></div>
     <div class="g48ov" id="g48ov"></div></div>
