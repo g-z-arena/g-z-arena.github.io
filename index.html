@@ -947,6 +947,16 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .hpc:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0009}.hpc i{font-style:normal;font-size:34px}.hpc b{display:block;font:800 17px Changa,Cairo}.hpc small{color:#c9d3f5;font-size:12.5px;line-height:1.6}
 .hx .hbox{border-radius:24px}
 @media(prefers-reduced-motion:reduce){.hqt,.fc,.hpc,.fcar.sh .dl{transition:none}}
+.hqz{display:grid;gap:12px;margin-top:14px}@media(min-width:760px){.hqz{grid-template-columns:3fr 2fr}}
+.qcard{padding:14px;border-radius:20px;background:linear-gradient(160deg,#101a52,#0a0f30);border:1px solid #2f3bb0}.qcard.wk{border-color:#a8791a;background:linear-gradient(160deg,#2a2208,#0a0f30)}
+.qh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.qh b{font:800 16px Changa,Cairo}.qh small{color:var(--mut);font-size:12px}.qh .cnt{background:#ffc21a;color:#1a1200;border-radius:99px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
+.qz{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px;transition:background .2s}.qz+.qz{border-top:1px solid #ffffff12}.qz.ok{background:#ffc21a14}.qz.cl{opacity:.6}
+.qi{font-size:24px;width:34px;text-align:center}.qb{flex:1;min-width:0}.qb b{display:block;font:700 14px Changa,Cairo}.qb small{color:var(--mut);font-size:11.5px}
+.qbar{height:7px;border-radius:6px;background:#ffffff1c;overflow:hidden;margin:4px 0 2px}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ffc21a);border-radius:6px;transition:width .4s}.qz .btn{min-width:78px;padding:7px 10px}.qz .btn:disabled{opacity:.45;cursor:default;box-shadow:none}.qd{font-size:20px;min-width:78px;text-align:center}
+.nws{display:grid;gap:10px}@media(min-width:760px){.nws{grid-template-columns:1fr 1fr}}
+.nw{display:block;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none;transition:transform .2s,border-color .2s}a.nw:hover{transform:translateY(-3px);border-color:var(--gold)}
+.nw b{display:block;font:800 16px Changa,Cairo;margin:6px 0 4px}.nw p{margin:0 0 8px;color:#c9d3f5;font-size:13.5px;line-height:1.7}.nw small{color:var(--mut);font-size:12px}
+.ntg{display:inline-block;font:800 11.5px Changa,Cairo;padding:2px 10px;border-radius:99px;background:#2f7bff;color:#fff}.ntg.t-event{background:#8b3dff}.ntg.t-tip{background:#16a36b}.ntg.t-news{background:#ffc21a;color:#1a1200}
 </style>
 <link rel="preload" as="image" href="Logo.png" fetchpriority="high">
 <script>try{if((localStorage.getItem('gz_avseen')||'').indexOf('"Logo.png"')>-1)document.documentElement.classList.add('sl')}catch(e){}</script>
@@ -970,6 +980,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {artSvg} from "/js/frames-art.js";
+import * as DQ from "/js/daily.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch,getCountFromServer,getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -1358,7 +1369,7 @@ onAuthStateChanged(auth,async u=>{
     }else await setDoc(ref,pr)}}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
-  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
+  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
@@ -1385,6 +1396,7 @@ async function adminPush(box){
     <textarea id="ntb" rows="3" maxlength="180" placeholder="نص الإشعار"></textarea>
     <select id="ntp"><option value="/">لما يضغط عليه: الرئيسية 🏠</option><option value="/games">الألعاب 🎮</option><option value="/events">الفعاليات 📅</option><option value="/shop">المتجر 🛍️</option><option value="/leaderboard">المتصدرين 🏆</option></select>
     <button class="btn gold" style="margin-top:6px" data-a="ntsend">🚀 إرسال</button><div id="nts" class="muted" style="margin-top:8px"></div></div>`;
+  box.insertAdjacentHTML('beforeend','<div id="aut" class="card"><b>🤖 الإشعارات التلقائية</b><p class="muted">بنحمّل…</p></div>');adminAuto();
   try{const j=await pushAdmin('/stats');const c=$('#ntc');if(c)c.innerHTML='<b>'+(+j.devices||0)+'</b> جهاز لـ <b>'+(+j.users||0)+'</b> لاعب.'}
   catch(e){const c=$('#ntc');if(c)c.textContent='⚠️ مش قادر أوصل للـ Worker ('+(e.message||'')+')'}}
 ACT.ntsend=async el=>{if(!needAdmin())return;
@@ -1552,7 +1564,7 @@ function buildShell(){
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} ${NM(p.name,p)}${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
-const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
+const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
 const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات',sponsor:'ادعمنا'};
@@ -1643,7 +1655,7 @@ async function finalize(key,args){if(!NET.on||!S.user||S.guest||S.off)return off
     const rec=Array.isArray(S.profile?.recent)?S.profile.recent:[];
     o.recent=[{g,r:win?'w':(WING.has(g)?'l':'s'),xp,sc:String(sc||'').slice(0,30),t:Date.now()},...rec].slice(0,10);
   }
-  await updateDoc(doc(db,'users',S.user.uid),o);LBC={};toast('+'+xp+' XP ⭐','ok');logStat(g,win,xp,ql,qk)}
+  await updateDoc(doc(db,'users',S.user.uid),o);LBC={};toast('+'+xp+' XP ⭐','ok');logStat(g,win,xp,ql,qk);qTrack(g,!!win,xp)}
 async function best(key,val,higher=true){if(!NET.on||!S.user||S.guest||S.off)return offSave('b',key,[key,val,higher]);const cur=(S.profile.scores||{})[key];if(cur==null||(higher?val>cur:val<cur))await updateDoc(doc(db,'users',S.user.uid),{['scores.'+key]:val})}
 let bcBusy=false;
 function badgeCheck(){const p=S.profile;if(!p||bcBusy)return;const have=new Set(p.badges||[]);const add=BADGES.filter(b=>!have.has(b.id)&&b.ok(p));if(!add.length)return;bcBusy=true;
@@ -1692,6 +1704,84 @@ function viewLanding(){
   <div class="cbanner">${bannerImg(true)}<h3>جاهز تدخل الأرينا؟</h3><p>الألعاب مفتوحة للأعضاء بس — التسجيل ثواني</p><button class="btn gold shine" data-a="authopen" data-v="reg">إنشاء حساب</button></div>`;
   uiFx();
 }
+
+/* ===== مهام اليوم + تحدي الأسبوع + الأخبار (الرئيسية) ===== */
+let WKOV=null,NEWS=null;
+const qcOf=()=>(S.profile&&S.profile.qc)||{};
+const wkNow=()=>DQ.weeklyFor(DQ.weekKey(),WKOV);
+const qDoneSet=s=>{const dk=DQ.dayKey(),a=new Set();DQ.questsFor(dk).forEach(q=>{if(DQ.val(s.d.p,q.m)>=q.n)a.add('d'+q.idx)});const w=wkNow();if(DQ.val(s.w.p,w.m)>=w.n)a.add('w');return a};
+function qTrack(g,win,xp){try{if(!S.user||S.guest)return;const b=qDoneSet(DQ.load(S.user.uid)),mp=!!(G[g]&&(!G[g].mix||CR));
+  const s=DQ.track(S.user.uid,{g,win,xp,mp},wkNow()),a=qDoneSet(s);const nw=[...a].filter(x=>!b.has(x));
+  if(nw.length)setTimeout(()=>toast(nw.includes('w')?'🏆 خلّصت تحدي الأسبوع! استلم مكافأتك من الرئيسية':'🎯 خلّصت مهمة! استلم مكافأتك من الرئيسية','ok'),1400);
+  renderQuests()}catch(e){console.error('qt',e)}}
+function renderQuests(){const el=$('#hqz');if(!el||!S.user||!S.profile)return;
+  const s=DQ.load(S.user.uid),dk=DQ.dayKey(),wk=DQ.weekKey(),qc=qcOf(),qs=DQ.questsFor(dk),w=wkNow(),now=Date.now();
+  const row=(q,key,p,v)=>{const cur=Math.min(q.n,DQ.val(p,q.m)),ok=cur>=q.n,cl=!!qc[key];
+    return `<div class="qz ${cl?'cl':ok?'ok':''}"><span class="qi">${q.ic}</span><div class="qb"><b>${esc(q.t)}</b><div class="qbar"><i style="width:${Math.round(cur/q.n*100)}%"></i></div><small>${cur}/${q.n}</small></div>${cl?'<span class="qd">✅</span>':`<button class="btn sm ${ok?'gold shine':'ghost'}" data-a="qclaim" data-v="${v}" ${ok?'':'disabled'}>+${q.xp} XP</button>`}</div>`};
+  const dn=qs.filter(q=>qc['d'+dk+'_'+q.idx]).length;
+  el.innerHTML=`<div class="qcard"><div class="qh"><b>🎯 مهام اليوم <span class="cnt">${dn}/3</span></b><small>تتجدد بعد ${DQ.left(DQ.dayEnd(now)-now)}</small></div>${qs.map(q=>row(q,'d'+dk+'_'+q.idx,s.d.p,q.idx)).join('')}</div>
+  <div class="qcard wk"><div class="qh"><b>🏆 تحدي الأسبوع</b><small>ينتهي بعد ${DQ.left(DQ.weekEnd(now)-now)}</small></div>${row(w,'w'+wk,s.w.p,'w')}<p class="muted" style="margin:6px 2px 0;font-size:12.5px">${esc(w.d||'')}${w.g&&GN[w.g]?' — في '+esc(GN[w.g]):''}</p></div>`}
+ACT.qclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
+  const v=el.dataset.v,dk=DQ.dayKey(),wk=DQ.weekKey(),qc=qcOf(),s=DQ.load(S.user.uid);let key,xp,ok;
+  if(v==='w'){const w=wkNow();key='w'+wk;xp=w.xp;ok=DQ.val(s.w.p,w.m)>=w.n}
+  else{const q=DQ.questsFor(dk)[+v];if(!q)return;key='d'+dk+'_'+q.idx;xp=q.xp;ok=DQ.val(s.d.p,q.m)>=q.n}
+  if(!ok||qc[key])return;el.disabled=true;
+  const o={xp:increment(xp),['qc.'+key]:true};
+  for(const k of Object.keys(qc)){if((k[0]==='d'&&!k.startsWith('d'+dk+'_'))||(k[0]==='w'&&k!=='w'+wk))o['qc.'+k]=deleteField()}
+  try{await updateDoc(doc(db,'users',S.user.uid),o);S.profile.qc={...qc,[key]:true};S.profile.xp=(S.profile.xp||0)+xp;LBC={};toast('🎁 +'+xp+' XP','ok');renderQuests()}
+  catch(e){console.error(e);toast('معرفتش أسلّم المكافأة — جرّب تاني','bad');el.disabled=false}};
+async function loadWk(){try{if(WKOV===null){const d=await getDoc(doc(db,'config','weekly'));WKOV=d.exists()?d.data():{}}}catch{WKOV={}}renderQuests()}
+const NTAG={update:'تحديث',event:'فعالية',tip:'نصيحة',news:'إعلان'};
+async function homeNews(){const el=$('#hnews');if(!el)return;
+  try{if(!NEWS){const sn=await getDocs(query(collection(db,'news'),orderBy('t','desc'),limit(6)));NEWS=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t).slice(0,4)}}catch{NEWS=[]}
+  const e2=$('#hnews');if(!e2||!NEWS.length)return;
+  e2.innerHTML=`<div class="sec"><h2>📰 آخر الأخبار</h2></div><div class="nws">${NEWS.map(n=>{const tg=NTAG[n.tag]||n.tag||'إعلان',inner=`<span class="ntg t-${esc(n.tag||'news')}">${n.pin?'📌 ':''}${esc(tg)}</span><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p><small>${new Date(n.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</small>`;
+    return /^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?`<a class="nw" href="${esc(n.url)}">${inner}</a>`:`<div class="nw">${inner}</div>`}).join('')}</div>`}
+async function bcastAll(title,body,url,st){let sent=0,failed=0,cur=null;
+  do{const j=await pushAdmin('/broadcast',{title,body,url,cursor:cur});sent+=+j.sent||0;failed+=+j.failed||0;cur=j.next||null;if(st)st.textContent='⏳ اتبعت لـ '+sent+' جهاز…'}while(cur);return {sent,failed}}
+/* أدمن: الأخبار + تحدي الأسبوع */
+async function adminNews(box){const sn=await getDocs(query(collection(db,'news'),orderBy('t','desc'),limit(30)));const w=wkNow(),ov=WKOV&&+WKOV.wk===DQ.weekKey();
+  const GO=Object.entries(GN).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+  box.innerHTML=`<div class="card"><b>📰 إضافة خبر</b>
+    <input id="nwt" maxlength="70" placeholder="عنوان الخبر"><textarea id="nwb" rows="3" maxlength="220" placeholder="نص الخبر (سطرين كفاية)"></textarea>
+    <select id="nwg"><option value="update">🆕 تحديث</option><option value="event">🎉 فعالية</option><option value="tip">💡 نصيحة</option><option value="news">📢 إعلان</option></select>
+    <select id="nwu"><option value="">من غير رابط</option><option value="/games">الألعاب 🎮</option><option value="/shop">المتجر 🛍️</option><option value="/events">الفعاليات 📅</option><option value="/leaderboard">المتصدرين 🏆</option><option value="/profile">البروفايل 👤</option></select>
+    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="nwp"> 📌 تثبيت في الأول</label>
+    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="nwn"> 🔔 ابعت إشعار بالخبر ده لكل اللاعبين</label>
+    <button class="btn gold" data-a="nwadd">نشر الخبر</button><div id="nws" class="muted" style="margin-top:8px"></div></div>
+  <div class="list">${sn.docs.map(d=>{const x=d.data();return `<div class="item"><div class="g"><span class="tag">${esc(NTAG[x.tag]||x.tag||'خبر')}</span> ${x.pin?'📌 ':''}<b>${esc(x.title)}</b><div class="muted">${esc(x.body||'')} • ${fmtD(x.t)}</div></div><button class="btn sm ghost" data-a="nwdel" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">مفيش أخبار لسه.</p>'}</div>
+  <div class="card" style="margin-top:14px"><b>🏆 تحدي الأسبوع الحالي</b>
+    <p class="muted">${ov?'<b>مخصّص:</b> ':'تلقائي (بيتغيّر كل أسبوع): '}${esc(w.ic)} ${esc(w.t)} — ${w.n} • مكافأة ${w.xp} XP. تقدر تعمل تحدي مخصّص للأسبوع ده (بيتلغي تلقائيًا بعده).</p>
+    <input id="wkt" maxlength="50" placeholder="اسم التحدي (مثال: اكسب 5 جولات في المحقق)"><input id="wkd" maxlength="90" placeholder="وصف قصير (اختياري)">
+    <select id="wkm"><option value="w">انتصارات</option><option value="pl">عدد الألعاب</option><option value="xp">نقاط XP</option><option value="mp">ألعاب جماعية</option><option value="mw">انتصارات جماعية</option><option value="so">ألعاب فردية</option><option value="gs">ألعاب مختلفة</option></select>
+    <select id="wkg"><option value="">أي لعبة</option>${GO}</select>
+    <input id="wkn" type="number" min="1" max="500" placeholder="الهدف (رقم)"><input id="wkx" type="number" min="10" max="500" placeholder="مكافأة XP (لحد 500)">
+    <div class="row"><button class="btn gold" data-a="wkset">حفظ التحدي</button>${ov?'<button class="btn ghost" data-a="wkclr">رجوع للتلقائي</button>':''}</div></div>`}
+ACT.nwadd=async el=>{if(!needAdmin())return;const title=($('#nwt')?.value||'').trim(),body=($('#nwb')?.value||'').trim(),st=$('#nws');if(!title||!body)return toast('اكتب العنوان والنص','bad');
+  const url=$('#nwu')?.value||'',tag=$('#nwg')?.value||'news',pin=!!$('#nwp')?.checked,ntf=!!$('#nwn')?.checked;
+  if(ntf&&!await gzConfirm('هتنشر الخبر وتبعت إشعار لكل اللاعبين. متأكد؟',{icon:'🔔',ok:'انشر وابعت'}))return;
+  el.disabled=true;try{await addDoc(collection(db,'news'),{title:title.slice(0,70),body:body.slice(0,220),tag,url,pin,t:Date.now()});NEWS=null;
+    if(ntf){const r=await bcastAll(title.slice(0,60),body.slice(0,180),url||'/',st);toast('اتنشر واتبعت لـ '+r.sent+' جهاز ✅','ok')}else toast('اتنشر ✅','ok');adminTab('nw')}
+  catch(e){toast('فشل: '+(e.message||''),'bad');el.disabled=false}};
+ACT.nwdel=async el=>{if(!needAdmin())return;if(!await gzConfirm('تمسح الخبر ده؟',{icon:'🗑️',danger:true,ok:'امسح'}))return;await deleteDoc(doc(db,'news',el.dataset.v));NEWS=null;adminTab('nw')};
+ACT.wkset=async()=>{if(!needAdmin())return;const t=($('#wkt')?.value||'').trim(),n=+$('#wkn')?.value,x=+$('#wkx')?.value;if(!t||!(n>0)||!(x>=10))return toast('اكتب الاسم والهدف والمكافأة','bad');
+  const o={wk:DQ.weekKey(),t:t.slice(0,50),d:($('#wkd')?.value||'').trim().slice(0,90),m:$('#wkm').value,g:$('#wkg').value,n:Math.min(500,n|0),xp:Math.min(500,x|0)};
+  await setDoc(doc(db,'config','weekly'),o);WKOV=o;toast('اتحفظ ✅','ok');adminTab('nw')};
+ACT.wkclr=async()=>{if(!needAdmin())return;await deleteDoc(doc(db,'config','weekly'));WKOV={};toast('رجع تلقائي ✅','ok');adminTab('nw')};
+/* أدمن: الإشعارات التلقائية (بيحفظها الـWorker في D1 وبيشغّلها بالـcron) */
+const AUTOS=[['quests','🎯 مهام اليوم الجديدة'],['evening','🔥 تذكير المساء'],['weekStart','🏆 بداية تحدي الأسبوع (السبت)'],['weekEnd','⏳ آخر يوم في التحدي (الجمعة)'],['weekend','🎉 دعوة ويك إند (الخميس)']];
+const hrOpts=(v)=>Array.from({length:24},(_,h)=>`<option value="${h}" ${h===+v?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+async function adminAuto(){const el=$('#aut');if(!el)return;
+  try{const j=await pushAdmin('/auto',{});const c=j.cfg;
+    el.innerHTML=`<b>🤖 الإشعارات التلقائية</b><p class="muted">بتتبعت لوحدها بتوقيت القاهرة، ومش بتتبعت في ساعات الهدوء، وكل نوع مرة واحدة في اليوم بحد أقصى. (محتاج Cron Trigger على الـWorker)</p>
+    ${AUTOS.map(([k,n])=>`<div class="row" style="justify-content:space-between;margin:6px 0"><label><input type="checkbox" data-au="${k}" ${c[k].on?'checked':''}> ${n}</label><span><select data-ah="${k}">${hrOpts(c[k].h)}</select> <button class="btn sm ghost" data-a="autest" data-v="${k}">جرّب عليّا</button></span></div>`).join('')}
+    <div class="row" style="justify-content:space-between;margin:10px 0"><span>🌙 ساعات الهدوء (من / لحد)</span><span><select id="auqf">${hrOpts(c.quiet.from)}</select> <select id="auqt">${hrOpts(c.quiet.to)}</select></span></div>
+    <button class="btn gold" data-a="ausave">حفظ الإعدادات</button><div id="aus" class="muted" style="margin-top:8px"></div>`}
+  catch(e){el.innerHTML='<b>🤖 الإشعارات التلقائية</b><p class="muted">⚠️ محتاجة تحديث الـWorker (النسخة الجديدة فيها /auto). '+esc(e.message||'')+'</p>'}}
+ACT.ausave=async()=>{if(!needAdmin())return;const cfg={quiet:{from:+$('#auqf').value,to:+$('#auqt').value}};
+  AUTOS.forEach(([k])=>{cfg[k]={on:!!document.querySelector(`[data-au="${k}"]`).checked,h:+document.querySelector(`[data-ah="${k}"]`).value}});
+  try{await pushAdmin('/auto',{set:cfg});toast('اتحفظت ✅','ok')}catch(e){toast('فشل: '+(e.message||''),'bad')}};
+ACT.autest=async el=>{if(!needAdmin())return;try{const j=await pushAdmin('/auto',{test:el.dataset.v});toast(j.sent?'اتبعت لأجهزتك 📲':'مفيش جهاز مسجّل لحسابك','ok')}catch(e){toast('فشل: '+(e.message||''),'bad')}};
 /* ---------- أقسام الرئيسية الجديدة ---------- */
 function homeQuick(){let last='';try{last=localStorage.getItem('gz_last')||''}catch{}
   const nm=last==='/quiz'?'جيمر كويز':(SOLO.find(x=>x.href===last)||{}).name;
@@ -1721,14 +1811,15 @@ function viewHome(){
   <div class="qstats">${st.map(([i,t,v])=>`<div class="qs"><i>${i}</i><div><b data-n="${v}">${v}</b><span>${t}</span></div></div>`).join('')}</div>
   ${p.username?'':`<a class="card unw" href="/profile" style="display:block;text-decoration:none;color:inherit;margin-top:14px">⚠️ <b>حط اليوزرنيم بتاعك</b> عشان تضيف أصحاب ويضيفوك — دوس هنا</a>`}
   ${homeQuick()}
+  <div id="hqz" class="hqz"></div>
   <div class="sec"><h2>🔥 مميز النهارده</h2><a class="more" href="/games">كل الألعاب ←</a></div>${homeFeatured()}
   <div id="hdeals"></div>
   <div class="sec" id="games"><h2><span class="ms c-gold">ps_pad</span> العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
   <div class="cols"><div><div class="sec"><h2>🔴 غرف مفتوحة</h2></div><div id="rooms" class="list"></div>
   <div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div>
   <div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div></div>
-  <div id="hmore"></div>`;
-  uiFx();homeDeals();homeExtras();
+  <div id="hnews"></div><div id="hmore"></div>`;
+  uiFx();homeDeals();homeExtras();renderQuests();loadWk();homeNews();
   roomsLive($('#rooms'));
   getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar,u.eq&&u.eq.frame)} ${NM(u.name,u)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
   getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
@@ -2676,7 +2767,7 @@ let AT='st',ADR=null,ADU={},ADRM={};
 function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
-  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش']]]];
+  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش']]]];
   view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
   admCount();adminTab(AT)}
 /* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
@@ -2700,6 +2791,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
     box.innerHTML=`<div class="card"><b>إضافة لغز "خمّن اللعبة"</b><input id="pa" placeholder="اسم اللعبة (الإجابة)"><input id="pal" placeholder="أسماء بديلة مفصولة بفاصلة (اختياري)"><input id="pi" dir="ltr" placeholder="رابط صورة مباشر (اختياري)"><input id="pe" placeholder="أو إيموجي بدل الصورة (اختياري)"><select id="pl"><option value="1">مستوى 1 (سهل)</option><option value="2">مستوى 2</option><option value="3">مستوى 3</option><option value="4">مستوى 4</option><option value="5">مستوى 5 (صعب)</option></select><button class="btn" data-a="addp">➕ إضافة</button></div>
     <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><span style="font-size:24px">${esc(x.emoji||'🖼️')}</span><div class="g">${esc(x.answer)} <span class="tag">Lv ${x.level}</span></div><button class="btn sm ghost" data-a="del" data-c="puzzles" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش ألغاز مضافة (فيه 10 افتراضية)</p>'}</div>`}
   if(t==='sh'){await adminShop(box)}
+  if(t==='nw'){await adminNews(box)}
   if(t==='nt'){await adminPush(box)}
   if(t==='st'){await adminStats(box)}
   if(t==='xp'){await adminXp(box)}

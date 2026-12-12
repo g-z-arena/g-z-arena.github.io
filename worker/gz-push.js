@@ -6,6 +6,9 @@
      /notify      {type, to, rid?}             friend_request | friend_accept | invite
      /stats       (أدمن بس)                    عدد الأجهزة واللاعبين
      /broadcast   {title, body, url, uid?, cursor?}  (أدمن بس) إشعار لكل اللاعبين أو للاعب واحد، على دفعات
+     /auto        {} → إعدادات الإشعارات التلقائية • {set:cfg} حفظ • {test:'quests'} تجربة على أجهزة الأدمن (أدمن بس)
+   الإشعارات التلقائية: لازم تضيف Cron Trigger للـWorker (Settings → Triggers → Cron: * * * * *). كل دقيقة بيشوف الجدول وبيبعت دفعة من أي حملة شغّالة.
+   لو الخطة مدفوعة (حد subrequests أعلى) ضيف متغيّر BATCH_SIZE (مثلًا 500) عشان الحملات تخلص أسرع.
    الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
 
 const ORIGINS = ['https://g-z-arena.github.io', 'https://localhost', 'http://localhost'];
@@ -13,6 +16,7 @@ const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', mem
 const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore';
 const MAX_TOKENS_PER_USER = 10;
 const BATCH = 30; /* حد الـ subrequests في الخطة المجانية = 50 لكل طلب */
+const batchSize = env => Math.max(10, Math.min(900, +env.BATCH_SIZE || BATCH));
 
 const cors = req => {
   const o = req.headers.get('Origin');
@@ -92,6 +96,8 @@ async function ensureDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS tokens(uid TEXT, token TEXT PRIMARY KEY, updated INTEGER)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_tokens_uid ON tokens(uid)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS notif_log(k TEXT PRIMARY KEY, t INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS camp(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, url TEXT, cur TEXT, status TEXT, sent INTEGER DEFAULT 0, created INTEGER)'),
   ]);
   READY = true;
 }
@@ -114,6 +120,85 @@ async function sendFcm(env, token, n) {
   if (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(t)) await env.DB.prepare('DELETE FROM tokens WHERE token=?').bind(token).run();
   console.log('fcm fail', r.status, t.slice(0, 200));
   return false;
+}
+
+
+/* ---------- الإشعارات التلقائية ---------- */
+const AUTO_DEF = {
+  quiet: {from: 23, to: 9},          /* ساعات الهدوء (توقيت القاهرة): مفيش إشعار تلقائي */
+  quests: {on: true, h: 11},         /* مهام اليوم الجديدة */
+  evening: {on: true, h: 20},        /* تذكير المساء */
+  weekStart: {on: true, h: 13},      /* السبت: تحدي الأسبوع الجديد */
+  weekEnd: {on: true, h: 18},        /* الجمعة: آخر يوم */
+  weekend: {on: false, h: 19},       /* الخميس: دعوة ويك إند */
+};
+const AUTO_MSG = {
+  quests: {url: '/', list: [
+    ['🎯 مهام النهارده جاهزة', '3 مهام جديدة وXP مستنيك — ابدأ بأسهلها'],
+    ['🎯 يوم جديد ومهام جديدة', 'خلّصهم كلهم واستلم المكافآت'],
+    ['⚡ مهامك اتجددت', 'العب كام جولة وخد XP إضافي']]},
+  evening: {url: '/', list: [
+    ['🔥 لسه عندك مهام النهارده', 'استلم XP قبل ما تتجدد'],
+    ['🎮 وقت اللعب', 'ادخل غرفة مع صحابك أو خلّص مهامك'],
+    ['🏆 دقايق بس', 'كمّل مهامك وتحدي الأسبوع النهارده']]},
+  weekStart: {url: '/', list: [['🏆 تحدي الأسبوع الجديد بدأ', 'افتح الرئيسية وشوف التحدي ومكافأته']]},
+  weekEnd: {url: '/', list: [['⏳ آخر يوم في تحدي الأسبوع', 'كمّل تحديك واستلم المكافأة قبل ما يتجدد']]},
+  weekend: {url: '/games', list: [['🎉 ويك إند الألعاب', 'ادخل غرفة مع صحابك دلوقتي']]},
+};
+const mergeAuto = o => {
+  const c = JSON.parse(JSON.stringify(AUTO_DEF)), hr = v => Math.max(0, Math.min(23, v | 0));
+  if (o && typeof o === 'object') {
+    for (const k of Object.keys(AUTO_DEF)) {
+      if (!o[k]) continue;
+      if (k === 'quiet') { c.quiet = {from: hr(o.quiet.from), to: hr(o.quiet.to)}; continue; }
+      c[k] = {on: !!o[k].on, h: hr(o[k].h)};
+    }
+  }
+  return c;
+};
+const getAuto = async env => {
+  const r = await env.DB.prepare("SELECT v FROM kv WHERE k='auto'").first();
+  try { return mergeAuto(r && JSON.parse(r.v)); } catch { return mergeAuto(null); }
+};
+/* توقيت القاهرة (بيراعي التوقيت الصيفي) */
+const cairoNow = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: 'Africa/Cairo', hour: '2-digit', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour12: false}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {h: (+p.hour) % 24, wd: p.weekday, day: p.year + p.month + p.day};
+};
+const inQuiet = (h, q) => q.from === q.to ? false : (q.from < q.to ? (h >= q.from && h < q.to) : (h >= q.from || h < q.to));
+const WD = {quests: null, evening: null, weekStart: 'Sat', weekEnd: 'Fri', weekend: 'Thu'};
+const pickMsg = (name, day) => { const l = AUTO_MSG[name].list; return l[(+day.slice(-4) + name.length) % l.length]; };
+
+async function startCampaign(env, name, extra) {
+  const [title, body] = pickMsg(name, extra.day);
+  await env.DB.prepare("INSERT INTO camp(title,body,url,cur,status,created) VALUES(?1,?2,?3,'','run',?4)").bind(title, body, AUTO_MSG[name].url, Date.now()).run();
+}
+/* بيجدول اللي وقته جه: كل نوع مرة في اليوم، ومش في ساعات الهدوء، وبحد أقصى 2 إشعار تلقائي في اليوم */
+async function scheduleAuto(env) {
+  const cfg = await getAuto(env), t = cairoNow();
+  if (inQuiet(t.h, cfg.quiet)) return;
+  for (const name of Object.keys(WD)) {
+    const c = cfg[name];
+    if (!c.on || c.h !== t.h || (WD[name] && WD[name] !== t.wd)) continue;
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM notif_log WHERE k LIKE ?1").bind('auto:' + t.day + ':%').first();
+    if ((cnt && cnt.n) >= 2) return;
+    const ins = await env.DB.prepare('INSERT OR IGNORE INTO notif_log(k,t) VALUES(?1,?2)').bind('auto:' + t.day + ':' + name, Date.now()).run();
+    if (ins.meta.changes) await startCampaign(env, name, {day: t.day});
+  }
+}
+/* بيبعت دفعة من أقدم حملة شغّالة */
+async function runCampaign(env) {
+  const c = await env.DB.prepare("SELECT * FROM camp WHERE status='run' ORDER BY id LIMIT 1").first();
+  if (!c) return;
+  if (Date.now() - c.created > 6 * 3600e3) { await env.DB.prepare("UPDATE camp SET status='expired' WHERE id=?").bind(c.id).run(); return; }
+  const size = batchSize(env);
+  const rows = (await env.DB.prepare('SELECT token FROM tokens WHERE token > ?1 ORDER BY token LIMIT ?2').bind(c.cur || '', size).all()).results || [];
+  const n = {type: 'auto', title: c.title, body: c.body, url: c.url, tag: 'a' + c.id};
+  let sent = 0;
+  await Promise.all(rows.map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
+  const done = rows.length < size;
+  await env.DB.prepare('UPDATE camp SET cur=?1, sent=sent+?2, status=?3 WHERE id=?4').bind(rows.length ? rows[rows.length - 1].token : c.cur, sent, done ? 'done' : 'run', c.id).run();
+  if (done) await env.DB.prepare('DELETE FROM camp WHERE created < ?').bind(Date.now() - 7 * 864e5).run();
 }
 
 const clean = (s, n = 40) => String(s || 'لاعب').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
@@ -140,6 +225,12 @@ async function buildNotification(env, from, type, to, rid) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      try { await ensureDb(env); await scheduleAuto(env); await runCampaign(env); }
+      catch (e) { console.log('cron error', e && e.message); }
+    })());
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors(req)});
@@ -179,6 +270,26 @@ export default {
         let sent = 0;
         await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
         return json(req, {ok: true, sent});
+      }
+
+      if (url.pathname === '/auto') {
+        if (!env.ADMIN_EMAIL) return json(req, {error: 'ADMIN_EMAIL مش متضبط'}, 500);
+        if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+        if (b.set) {
+          const cfg = mergeAuto(b.set);
+          await env.DB.prepare("INSERT INTO kv(k,v) VALUES('auto',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(JSON.stringify(cfg)).run();
+          return json(req, {ok: true, cfg});
+        }
+        if (b.test) {
+          const name = String(b.test);
+          if (!AUTO_MSG[name]) return json(req, {error: 'name'}, 400);
+          const [title, body] = pickMsg(name, cairoNow().day);
+          const {results} = await env.DB.prepare('SELECT token FROM tokens WHERE uid=?').bind(uid).all();
+          let sent = 0;
+          await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, {type: 'auto', title, body, url: AUTO_MSG[name].url, tag: 't' + Date.now()})) sent++; }));
+          return json(req, {ok: true, sent});
+        }
+        return json(req, {ok: true, cfg: await getAuto(env)});
       }
 
       if (url.pathname === '/stats' || url.pathname === '/broadcast') {

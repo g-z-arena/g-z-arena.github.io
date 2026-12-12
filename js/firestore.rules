@@ -51,7 +51,34 @@ service cloud.firestore {
         && (a.get('games', {}) == b.get('games', {}) || gamesOk())
         && (a.get('monthly', {}) == b.get('monthly', {}) || monthOk())
         // اليوزرنيم: بيتحط مرة واحدة بس (لما يكون فاضي) ولازم يتسجّل في usernames لنفس اللاعب
-        && usernameOk();
+        && usernameOk()
+        // مهام اليوم وتحدي الأسبوع: ختم الاستلام (qc) — استلام واحد بس في التحديث، بمفتاح اليوم/الأسبوع الحالي، والـXP ليه سقف
+        && qcOk();
+    }
+
+    // مفاتيح الاستلام: d<YYYYMMDD UTC>_0..2 لمهام اليوم، و w<رقم الأسبوع> لتحدي الأسبوع (الأسبوع بيبدأ السبت 00:00 UTC).
+    // مفتاح النهارده ماينفعش يتعدّل/يتشال بعد ما يتكتب، وقيمته true بس، ومفتاح جديد واحد في كل تحديث، وسقف XP للتحديث ده 500.
+    // مفاتيح الأيام القديمة تقدر تتشال (تنضيف).
+    function qcOk() {
+      let a = request.resource.data.get('qc', {});
+      let b = resource.data.get('qc', {});
+      let t = request.time;
+      let dk = 'd' + string(t.year() * 10000 + t.month() * 100 + t.day()) + '_';
+      let wk = 'w' + string(int((t.toMillis() - 172800000) / 604800000));
+      let ks = [dk + '0', dk + '1', dk + '2', wk];
+      let dx = request.resource.data.get('xp', 0) - resource.data.get('xp', 0);
+      return a == b
+        || (a is map && b is map
+            && a.diff(b).affectedKeys().hasOnly(ks.concat(b.keys()))
+            && (!(ks[0] in b) || (ks[0] in a && a[ks[0]] == true))
+            && (!(ks[1] in b) || (ks[1] in a && a[ks[1]] == true))
+            && (!(ks[2] in b) || (ks[2] in a && a[ks[2]] == true))
+            && (!(ks[3] in b) || (ks[3] in a && a[ks[3]] == true))
+            && a.get(ks[0], true) == true && a.get(ks[1], true) == true
+            && a.get(ks[2], true) == true && a.get(ks[3], true) == true
+            && ((ks[0] in a && !(ks[0] in b) ? 1 : 0) + (ks[1] in a && !(ks[1] in b) ? 1 : 0)
+                + (ks[2] in a && !(ks[2] in b) ? 1 : 0) + (ks[3] in a && !(ks[3] in b) ? 1 : 0)) <= 1
+            && dx <= 500);
     }
 
     function unameRe(u) { return u is string && u.matches('^[a-z0-9_]{3,16}$'); }
@@ -387,6 +414,12 @@ service cloud.firestore {
           && request.resource.data.t == request.time;
         allow update, delete: if isAdmin();
       }
+    }
+
+    // أخبار الموقع (الأدمن بس بيكتب)
+    match /news/{id} {
+      allow read: if signed();
+      allow create, update, delete: if isAdmin();
     }
 
     match /events/{id} {

@@ -199,6 +199,8 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - Polished header (gradient accent line, active-page indicator), a responsive footer with **Sponsor Us 💜**, **Star us on GitHub ⭐**, and **Download App 📲** actions, plus a floating back-to-top button.
 - Footer download always points to the latest published Android APK release; administrators can monitor release download counts in the statistics dashboard.
 - Centered footer attribution linking to the project developer.
+- **Daily quests, weekly challenge & news** (home page): 3 daily quests (easy/medium/hard → 25/50/100 XP) and a weekly challenge (250–450 XP) are generated deterministically from the date (`js/daily.js`); progress is tracked on the device after each finished round, and **claiming** writes a stamp to `users.qc` (guarded by `qcOk()` in `firestore.rules`: one new key per update, only today's/this week's keys, XP capped at 500). Days roll over at 00:00 UTC, weeks start Saturday 00:00 UTC. Admins can override the weekly challenge and publish **news** (optionally with a push notification) from **Admin → News**.
+- **Automatic notifications** (`worker/gz-push.js`): with a Cron Trigger (`* * * * *`) the Worker schedules Cairo-time campaigns — new daily quests, evening reminder, weekly-challenge start (Sat) / last day (Fri), optional weekend invite (Thu) — respecting quiet hours and a max of 2 automatic notifications per day, and sends them in batches (set `BATCH_SIZE` on a paid plan). Toggles and hours are managed from **Admin → Notifications**.
 - **Zen — the site assistant** (`js/zen.js`): a floating two-colour (purple + yellow) bot icon (drawn in SVG) on the right edge, level with the back-to-top arrow, opens a chat with *Zen*, GZ Arena's mascot. It starts with suggested questions and answers about the games, XP/GZ, shop, rooms, the app and the site owner from a built-in Arabic knowledge base, with fuzzy matching for free-typed questions. Hidden inside games/rooms. An optional AI endpoint can be plugged in later via `initZen({ai:url})` for questions outside the knowledge base.
 - Bottom navigation on mobile with consistent icons and a per-icon animation (respects *reduced motion*).
 - The admin link lives in the admin's own profile page instead of the public header.
@@ -311,6 +313,7 @@ g-z-arena.github.io/
 │
 ├── js/
 │   ├── icons.js          # in-code SVG icon set (auto-replaces <span class="ms">name</span>)
+│   ├── daily.js          # daily quests + weekly challenge logic
 │   ├── zen.js            # Zen assistant (floating icon, chat UI, knowledge base)
 │   ├── frames-art.js     # premium anime/action avatar frames (SVG generated in code)
 │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
