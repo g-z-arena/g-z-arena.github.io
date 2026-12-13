@@ -205,10 +205,11 @@ public class LanHub {
             if (k.equals("h")) isHost = v.equals("1");
         }
         if (cid == null || cid.isEmpty() || cid.equals("H") || cid.equals("*")) cid = "c" + Long.toString(System.nanoTime() % 100000000L, 36);
-        Client me = new Client(cid, s, out);
+        try { s.setKeepAlive(true); s.setSoTimeout(90000); } catch (Exception ignored) {}
+        Client me = new Client(cid, s, out, pool);
         Client old = clients.put(cid, me);
         if (old != null) old.close();
-        if (isHost) hostId = cid;
+        if (isHost) { hostId = cid; broadcast(me, "!|{\"hup\":1}"); }
         Client host = hostId == null ? null : clients.get(hostId);
         if (host != null && host != me) host.send("!|{\"j\":\"" + cid + "\"}");
         if (isHost) me.send("!|{\"host\":1,\"peers\":" + peersJson(cid) + "}");
@@ -256,6 +257,7 @@ public class LanHub {
     }
 
     private void route(Client from, String msg) {
+        if (msg.startsWith("|")) { from.send("!|{\"pg\":1}"); return; } /* نبض الاتصال */
         int i = msg.indexOf('|');
         if (i <= 0) return;
         String to = msg.substring(0, i), payload = msg.substring(i + 1), out = from.id + "|" + payload;
@@ -288,9 +290,17 @@ public class LanHub {
 
     private static class Client {
         final String id; final Socket socket; final OutputStream out; volatile boolean dead;
-        Client(String id, Socket s, OutputStream o) { this.id = id; socket = s; out = o; }
+        /* قايمة إرسال لكل لاعب + thread كتابة مستقل: جهاز نايم أو بطيء ما يوقّفش الباقيين */
+        private final LinkedBlockingQueue<byte[]> q = new LinkedBlockingQueue<>(3000);
+        Client(String id, Socket s, OutputStream o, ExecutorService pool) {
+            this.id = id; socket = s; out = o;
+            pool.execute(new Runnable() { public void run() {
+                try { while (!dead) { byte[] f = q.poll(1, TimeUnit.SECONDS); if (f == null) continue; out.write(f); if (q.isEmpty()) out.flush(); } }
+                catch (Exception e) { close(); }
+            } });
+        }
         void send(String text) { try { sendFrame(0x1, text.getBytes("UTF-8")); } catch (IOException e) { close(); } }
-        synchronized void sendFrame(int op, byte[] p) throws IOException {
+        void sendFrame(int op, byte[] p) throws IOException {
             if (dead) return;
             ByteArrayOutputStream f = new ByteArrayOutputStream(p.length + 10);
             f.write(0x80 | op);
@@ -298,7 +308,7 @@ public class LanHub {
             else if (p.length < 65536) { f.write(126); f.write(p.length >> 8); f.write(p.length & 0xff); }
             else { f.write(127); for (int i = 7; i >= 0; i--) f.write((int) (((long) p.length >> (8 * i)) & 0xff)); }
             f.write(p);
-            out.write(f.toByteArray()); out.flush();
+            if (!q.offer(f.toByteArray())) close(); /* القايمة اتملت = الجهاز مش بيستقبل */
         }
         void close() { dead = true; try { socket.close(); } catch (IOException ignored) {} }
     }

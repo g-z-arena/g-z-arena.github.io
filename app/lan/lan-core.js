@@ -20,7 +20,7 @@ export const store = {
 
 /* ---------- الاتصال بالسيرفر ---------- */
 const handlers = new Set(), openers = new Set();
-let ws = null, up = false, tries = 0, queue = [], closedByUs = false;
+let ws = null, up = false, tries = 0, queue = [], closedByUs = false, lastRx = 0, hbT = 0;
 export const isUp = () => up;
 export function onMessage(fn) { handlers.add(fn); return () => handlers.delete(fn) }
 export function onOpen(fn) { openers.add(fn); if (up) try { fn() } catch {} return () => openers.delete(fn) }
@@ -32,16 +32,28 @@ function connect() {
   const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?cid=' + encodeURIComponent(CID) + (IS_HOST ? '&h=1' : '');
   let w; try { w = new WebSocket(url) } catch { setTimeout(connect, 1500); return }
   ws = w;
-  w.onopen = () => { up = true; tries = 0; const q = queue; queue = []; openers.forEach(f => { try { f() } catch (e) { console.error(e) } }); q.forEach(m => w.send(m)); chip() };
+  w.onopen = () => { up = true; tries = 0; lastRx = Date.now(); clearInterval(hbT); hbT = setInterval(beat, 8000); const q = queue; queue = []; openers.forEach(f => { try { f() } catch (e) { console.error(e) } }); q.forEach(m => w.send(m)); chip() };
   w.onmessage = e => {
+    lastRx = Date.now();
     const s = String(e.data), i = s.indexOf('|'); if (i < 0) return;
     let o; try { o = JSON.parse(s.slice(i + 1)) } catch { return }
     const from = s.slice(0, i);
     handlers.forEach(f => { try { f(from, o) } catch (er) { console.error(er) } });
   };
-  w.onclose = () => { up = false; chip(); if (!closedByUs) setTimeout(connect, Math.min(4000, 400 * ++tries)) };
+  w.onclose = () => { if (ws !== w) return; up = false; clearInterval(hbT); chip(); if (!closedByUs) setTimeout(connect, Math.min(4000, 400 * ++tries)) };
   w.onerror = () => { try { w.close() } catch {} };
 }
+/* نبض: لو السيرفر ما ردّش 25 ثانية نعتبر الاتصال ميت ونعيد الاتصال (الموبايل لما ينام بيسيب WebSocket ميت من غير ما يقول) */
+function beat() {
+  if (!ws || ws.readyState !== 1) return;
+  if (Date.now() - lastRx > 25000) { try { ws.close() } catch {} up = false; setTimeout(() => { if (!up) connect() }, 50); return }
+  try { ws.send('|') } catch {}
+}
+function wake() { if (closedByUs) return; if (!ws || ws.readyState > 1) { tries = 0; connect() } else if (ws.readyState === 1 && Date.now() - lastRx > 20000) beat() }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake() });
+addEventListener('online', wake); addEventListener('focus', wake); addEventListener('pageshow', wake);
+/* الهوست: ما نخليش الشاشة تنام */
+if (IS_HOST) { const lock = async () => { try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request('screen') } catch {} }; lock(); document.addEventListener('visibilitychange', lock) }
 connect();
 
 /* ---------- شريط الوضع المحلي ---------- */

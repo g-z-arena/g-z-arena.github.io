@@ -44,7 +44,7 @@ const mf = 'android/app/src/main/AndroidManifest.xml';
 let m = fs.readFileSync(mf, 'utf8');
 /* HTTP/WS على الشبكة المحلية (127.0.0.1 والهوتسبوت) محتاج السماح بـcleartext */
 if (!/usesCleartextTraffic/.test(m)) m = m.replace('<application', '<application android:usesCleartextTraffic="true"');
-for (const perm of ['ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'INTERNET', 'REQUEST_INSTALL_PACKAGES']) {
+for (const perm of ['ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'INTERNET', 'WAKE_LOCK', 'REQUEST_INSTALL_PACKAGES']) {
   if (!m.includes('android.permission.' + perm)) m = m.replace('</manifest>', `    <uses-permission android:name="android.permission.${perm}" />\n</manifest>`);
 }
 fs.writeFileSync(mf, m);

@@ -1274,7 +1274,7 @@ const SOLO=[{href:'/quiz',icon:'🧠',name:'جيمر كويز',desc:'240+ سؤا
 const ERR={'auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/user-not-found':'الحساب مش موجود','auth/wrong-password':'الباسورد غلط','auth/email-already-in-use':'الإيميل ده مسجل قبل كده','auth/weak-password':'الباسورد ضعيف (6 حروف على الأقل)','auth/invalid-email':'الإيميل مش صحيح','auth/network-request-failed':'مشكلة في النت','auth/too-many-requests':'محاولات كتير، استنى شوية'};
 
 /* ---------- وضع الأوفلاين (التطبيق + الموقع) ---------- */
-const NET={on:navigator.onLine!==false};
+const NET={on:window.__GZLAN?true:navigator.onLine!==false}; /* الشبكة المحلية: السيرفر قدّامنا حتى لو مفيش إنترنت */
 const OFF_OK=new Set(['home','games','play','quiz']); /* صفحات شغالة من غير نت */
 const OFFQ='gz_offq';
 const GUESTP=()=>({name:'ضيف',avatar:'😎',xp:0,wins:0,played:0,spyWins:0,badges:[],scores:{},games:{},guest:true});
@@ -1284,7 +1284,7 @@ function offBar(){let b=document.getElementById('offb');
   if(NET.on){b&&b.remove();return}
   if(!b){b=document.createElement('div');b.id='offb';document.body.prepend(b)}
   b.innerHTML='<span class="ms">cloud_off</span> أنت أوفلاين — متاح: الألعاب الفردية والشطرنج على نفس الجهاز'}
-function netChange(on){if(NET.on===on)return;NET.on=on;offBar();
+function netChange(on){if(window.__GZLAN||NET.on===on)return;NET.on=on;offBar();
   if(on){toast('🌐 رجع النت','ok');syncOffQ();
     if(S.guest||S.off){RELOAD_NEXT=true;const pg=location.pathname.split('/')[1]||'';if(!['play','quiz'].includes(pg))location.reload()}}
   else toast('📴 النت قطع — اللعب الفردي لسه شغال','bad')}

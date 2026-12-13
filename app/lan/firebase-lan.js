@@ -165,10 +165,12 @@ if (IS_HOST) {
 }
 onMessage((from, m) => {
   if (m.r && pend.has(m.r)) { const p = pend.get(m.r); pend.delete(m.r); m.err ? p.rej(m.err) : p.res(m.res) }
-  else if (m.s && mySubs.has(m.s)) { const s = mySubs.get(m.s); try { s.cb(m.r) } catch (e) { console.error(e) } }
-  else if (from === '!' && m.l && !IS_HOST) { /* الهوست قطع */ }
+  else if (m.s && mySubs.has(m.s)) { const s = mySubs.get(m.s); s.got = 1; try { s.cb(m.r) } catch (e) { console.error(e) } }
+  else if (from === '!' && !IS_HOST && (m.hup || m.host)) { mySubs.forEach((s, id) => send('H', {sub: id, spec: s.spec})) } /* الهوست رجع/اتفتح: نعيد كل الاشتراكات */
 });
-onOpen(() => { if (!IS_HOST) mySubs.forEach((s, id) => send('H', {sub: id, spec: s.spec})) }); /* إعادة الاشتراك بعد انقطاع */
+onOpen(() => { if (!IS_HOST) mySubs.forEach((s, id) => send('H', {sub: id, spec: s.spec})) });
+/* اشتراك ماجاش له رد (الهوست كان لسه مش متصل): نعيد المحاولة كل 2 ثانية لحد ما يرد */
+if (!IS_HOST) setInterval(() => mySubs.forEach((s, id) => { if (!s.got) send('H', {sub: id, spec: s.spec}) }), 2000); /* إعادة الاشتراك بعد انقطاع */
 
 const B = {
   async get(path) { return shared(path) && !IS_HOST ? rpc('get', {path}) : (shared(path) ? hostStore : local).get(path) },
@@ -181,7 +183,7 @@ const B = {
   },
   sub(spec, cb) {
     if (shared(spec.path) && !IS_HOST) {
-      const id = 's' + (++rpcN) + Math.random().toString(36).slice(2, 6); mySubs.set(id, {spec, cb}); send('H', {sub: id, spec});
+      const id = 's' + (++rpcN) + Math.random().toString(36).slice(2, 6); mySubs.set(id, {spec, cb, got: 0}); send('H', {sub: id, spec});
       return () => { mySubs.delete(id); send('H', {unsub: id}) };
     }
     return (shared(spec.path) ? hostStore : local).subscribe(spec, cb);

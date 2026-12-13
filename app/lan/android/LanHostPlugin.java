@@ -14,6 +14,9 @@ import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import android.os.PowerManager;
+import android.net.wifi.WifiManager;
+import android.view.WindowManager;
 
 /** جسر Capacitor لسيرفر الشبكة المحلية (LanHub). الأسماء على JS: window.Capacitor.Plugins.LanHost */
 @CapacitorPlugin(name = "LanHost")
@@ -47,6 +50,29 @@ public class LanHostPlugin extends Plugin {
         return o;
     }
 
+    private PowerManager.WakeLock wl;
+    private WifiManager.WifiLock wfl;
+    /* الهوست لازم يفضل صاحي (الشاشة + المعالج + الواي فاي) وإلا أندرويد بيجمّد الصفحة والسيرفر وكل اللاعبين بيتفرجوا */
+    private void keepAwake(final boolean on) {
+        try {
+            getActivity().runOnUiThread(new Runnable() { public void run() {
+                try {
+                    if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } catch (Exception ignored) {}
+            } });
+            if (on) {
+                if (wl == null) { PowerManager pm = (PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE); wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gzarena:lan"); wl.setReferenceCounted(false); }
+                if (!wl.isHeld()) wl.acquire();
+                if (wfl == null) { WifiManager wm = (WifiManager) getContext().getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE); if (wm != null) { wfl = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "gzarena:lan"); wfl.setReferenceCounted(false); } }
+                if (wfl != null && !wfl.isHeld()) wfl.acquire();
+            } else {
+                if (wl != null && wl.isHeld()) wl.release();
+                if (wfl != null && wfl.isHeld()) wfl.release();
+            }
+        } catch (Exception ignored) {}
+    }
+
     @PluginMethod
     public void start(PluginCall call) {
         try {
@@ -59,6 +85,7 @@ public class LanHostPlugin extends Plugin {
                     }
                 });
                 hub.start();
+                keepAwake(true);
             }
             hub.setIps(localIps());
             call.resolve(info(true));
@@ -75,6 +102,7 @@ public class LanHostPlugin extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) {
         if (hub != null) { hub.stop(); hub = null; }
+        keepAwake(false);
         call.resolve(info(false));
     }
 }
