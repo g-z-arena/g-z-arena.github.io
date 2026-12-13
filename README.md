@@ -319,7 +319,7 @@ g-z-arena.github.io/
 │   ├── zen.js            # Zen assistant (floating icon, chat UI, knowledge base)
 │   ├── frames-art.js     # premium anime/action avatar frames (SVG generated in code)
 │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
-│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, race, slice, reaction, typing, zero, impostor, detective
+│   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, race, slice, run, reaction, typing, zero, impostor, detective
 │
 └── assets/
     ├── banners/          # one banner per game (webp)
@@ -453,6 +453,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ## 🆕 Recent updates
 
 - **Solo games**: 🏎️ Street Race (`js/games/race.js`) and 🍉 Fruit Slice (`js/games/slice.js`, cartoon sprites from Noto Emoji, Apache 2.0, in `assets/games/fruits.png`). Score caps live in `js/firestore.rules` (race ≤ 8000, slice ≤ 2500). A floating 🏠 button leaves any solo game.
+- **City Escape** (`js/games/run.js`): 🏃 side-scrolling parkour with 6 levels (rooftops at dawn, neon night, office corridors, factory, metro tunnel, command tower). Auto-run, jump / double-jump, slide, wall-run, ledge grab, pipe swinging and a security squad chasing the player. All art is drawn in canvas; levels are generated from a fixed seed per level. On-screen icon buttons (jump / slide / grab) plus keyboard (Space/↑, ↓, Shift). Level unlocks and stars are kept in `localStorage` (`gz_run_p`); the leaderboard score is the sum of each level's best (cap 20000 in `js/firestore.rules`). Banner: `tools/gen_banner_run.py`.
 - **Profile & economy**: XP and GZ shown everywhere are the *current balance* (level and ranking still use lifetime XP); big numbers are compact (`4.58K`, `2M`). The shared player card matches the on-screen card (tier colours, progress ring, responsive stat boxes).
 - **Leaderboard**: a single general ranking replaced the per-game tabs.
 - **Zen assistant**: blue bot icon, expanded knowledge base (new games, frames, quests, news, notifications, settings).
