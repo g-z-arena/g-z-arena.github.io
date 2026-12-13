@@ -2776,30 +2776,58 @@ const loadImg=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i
 async function drawCard(p){
   try{await Promise.all([document.fonts.load('800 60px Changa'),document.fonts.load('700 36px Cairo')])}catch{}
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0b1140');bg.addColorStop(.55,'#2a1170');bg.addColorStop(1,'#070a1c');x.fillStyle=bg;x.fillRect(0,0,W,H);
-  const glow=(cx,cy,r,col)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W,H)};
-  glow(900,150,520,'rgba(139,61,255,.45)');glow(120,1250,520,'rgba(47,123,255,.35)');
-  rr(x,40,40,W-80,H-80,56);x.lineWidth=6;x.strokeStyle='#ffb400';x.stroke();
-  x.fillStyle='#ffb400';x.font='800 54px Changa,Cairo,sans-serif';x.fillText('GZ ARENA',W/2,130);
-  x.fillStyle='#97a0d0';x.font='700 28px Cairo,sans-serif';x.fillText('P L A Y E R   C A R D',W/2,185);
-  const fri0=FRX(p.eq&&p.eq.frame),rc=fri0&&fri0.type==='frame'?cssC(fri0.c1):'#ffb400';x.beginPath();x.arc(W/2,400,150,0,7);x.fillStyle='#111838';x.fill();x.lineWidth=8;x.strokeStyle=rc;x.stroke();
+  const FC='Changa,Cairo,sans-serif',FA='Cairo,sans-serif',EM='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  /* بيصغّر الخط لحد ما النص يتّسع في العرض المسموح (عشان الأرقام الكبيرة ما تطلعش برّه المستطيل) */
+  const fit=(t,w,weight,px,min,fam)=>{let s=px;x.font=weight+' '+s+'px '+fam;while(s>min&&x.measureText(t).width>w){s-=2;x.font=weight+' '+s+'px '+fam}return s};
+  const l=lvl(p.xp),pcT=l>=50?['#ff4d9a','#ffb400']:l>=30?['#c18bff','#4f6cff']:l>=15?['#2f7bff','#00e5ff']:l>=5?['#00e5ff','#2ee59d']:['#c8d0e0','#8d97b0'],pc1=pcT[0],pc2=pcT[1];
+  const bg=x.createLinearGradient(0,0,W*.55,H);bg.addColorStop(0,'#0d1450');bg.addColorStop(.52,'#26105f');bg.addColorStop(1,'#070a1c');x.fillStyle=bg;rr(x,0,0,W,H,0);x.fill();
+  const glow=(cx,cy,r,col,a)=>{x.save();x.globalAlpha=a;const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W,H);x.restore()};
+  glow(930,140,560,pc1,.42);glow(110,1260,520,'#2f7bff',.32);glow(W/2,420,420,pc2,.16);
+  x.save();x.lineWidth=1.5;for(let g=0;g<=W;g+=44){x.globalAlpha=Math.max(0,.1*(1-g/W*.2));x.strokeStyle='#fff';x.beginPath();x.moveTo(g,0);x.lineTo(g,H*.56);x.stroke()}
+  for(let g=0;g<=H*.56;g+=44){x.globalAlpha=.1*(1-g/(H*.56));x.beginPath();x.moveTo(0,g);x.lineTo(W,g);x.stroke()}x.restore();
+  const bd=x.createLinearGradient(0,0,W,H);bd.addColorStop(0,pc1);bd.addColorStop(.35,'rgba(255,255,255,0)');bd.addColorStop(.65,pc2);bd.addColorStop(1,pc1);
+  x.lineWidth=7;x.strokeStyle=bd;rr(x,36,36,W-72,H-72,64);x.stroke();
+  /* الهيدر */
+  x.textAlign='right';const bg2=x.createLinearGradient(W-300,0,W-90,0);bg2.addColorStop(0,pc2);bg2.addColorStop(1,pc1);x.fillStyle=bg2;x.font='800 52px '+FC;x.fillText('GZ ARENA',W-96,120);
+  x.textAlign='left';x.fillStyle='#97a0d0';x.font='700 26px '+FA;x.fillText('P L A Y E R   C A R D',96,120);x.textAlign='center';
+  /* الأفاتار + حلقة التقدّم */
+  const AX=W/2,AY=360,AR=132,b0=lvlBase(l),n0=lvlBase(l+1),pr=Math.max(0,Math.min(1,((p.xp||0)-b0)/Math.max(1,n0-b0)));
+  x.lineCap='round';x.lineWidth=12;x.strokeStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(AX,AY,AR+26,0,Math.PI*2);x.stroke();
+  if(pr>0){x.save();x.shadowColor=pc1;x.shadowBlur=26;x.strokeStyle=pc1;x.beginPath();x.arc(AX,AY,AR+26,-Math.PI/2,-Math.PI/2+Math.PI*2*pr);x.stroke();x.restore()}
+  const fri0=FRX(p.eq&&p.eq.frame),rc=fri0&&fri0.type==='frame'?cssC(fri0.c1):pc1;
+  x.save();x.shadowColor=pc1;x.shadowBlur=40;x.beginPath();x.arc(AX,AY,AR,0,7);x.fillStyle='#111838';x.fill();x.restore();
   const af=avFile(p.avatar),im=af?await loadImg(AVDIR+af):null;
-  if(im){x.save();x.beginPath();x.arc(W/2,400,150,0,7);x.clip();x.drawImage(im,W/2-150,250,300,300);x.restore();x.beginPath();x.arc(W/2,400,150,0,7);x.lineWidth=8;x.strokeStyle=rc;x.stroke()}
-  else{x.font='170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(af?'🎮':(p.avatar||'🎮'),W/2,412)}
-  const l=lvl(p.xp);x.beginPath();x.arc(W/2+115,515,46,0,7);x.fillStyle='#ffb400';x.fill();x.lineWidth=6;x.strokeStyle='#0b1140';x.stroke();
-  x.fillStyle='#070a1c';x.font='800 44px Changa,sans-serif';x.fillText(String(l),W/2+115,519);
-  x.fillStyle='#fff';x.font='800 84px Changa,Cairo,sans-serif';{const nm=String(p.name||'').slice(0,16),nci=ncItem(p);if(nci){const gg=x.createLinearGradient(W/2-300,0,W/2+300,0);gg.addColorStop(0,cssC(nci.c1));gg.addColorStop(1,cssC(nci.c2||nci.c1));x.fillStyle=gg}x.fillText(nm,W/2,650);if(p.verified===true){const vi=await vfImg();if(vi){const w=x.measureText(nm).width;x.drawImage(vi,W/2-w/2-88,610,76,76)}}}
-  const tt=titleOf(p).replace(/^\S+\s+/,'');x.font='800 40px Changa,sans-serif';const tw=x.measureText(tt).width+70;
-  const tg=x.createLinearGradient(W/2-tw/2,0,W/2+tw/2,0);tg.addColorStop(0,'#ffb400');tg.addColorStop(1,'#ff7a00');rr(x,W/2-tw/2,700,tw,64,32);x.fillStyle=tg;x.fill();x.fillStyle='#070a1c';x.fillText(tt,W/2,734);
-  const b=lvlBase(l),n=lvlBase(l+1),pc=Math.max(0,Math.min(1,((p.xp||0)-b)/(n-b)));
-  rr(x,190,810,700,24,12);x.fillStyle='#0a0f2a';x.fill();x.lineWidth=2;x.strokeStyle='#26307a';x.stroke();
-  if(pc>0){const xg=x.createLinearGradient(190,0,890,0);xg.addColorStop(0,'#2f7bff');xg.addColorStop(1,'#8b3dff');rr(x,190,810,Math.max(24,700*pc),24,12);x.fillStyle=xg;x.fill()}
-  x.fillStyle='#97a0d0';x.font='600 30px Cairo,sans-serif';x.fillText('المستوى '+l+'  •  '+(p.xp||0)+' XP',W/2,880);
-  const s=pStats(p),items=[[p.played||0,'ألعاب'],[p.wins||0,'انتصارات'],[s.rate==null?'—':s.rate+'%','معدل الفوز'],[p.xp||0,'XP']].reverse();
-  items.forEach((it,i)=>{const bx=90+i*230;rr(x,bx,940,210,160,24);x.fillStyle='rgba(10,15,42,.8)';x.fill();x.lineWidth=2;x.strokeStyle='#26307a';x.stroke();
-    x.fillStyle='#ffb400';x.font='800 62px Changa,sans-serif';x.fillText(String(it[0]),bx+105,1005);x.fillStyle='#97a0d0';x.font='600 28px Cairo,sans-serif';x.fillText(it[1],bx+105,1065)});
-  if(s.top.length){x.fillStyle='#97a0d0';x.font='600 30px Cairo,sans-serif';x.fillText('أفضل ألعابي',W/2,1160);x.fillStyle='#fff';x.font='700 38px Cairo,sans-serif';x.fillText(s.top.map(([k])=>GN[k]).join('  •  '),W/2,1215)}
-  x.fillStyle='#97a0d0';x.font='600 26px Cairo,sans-serif';x.fillText(new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'}),W/2,1285);
+  if(im){x.save();x.beginPath();x.arc(AX,AY,AR,0,7);x.clip();x.drawImage(im,AX-AR,AY-AR,AR*2,AR*2);x.restore()}
+  else{x.font='150px '+EM;x.fillStyle='#fff';x.fillText(af?'🎮':(p.avatar||'🎮'),AX,AY+10)}
+  x.lineWidth=7;x.strokeStyle=rc;x.beginPath();x.arc(AX,AY,AR,0,7);x.stroke();
+  /* شارة المستوى (معين) */
+  {const bx=AX+AR*.86,by=AY+AR*.9;x.save();x.translate(bx,by);x.rotate(Math.PI/4);const gg=x.createLinearGradient(-36,-36,36,36);gg.addColorStop(0,pc1);gg.addColorStop(1,pc2);x.fillStyle=gg;rr(x,-38,-38,76,76,20);x.fill();x.lineWidth=6;x.strokeStyle='#0b1140';x.stroke();x.restore();
+    x.fillStyle='#070a1c';fit(String(l),58,'800',42,24,FC);x.fillText(String(l),bx,by+3)}
+  /* الاسم + اليوزرنيم + اللقب */
+  let ny=604;{const nm=String(p.name||'').slice(0,20),nci=ncItem(p),vf=p.verified===true,vi=vf?await vfImg():null,maxW=vi?780:860;fit(nm,maxW,'800',88,44,FC);const tw=x.measureText(nm).width;
+    if(nci){const gg=x.createLinearGradient(W/2-tw/2,0,W/2+tw/2,0);gg.addColorStop(0,cssC(nci.c1));gg.addColorStop(1,cssC(nci.c2||nci.c1));x.fillStyle=gg}else x.fillStyle='#fff';
+    x.fillText(nm,W/2,ny);if(vi)x.drawImage(vi,W/2-tw/2-82,ny-38,76,76)}
+  if(p.username){x.fillStyle='#97a0d0';x.direction='ltr';x.font='700 34px '+FA;x.fillText('@'+p.username,W/2,ny+66);x.direction='rtl'}
+  {const tt=titleOf(p).replace(/^\S+\s+/,''),ti=titleItem(p),sz=fit(tt,620,'800',40,26,FC),tw=x.measureText(tt).width+76,ty=p.username?722:702;
+    const tg=x.createLinearGradient(W/2-tw/2,0,W/2+tw/2,0);tg.addColorStop(0,ti&&ti.c1?cssC(ti.c1):'#ffb400');tg.addColorStop(1,ti&&ti.c1?cssC(ti.c2||ti.c1):'#ff7a00');rr(x,W/2-tw/2,ty,tw,64,32);x.fillStyle=tg;x.fill();x.fillStyle='#070a1c';x.font='800 '+sz+'px '+FC;x.fillText(tt,W/2,ty+34)}
+  /* شريط الـXP */
+  {const by=858,bx=150,bw=W-300;x.fillStyle='#97a0d0';x.font='700 28px '+FA;x.textAlign='right';x.fillText('Lv '+l,bx+bw,by-30);x.textAlign='left';x.fillText('Lv '+(l+1),bx,by-30);x.textAlign='center';x.fillStyle='#fff';x.direction='ltr';x.fillText((p.xp||0)+' / '+n0+' XP',W/2,by-30);x.direction='rtl';
+    rr(x,bx,by,bw,26,13);x.fillStyle='#0a0f2a';x.fill();x.lineWidth=2;x.strokeStyle='#26307a';x.stroke();
+    if(pr>0){const fw=Math.max(26,bw*pr),xg=x.createLinearGradient(bx+bw,0,bx+bw-fw,0);xg.addColorStop(0,'#2f7bff');xg.addColorStop(1,'#8b3dff');rr(x,bx+bw-fw,by,fw,26,13);x.fillStyle=xg;x.fill()}}
+  /* مستطيلات الأرقام: الخط بيتظبط على عرض المستطيل */
+  const s=pStats(p),items=[['🎮',p.played||0,'ألعاب'],['🏆',p.wins||0,'انتصارات'],['🎯',s.rate==null?'—':s.rate+'%','معدل الفوز'],['⭐',p.xp||0,'XP']].reverse(),
+    GAP=22,BW=(W-180-GAP*3)/4,BH=186,SY=930;
+  items.forEach((it,i)=>{const bx=90+i*(BW+GAP),cx=bx+BW/2;rr(x,bx,SY,BW,BH,26);x.fillStyle='rgba(10,15,42,.82)';x.fill();x.lineWidth=2;x.strokeStyle='#26307a';x.stroke();
+    x.font='34px '+EM;x.fillStyle='#fff';x.fillText(it[0],cx,SY+34);
+    const v=String(it[1]);fit(v,BW-30,'800',62,26,FC);x.fillStyle='#ffb400';x.fillText(v,cx,SY+92);
+    fit(String(it[2]),BW-24,'600',26,16,FA);x.fillStyle='#97a0d0';x.fillText(String(it[2]),cx,SY+150)});
+  /* أفضل الألعاب */
+  if(s.top.length){const names=s.top.map(([k])=>(GI[k]||'')+' '+GN[k]);let fs=30;x.font='700 '+fs+'px '+FA;const gap=16,padX=26,tot=()=>names.reduce((a,n)=>a+x.measureText(n).width+padX*2,0)+gap*(names.length-1);
+    while(fs>18&&tot()>W-170){fs-=2;x.font='700 '+fs+'px '+FA}
+    x.fillStyle='#97a0d0';x.font='600 28px '+FA;x.fillText('أفضل ألعابي',W/2,1166);x.font='700 '+fs+'px '+FA;
+    let cx=W/2+tot()/2;names.forEach(n=>{const w=x.measureText(n).width+padX*2;cx-=w;rr(x,cx,1196,w,62,31);x.fillStyle='rgba(47,123,255,.18)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(111,179,255,.55)';x.stroke();x.fillStyle='#fff';x.fillText(n,cx+w/2,1228);cx-=gap})}
+  const since=+p.createdAt?'عضو من '+new Date(+p.createdAt).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}):new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  x.fillStyle='#97a0d0';x.font='600 26px '+FA;x.fillText(since+'  •  gz-arena.github.io',W/2,1296);
   return await new Promise(r=>c.toBlob(r,'image/png'));
 }
 ACT.sharecard=async()=>{
