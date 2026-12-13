@@ -3,7 +3,7 @@
 export function install(ctx){
 const {S,$,toast,finalize,best,listen}=ctx;
 const N=4,G=2.5,CELL=(100-G*(N+1))/N; /* نسب مئوية من عرض اللوحة */
-const CSS=`.g48{position:relative;width:min(92vw,380px);aspect-ratio:1;margin:12px auto;border-radius:18px;background:#0b1034;border:1px solid #2a3470;box-shadow:0 10px 30px -12px #000,inset 0 0 40px #2f7bff14;touch-action:none;user-select:none;container-type:size;overflow:hidden}
+const CSS=`.g48{position:relative;width:min(92vw,380px,calc(100dvh - 300px));min-width:min(240px,92vw);aspect-ratio:1;margin:12px auto;border-radius:18px;background:#0b1034;border:1px solid #2a3470;box-shadow:0 10px 30px -12px #000,inset 0 0 40px #2f7bff14;touch-action:none;user-select:none;container-type:size;overflow:hidden}
 .g48bg,.g48t{position:absolute;inset:0}.g48bg i{position:absolute;border-radius:12%;background:#141a4a;box-shadow:inset 0 2px 6px #0006}
 .g48t b{position:absolute;display:grid;place-items:center;border-radius:12%;font:800 9cqw Changa,sans-serif;color:#fff;transition:left .12s ease-out,top .12s ease-out;will-change:left,top;z-index:2;box-shadow:inset 0 -3px 0 #0003,0 3px 10px -4px #000a}
 .g48t b.old{z-index:1}.g48t b.nw{animation:g48n .2s .1s ease-out both}.g48t b.mg{animation:g48m .22s .1s ease-out both;z-index:3}
