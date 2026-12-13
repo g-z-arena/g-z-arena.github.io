@@ -1,4 +1,4 @@
-/* GZ Arena — هروب المدينة: لعبة باركور جانبية (6 مراحل) — جري تلقائي، قفز مزدوج، انزلاق، تسلّق حيطان، تعلّق بالحواف وتأرجح، وقوات الأمن ورا ضهرك.
+/* GZ Arena — هروب الظل: لعبة باركور جانبية (6 مراحل) — جري تلقائي، قفز مزدوج، انزلاق، تسلّق حيطان، تعلّق بالحواف وتأرجح، وقوات الأمن ورا ضهرك.
    كل الرسم بالكود (من غير صور). المراحل متولّدة من seed ثابت لكل مرحلة، فهي نفسها دايمًا. */
 export function install(ctx){
 const {S,$,toast,finalize,best,listen}=ctx;
@@ -53,7 +53,7 @@ function gen(li){
 
 function playRun(el){
   const pr=ld();
-  el.innerHTML=`<div class="card center">${ctx.gBanner('run')}<h2 class="ch">🏃 هروب المدينة</h2>
+  el.innerHTML=`<div class="card center">${ctx.gBanner('run')}<h2 class="ch">🏃 هروب الظل</h2>
   <div class="rnlv" id="rnlv"></div>
   <div class="rnw"><canvas id="rncv" width="${W}" height="${H}" style="width:min(96vw,640px);aspect-ratio:${W}/${H};border-radius:16px;border:1px solid #2a3470;display:block;margin:8px auto;touch-action:none;background:#0b0f2a"></canvas>
   <div id="rnov" class="rnov" hidden></div></div>

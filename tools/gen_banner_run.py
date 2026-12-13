@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates assets/banners/run.webp (1200x675) — original art: violet rooftops, runner silhouette, guard drones.
+"""(Superseded: assets/banners/run.webp is now the supplied artwork.) Generates assets/banners/run.webp (1200x675) — original art: violet rooftops, runner silhouette, guard drones.
 Run: python3 tools/gen_banner_run.py"""
 import random, math
 from PIL import Image, ImageDraw, ImageFilter
