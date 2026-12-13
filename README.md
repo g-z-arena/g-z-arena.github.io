@@ -174,7 +174,7 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 - **Player Statistics** — track scores and performance.
 - **GZ Coins & Shop** — swap XP for **GZ**, the site’s official currency (10 XP = 1 GZ), and spend it on frames, titles, name colors and avatars. Limited-time sales and stock are supported.
 - **Friends & Invites** — add friends, review incoming/outgoing requests, view friends in a compact avatar grid in the Android app, and invite them straight into a room.
-- **Leaderboards** — top 13 per board, plus your own rank (e.g. #18) if you are outside the top.
+- **Leaderboard** — one general ranking by total XP (top 13), plus your own rank (e.g. #18) if you are outside the top.
 - **Expanded Cosmetics Shop** — 36 additional cosmetic items across avatar frames, player titles and name colors, alongside the existing avatar bundles and limited-time offers.
 - **Private Rooms** — pick *public* or *private* when creating a room. Private rooms are never listed; players join with an 8-character code or the room link.
 - **Events & Tournaments** — participate in community activities.
@@ -450,6 +450,16 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 
 ---
 
+## 🆕 Recent updates
+
+- **Solo games**: 🏎️ Street Race (`js/games/race.js`) and 🍉 Fruit Slice (`js/games/slice.js`, cartoon sprites from Noto Emoji, Apache 2.0, in `assets/games/fruits.png`). Score caps live in `js/firestore.rules` (race ≤ 8000, slice ≤ 2500). A floating 🏠 button leaves any solo game.
+- **Profile & economy**: XP and GZ shown everywhere are the *current balance* (level and ranking still use lifetime XP); big numbers are compact (`4.58K`, `2M`). The shared player card matches the on-screen card (tier colours, progress ring, responsive stat boxes).
+- **Leaderboard**: a single general ranking replaced the per-game tabs.
+- **Zen assistant**: blue bot icon, expanded knowledge base (new games, frames, quests, news, notifications, settings).
+- **Android app**: asks for notification permission at launch (splash still visible); new animated gamepad loader; more settings (font size, accent colour, reduce motion, Zen bubble, sound, clear cache) synced to `users/{uid}.ac` and restored after reinstall.
+- **Reliability**: sign-outs the player didn't request are logged to `localStorage.gz_lo` and announced with a notice.
+- **Banners**: `tools/gen_banners_solo2.py` is only a fallback generator; the shipped race/slice banners are the owner's artwork.
+
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/Logo.png" alt="GZ Arena Logo" width="90">
@@ -463,11 +473,3 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 **GZ Arena — Built for the love of gaming.**
 
 </div>
-
-- **App settings sync**: the Android settings sheet (⚙️) saves vibration/keep-awake/fullscreen/daily-reminder to `users/{uid}.ac`; on a fresh install (no local `gz_app`) they are restored after login.
-- **Unexpected sign-out guard**: sign-outs the player didn't request are logged to `localStorage.gz_lo` (time, visibility, online) and show a notice instead of failing silently.
-
-- **Solo games added**: 🏎️ Street Race (`js/games/race.js`: 3 lanes, swipe/tap/arrows, ⚡ nitro pickups, speed ramps up) and 🍉 Fruit Slice (`js/games/slice.js`: swipe to cut fruit, avoid 💣, combos, 3 lives). Scores are capped in `firestore.rules` (race ≤ 8000, slice ≤ 2500); banners come from `tools/gen_banners_solo2.py`.
-- Banners for Street Race / Fruit Slice are the artwork supplied by the owner. Fruit Slice sprites (`assets/games/fruits.png`) are cartoon fruit/bomb icons from Noto Emoji (Apache 2.0) via `emoji-datasource-google`; `tools/gen_banners_solo2.py` is now only a fallback banner generator.
-- **More app settings** (⚙️ sheet, Android): font size, app accent colour, reduce motion, show/hide the Zen bubble, sound effects, plus clear-cache; all synced to `users/{uid}.ac`. The Zen assistant icon is now blue/purple and its knowledge base covers the new games, frames, daily quests, news, notifications and settings.
-- **Permissions at launch**: the Android app asks for notification permission as soon as it opens (while the splash is still showing) instead of after the page loads; only if not asked before. **Loaders**: the boot screen and in-page loader use a gradient orbit ring with an animated gamepad.
