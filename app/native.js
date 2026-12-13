@@ -15,7 +15,7 @@ const hideSplash = () => { if (hidden) return; hidden = true; safe(() => SplashS
 
 /* إعدادات التطبيق (بتتحفظ على الجهاز) */
 const CFG_K = 'gz_app';
-const cfg = Object.assign({hap: true, rem: false, remT: '20:00', awake: true, imm: false}, (() => { try { return JSON.parse(localStorage.getItem(CFG_K) || '{}'); } catch { return {}; } })());
+const cfg = Object.assign({hap: true, rem: false, remT: '20:00', awake: true, imm: false, sfx: true, rm: false, zen: true, fs: 'm', ac: 'p'}, (() => { try { return JSON.parse(localStorage.getItem(CFG_K) || '{}'); } catch { return {}; } })());
 const cfgFresh = (() => { try { return localStorage.getItem(CFG_K) === null; } catch { return true; } })(); /* تثبيت جديد: لسه مفيش إعدادات محلية */
 const saveCfg = () => { try { localStorage.setItem(CFG_K, JSON.stringify(cfg)); } catch {} };
 const REM_MSGS = ['وحشتنا في الأرينا 🎮 تعالى العب جولة!', 'تحدّي جديد مستنيك — اكسب XP النهاردة ⭐', 'صحابك بيلعبوا دلوقتي… انضم لهم! 🔥', 'جولة شطرنج سريعة؟ ♟️', 'المتصدرين بيتغيّروا — اطلع فوق! 🏆'];
@@ -73,7 +73,7 @@ window.GZN = {
   cfg,
   cfgFresh,
   /* بيرجّع إعدادات محفوظة في حساب اللاعب (بعد مسح التطبيق وتنزيله تاني) */
-  applyCfg(o) { const ok = {hap: 'b', rem: 'b', awake: 'b', imm: 'b', remT: 's'}; for (const k in ok) if (o && typeof o[k] === (ok[k] === 'b' ? 'boolean' : 'string') && (k !== 'remT' || /^\d\d:\d\d$/.test(o[k]))) cfg[k] = o[k]; saveCfg(); this.cfgFresh = false; if (cfg.rem) scheduleReminder(); this.onRoute(location.pathname); },
+  applyCfg(o) { const ok = {hap: 'b', rem: 'b', awake: 'b', imm: 'b', sfx: 'b', rm: 'b', zen: 'b', remT: /^\d\d:\d\d$/, fs: /^[sml]$/, ac: /^[pbgr]$/}; for (const k in ok) { const t = ok[k]; if (o && (t === 'b' ? typeof o[k] === 'boolean' : typeof o[k] === 'string' && t.test(o[k]))) cfg[k] = o[k]; } saveCfg(); this.cfgFresh = false; if (cfg.rem) scheduleReminder(); this.onRoute(location.pathname); },
   setCfg(k, v) { cfg[k] = v; saveCfg(); if (k === 'rem' || k === 'remT') return scheduleReminder(); if (k === 'imm' || k === 'awake') this.onRoute(location.pathname); },
   async info() { try { return await App.getInfo(); } catch { return {}; } },
   checkUpdate,

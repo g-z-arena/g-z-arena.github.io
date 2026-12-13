@@ -936,6 +936,9 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .sec .more{margin-inline-start:auto;font:700 13px Changa,Cairo;color:var(--gold);text-decoration:none;white-space:nowrap}.sec .more:hover{text-decoration:underline}
 .hq{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}@media(min-width:760px){.hq{grid-template-columns:repeat(4,1fr)}}
 .solo-x{position:fixed;top:calc(64px + env(safe-area-inset-top));inset-inline-start:12px;z-index:25;display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;font:800 13px Changa,Cairo;color:#fff;text-decoration:none;background:#10163acc;border:1px solid #ffc83d88;backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007}.solo-x:active{transform:scale(.95)}
+.st-sg{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}.st-sg button{border:1px solid var(--line);background:#ffffff0a;color:var(--mut);font:700 12px Changa,Cairo;padding:6px 11px;border-radius:99px;cursor:pointer}.st-sg button.on{color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));border-color:transparent}
+body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!important}
 .st-hd{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding-inline-end:28px}.st-lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#8b3dff,#5a1fd0);box-shadow:0 6px 18px #8b3dff55}
 .st-sec{font-size:12px;font-weight:800;color:var(--gold,#ffc21a);margin:14px 4px 6px;letter-spacing:.3px}.st-box{border:1px solid var(--line);border-radius:16px;background:#ffffff08;overflow:hidden}
 .st-r{display:flex;align-items:center;gap:12px;padding:12px 14px}.st-r+.st-r{border-top:1px solid var(--line)}.st-i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:#8b3dff26;flex:none}
@@ -1307,9 +1310,15 @@ ACT.retrynet=()=>{if(navigator.onLine!==false){NET.on=true;offBar();RELOAD_NEXT=
 
 /* ---------- إعدادات التطبيق (الأندرويد فقط) ---------- */
 async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
-  const tg=(k,l,d)=>{const m=/^(\S+)\s+(.*)$/.exec(l)||['',' ',l];return `<div class="st-r"><span class="st-i">${m[1]}</span><div class="st-n"><b>${m[2]}</b>${d?`<small>${d}</small>`:''}</div><button class="st-sw${c[k]?' on':''}" role="switch" aria-checked="${!!c[k]}" aria-label="${esc(m[2])}" data-a="appcfg" data-v="${k}"><i></i></button></div>`};
+  const tg=(k,l,d)=>{const on=(k==='sfx'||k==='zen')?c[k]!==false:c[k];const m=/^(\S+)\s+(.*)$/.exec(l)||['',' ',l];return `<div class="st-r"><span class="st-i">${m[1]}</span><div class="st-n"><b>${m[2]}</b>${d?`<small>${d}</small>`:''}</div><button class="st-sw${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${esc(m[2])}" data-a="appcfg" data-v="${k}"><i></i></button></div>`};
+  const sg=(k,l,opts)=>{const m=/^(\S+)\s+(.*)$/.exec(l)||['',' ',l];return `<div class="st-r" style="flex-wrap:wrap"><span class="st-i">${m[1]}</span><div class="st-n"><b>${m[2]}</b></div><div class="st-sg">${opts.map(([v,n])=>`<button class="${c[k]===v?'on':''}" data-a="appsel" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`};
   const up=g.upd;
   return `<div class="modal" data-a="closeauth"><div class="card" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><div class="st-hd"><span class="st-lg">⚙️</span><div><h2 style="margin:0">إعدادات التطبيق</h2><small class="muted">☁️ بتتحفظ على حسابك وترجع لو نزّلت التطبيق تاني</small></div></div>
+  <div class="st-sec">المظهر</div><div class="st-box">${sg('fs','🔤 حجم الخط والعناصر',[['s','صغير'],['m','عادي'],['l','كبير']])}
+  ${sg('ac','🎨 لون التطبيق',[['p','بنفسجي'],['b','أزرق'],['g','أخضر'],['r','أحمر']])}
+  ${tg('rm','🎞 تقليل الحركة','يوقف الأنيميشن الزايدة (يوفّر البطارية)')}
+  ${tg('zen','🤖 أيقونة زين العائمة','إظهار مساعد زين على الشاشة')}</div>
+  <div class="st-sec">الصوت</div><div class="st-box">${tg('sfx','🔊 المؤثرات الصوتية','أصوات الضغط والفوز في الألعاب')}</div>
   <div class="st-sec">اللعب</div><div class="st-box">${tg('hap','📳 الاهتزاز','عند الضغط والفوز والخسارة')}
   ${tg('awake','🔆 إبقاء الشاشة شغّالة','أثناء اللعب والغرف')}
   ${tg('imm','🖥 ملء الشاشة في الألعاب','إخفاء شريط الحالة وقت اللعب')}</div>
@@ -1317,7 +1326,7 @@ async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
   ${c.rem?`<div class="st-r"><span class="st-i">⏰</span><div class="st-n"><b>وقت التذكير</b></div><input type="time" value="${esc(c.remT)}" data-ch="appremt" style="width:auto"></div>`:''}</div>
   <div class="st-sec">عن التطبيق</div><div class="st-box"><div class="st-r"><span class="st-i">📦</span><div class="st-n"><b>الإصدار</b><small>${esc(i.version||'—')} ${i.build?'(بناء '+esc(i.build)+')':''}</small></div></div></div>
   ${up?(g.updater&&up.apk?`<button class="btn" style="margin-top:10px;width:100%" data-a="updgo">⬇ حدّث الآن (${esc(up.tag||'')})</button>`:`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`):''}
-  <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appclr">🧹 مسح الكاش</button><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
 const lanModal=(body)=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card lanm" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>🛜 لعب محلي بدون إنترنت</h2>${body}</div></div>`};
 ACT.lanhost=()=>lanModal(`<p class="muted" style="font-size:13px;line-height:1.8">الألعاب الجماعية بتشتغل على موبايلك مباشرة، واللاعبين بيتصلوا بيك من غير إنترنت — فمفيش لاج السيرفر.</p>
   <ol><li>شغّل <b>نقطة الاتصال (الهوتسبوت)</b> من إعدادات الموبايل — مش لازم تكون فيها إنترنت.</li><li>خلّي صحابك يتصلوا بشبكة الواي فاي بتاعتك (لو الموبايل سأل "تفضل متصل من غير إنترنت؟" يوافقوا).</li><li>اضغط <b>ابدأ</b> وابعتلهم العنوان اللي هيظهر لتفتحوه في أي متصفح.</li></ol>
@@ -1329,8 +1338,16 @@ ACT.lango=async()=>{try{const r=await GZN.lan.start(8080),urls=(r.ips||[]).map(i
   catch(e){lanModal(`<div class="warn">تعذّر تشغيل السيرفر المحلي: ${esc((e&&e.message)||'')}</div>`)}};
 ACT.lanenter=el=>{location.href='http://127.0.0.1:'+(+el.dataset.v||8080)+'/games?lanhost=1'};
 ACT.appset=async()=>{if(!window.GZN)return;$('#modal').innerHTML=await appSetHTML()};
-function cfgSync(){try{if(!S.user||S.guest||!NET.on||!window.GZN)return;const c=GZN.cfg;updateDoc(doc(db,'users',S.user.uid),{ac:{hap:!!c.hap,rem:!!c.rem,remT:String(c.remT||'20:00'),awake:!!c.awake,imm:!!c.imm}}).catch(()=>{})}catch{}}
-ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v,v=!g.cfg[k];const ok=await g.setCfg(k,v);if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}cfgSync();ACT.appset()};
+function cfgSync(){try{if(!S.user||S.guest||!NET.on||!window.GZN)return;const c=GZN.cfg;updateDoc(doc(db,'users',S.user.uid),{ac:{hap:!!c.hap,rem:!!c.rem,remT:String(c.remT||'20:00'),awake:!!c.awake,imm:!!c.imm,sfx:c.sfx!==false,rm:!!c.rm,zen:c.zen!==false,fs:String(c.fs||'m'),ac:String(c.ac||'p')}}).catch(()=>{})}catch{}}
+/* تطبيق إعدادات المظهر: حجم الخط، لون التطبيق، تقليل الحركة، أيقونة زين، الصوت */
+const ACCS={p:['#8b3dff','#6d28d9'],b:['#2f7bff','#1d4fd0'],g:['#16c47f','#0e8f5d'],r:['#ff4d6d','#c92a47']};
+function applyUi(){try{const c=window.GZN&&GZN.cfg;if(!c)return;const b=document.body,r=document.documentElement;
+  b.classList.toggle('rm',!!c.rm);b.classList.toggle('fs-s',c.fs==='s');b.classList.toggle('fs-l',c.fs==='l');b.classList.toggle('zen-off',c.zen===false);
+  const a=ACCS[c.ac]||ACCS.p;r.style.setProperty('--purple',a[0]);r.style.setProperty('--purple2',a[1]);
+  if(c.sfx===false&&SFX_ON){SFX_ON=false;try{localStorage.setItem('gz_sfx','0')}catch{}}else if(c.sfx!==false&&!SFX_ON&&c.sfxSet){SFX_ON=true;try{localStorage.setItem('gz_sfx','1')}catch{}}}catch{}}
+ACT.appsel=el=>{const k=el.dataset.k,v=el.dataset.v;if(!/^(fs|ac)$/.test(k))return;GZN.setCfg(k,v);applyUi();cfgSync();ACT.appset()};
+ACT.appclr=async()=>{try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}toast('🧹 اتمسح الكاش — هيتحمّل تاني من الأول','ok');setTimeout(()=>location.reload(),900)}catch{toast('تعذّر مسح الكاش','bad')}};
+ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v;if(!/^(hap|rem|awake|imm|sfx|rm|zen)$/.test(k))return;const v=!(k==='sfx'||k==='zen'?g.cfg[k]!==false:g.cfg[k]);if(k==='sfx')g.cfg.sfxSet=1;const ok=await g.setCfg(k,v);applyUi();if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}cfgSync();ACT.appset()};
 ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok');cfgSync()}};
 ACT.appupd=async()=>{toast('🔄 بنفحص التحديثات…');try{const u=await GZN.checkUpdate();if(u.newer){GZN.upd=u;toast('🆕 فيه إصدار جديد!','ok')}else toast('✅ إنت على آخر إصدار','ok');ACT.appset()}catch{toast('تعذّر الفحص — اتأكد من النت','bad')}};
 ACT.appshare=()=>GZN.share('GZ Arena','نزّل تطبيق GZ Arena للأندرويد 🎮','https://github.com/g-z-arena/g-z-arena.github.io/releases/latest');
@@ -1385,7 +1402,7 @@ onAuthStateChanged(auth,async u=>{
     }else await setDoc(ref,pr)}}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
-  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));try{if(window.GZN&&GZN.applyCfg){if(GZN.cfgFresh&&S.profile.ac)GZN.applyCfg(S.profile.ac);else if(!S.profile.ac&&!GZN.cfgFresh)cfgSync()}}catch{}if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
+  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));try{if(window.GZN&&GZN.applyCfg){if(GZN.cfgFresh&&S.profile.ac){GZN.applyCfg(S.profile.ac);applyUi()}else if(!S.profile.ac&&!GZN.cfgFresh)cfgSync()}}catch{}if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
@@ -1624,7 +1641,7 @@ function route(){
   document.querySelectorAll('.nav a,.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===pth(nav)));
   document.title=PAGE_T[page]?PAGE_T[page]+' • GZ Arena':HOME_TITLE;
   V[page](arg);window.scrollTo(0,0);
-  if(window.GZN&&GZN.ready){GZN.ready();GZN.onRoute&&GZN.onRoute(location.pathname)}
+  if(window.GZN&&GZN.ready){GZN.ready();GZN.onRoute&&GZN.onRoute(location.pathname);applyUi()}
 }
 window.addEventListener('popstate',route);
 /* روابط داخلية عادية (<a href="/games">) بتتنقل من غير reload */
@@ -1926,7 +1943,7 @@ function confetti(n=70){
 const RX={fire:['local_fire_department','c-orange'],clap:['thumb_up','c-blue'],laugh:['sentiment_very_satisfied','c-gold'],wow:['celebration','c-pink'],sad:['sentiment_sad','c-cyan'],heart:['favorite','c-red']};
 function spawnFx(f){const e=document.createElement('div');e.className='fl';e.style.left=(8+Math.random()*78)+'%';const x=RX[f.k]||['star',''];e.innerHTML=`<span class="ms ${x[1]}">${x[0]}</span><span>${esc(f.n)}</span>`;document.body.append(e);sfx('pop');setTimeout(()=>e.remove(),2500)}
 ACT.react=el=>upd({fx:{u:me(),n:S.profile.name,k:el.dataset.v,t:Date.now()}});
-ACT.sfx=()=>{SFX_ON=!SFX_ON;try{localStorage.setItem('gz_sfx',SFX_ON?'1':'0')}catch{}sfxUI();if(CR)paint(view())};
+ACT.sfx=()=>{SFX_ON=!SFX_ON;try{localStorage.setItem('gz_sfx',SFX_ON?'1':'0');window.GZN&&(GZN.cfg.sfxSet=1,GZN.setCfg('sfx',SFX_ON))}catch{}sfxUI();if(CR)paint(view())};
 /* زرار الصوت في الهيدر (شغّال في كل الصفحات) */
 function sfxUI(){const b=$('#sfxbtn');if(!b)return;b.classList.toggle('off',!SFX_ON);b.innerHTML=`<span class="ms">${SFX_ON?'volume_up':'volume_off'}</span>`;const t=SFX_ON?'كتم الصوت':'تشغيل الصوت';b.title=t;b.setAttribute('aria-label',t)}
 ACT.sfxg=()=>{SFX_ON=!SFX_ON;try{localStorage.setItem('gz_sfx',SFX_ON?'1':'0')}catch{}sfxUI();if(SFX_ON)sfx('tap');if(CR&&location.pathname.startsWith('/room/'))paint(view())};
