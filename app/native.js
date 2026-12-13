@@ -8,10 +8,21 @@ import {Share} from '@capacitor/share';
 import {SplashScreen} from '@capacitor/splash-screen';
 import {StatusBar, Style} from '@capacitor/status-bar';
 import {initPush} from './push.js';
+import {PushNotifications} from '@capacitor/push-notifications';
 
 const safe = f => { try { const r = f(); if (r && r.catch) r.catch(() => {}); } catch {} };
 let hidden = false;
 const hideSplash = () => { if (hidden) return; hidden = true; safe(() => SplashScreen.hide({ fadeOutDuration: 350 })); };
+/* الصلاحيات بتتطلب أول ما التطبيق يفتح (والسبلاتش لسه ظاهر) — مش بعد ما الصفحة تحمّل.
+   بنسأل بس عن اللي لسه ماتسألش عنه، فمفيش إزعاج في المرات الجاية. */
+const permsP = (async () => {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    const p = await PushNotifications.checkPermissions();
+    if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') await PushNotifications.requestPermissions();
+  } catch {}
+})();
+const withPerms = fn => () => Promise.race([permsP, new Promise(r => setTimeout(r, 25000))]).then(fn, fn);
 
 /* إعدادات التطبيق (بتتحفظ على الجهاز) */
 const CFG_K = 'gz_app';
@@ -82,7 +93,7 @@ window.GZN = {
     if (Capacitor.isNativePlatform()) safe(() => (cfg.imm && inGame(p)) ? StatusBar.hide() : StatusBar.show());
   },
   Network, Share, App,
-  ready: hideSplash,
+  ready: withPerms(hideSplash),
   /* هزّات الأصوات: فوز/خسارة/ضغطة */
   sfxH(k) {
     if (!cfg.hap) return;
@@ -97,7 +108,7 @@ if (Capacitor.isNativePlatform()) {
   safe(() => initPush(window.GZN)); /* إشعارات FCM (الدفع من السيرفر) */
   safe(() => StatusBar.setStyle({ style: Style.Dark }));
   safe(() => StatusBar.setBackgroundColor({ color: '#070a1c' }));
-  setTimeout(hideSplash, 7000); /* أمان: لو الصفحة اتأخرت */
+  setTimeout(withPerms(hideSplash), 7000); /* أمان: لو الصفحة اتأخرت (بعد ما اللاعب يرد على طلب الصلاحيات) */
   if (cfg.rem) scheduleReminder();
   /* فحص تحديث التطبيق مرة في اليوم */
   setTimeout(async () => {
