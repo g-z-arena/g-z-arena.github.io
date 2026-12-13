@@ -1326,7 +1326,7 @@ async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
   <div class="st-sec">المظهر</div><div class="st-box">${sg('fs','🔤 حجم الخط والعناصر',[['s','صغير'],['m','عادي'],['l','كبير']])}
   ${sg('ac','🎨 لون التطبيق',[['p','بنفسجي'],['b','أزرق'],['g','أخضر'],['r','أحمر']])}
   ${tg('rm','🎞 تقليل الحركة','يوقف الأنيميشن الزايدة (يوفّر البطارية)')}
-  ${tg('zen','🤖 أيقونة زين العائمة','إظهار مساعد زين على الشاشة')}</div>
+  ${tg('zen','🤖 أيقونة zen العائمة','إظهار مساعد zen على الشاشة')}</div>
   <div class="st-sec">الصوت</div><div class="st-box">${tg('sfx','🔊 المؤثرات الصوتية','أصوات الضغط والفوز في الألعاب')}</div>
   <div class="st-sec">اللعب</div><div class="st-box">${tg('hap','📳 الاهتزاز','عند الضغط والفوز والخسارة')}
   ${tg('awake','🔆 إبقاء الشاشة شغّالة','أثناء اللعب والغرف')}
@@ -1849,8 +1849,8 @@ async function homeDeals(){await warmShop();const el=$('#hdeals');if(!el)return;
   if(!L.length)return;const p=S.profile;
   el.innerHTML=`<div class="sec"><h2>${ttl}</h2><a class="more" href="/shop">المتجر ←</a></div><div class="fcar sh">${L.slice(0,8).map(x=>{const pr=x.sale>0&&x.saleUntil>now?x.sale:x.price;return `<a class="dl" href="/shop"><span class="shp">${shPrev(x,p)}</span><b>${esc(x.name)}</b><small>${GZI}${pr}${x.sale>0&&x.saleUntil>now?` <s>${x.price}</s>`:''}</small></a>`}).join('')}</div>`}
 function homeExtras(){const el=$('#hmore');if(!el)return;
-  el.innerHTML=`<div class="hpr"><button class="hpc" data-a="zenopen" style="--q:#6d28d9"><i>🤖</i><div><b>اسأل زين</b><small>مساعد الساحة بيجاوب على أي سؤال عن الألعاب والموقع</small></div></button>${window.GZAPP?'':`<a class="hpc" href="https://github.com/g-z-arena/g-z-arena.github.io/releases/latest/download/GZ-Arena.apk" style="--q:#2f7bff"><i>📲</i><div><b>حمّل تطبيق الأندرويد</b><small>تحديث تلقائي، لعب أوفلاين ولعب محلي بدون نت</small></div></a>`}</div>`}
-ACT.zenopen=()=>{const b=$('#zenfab');if(b)b.click();else toast('زين بيجهّز… جرّب تاني بعد ثانية')};
+  el.innerHTML=`<div class="hpr"><button class="hpc" data-a="zenopen" style="--q:#6d28d9"><i>🤖</i><div><b>اسأل zen</b><small>مساعد الساحة بيجاوب على أي سؤال عن الألعاب والموقع</small></div></button>${window.GZAPP?'':`<a class="hpc" href="https://github.com/g-z-arena/g-z-arena.github.io/releases/latest/download/GZ-Arena.apk" style="--q:#2f7bff"><i>📲</i><div><b>حمّل تطبيق الأندرويد</b><small>تحديث تلقائي، لعب أوفلاين ولعب محلي بدون نت</small></div></a>`}</div>`}
+ACT.zenopen=()=>{const b=$('#zenfab');if(b)b.click();else toast('zen بيجهّز… جرّب تاني بعد ثانية')};
 function viewHome(){
   if(!S.user)return viewLanding();
   const p=S.profile,l=lvl(p.xp);

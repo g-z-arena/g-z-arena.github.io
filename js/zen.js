@@ -17,7 +17,7 @@ const A=(t,p)=>({t,p});            /* زرار تنقّل: نص + مسار */
 const KB=[
 /* — عن الموقع — */
 {id:'what',c:'site',q:'ايه هو GZ Arena؟',k:['ايه هو','يعني ايه','gz arena','الموقع ده','عن الموقع','ساحه','موقع ايه'],a:'<b>GZ Arena</b> ساحة ألعاب عربية 🎮 فيها ألعاب فردية وجماعية، منافسة على المتصدرين، XP ومستويات، متجر للإطارات والألقاب، وأصدقاء وغرف لعب. كله بواجهة عربي RTL وبيشتغل على الموبايل والكمبيوتر.',n:['games','xp','rooms','app'],act:[A('🎮 افتح الألعاب','/games')]},
-{id:'zen',c:'site',q:'إنت مين يا زين؟',k:['انت مين','مين انت','زين','zen','تعريف نفسك','اسمك'],a:'أنا <b>زين</b> 🕶️ شخصية GZ Arena الأساسية ومساعدك في الساحة. اسألني عن الألعاب، الـXP، المتجر، التطبيق، أو مين وراء الموقع — وهرد عليك بأقصر طريق.',n:['what','games','owner']},
+{id:'zen',c:'site',q:'إنت مين يا zen؟',k:['انت مين','مين انت','زين','zen','تعريف نفسك','اسمك'],a:'أنا <b>zen</b> 🕶️ شخصية GZ Arena الأساسية ومساعدك في الساحة. اسألني عن الألعاب، الـXP، المتجر، التطبيق، أو مين وراء الموقع — وهرد عليك بأقصر طريق.',n:['what','games','owner']},
 {id:'free',c:'site',q:'الموقع مجاني؟',k:['مجاني','فلوس','ببلاش','سعر','يتدفع','دفع','اشتراك'],a:'اللعب في GZ Arena <b>مجاني بالكامل</b> ✅ ومفيش اشتراك. المتجر بيشتغل بعملة <b>GZ</b> اللي بتكسبها من اللعب (XP)، ومفيش حاجة بتتشترى بفلوس حقيقية.',n:['gz','shop']},
 {id:'devices',c:'site',q:'بيشتغل على أنهي أجهزة؟',k:['اجهزه','موبايل','كمبيوتر','ايفون','اندرويد','متصفح','يشتغل على','ينفع'],a:'على أي متصفح حديث: موبايل أو كمبيوتر. وللأندرويد فيه <b>تطبيق</b> رسمي بمميزات زيادة (تحديث تلقائي، لعب محلي، وضع أوفلاين).',n:['app','offline']},
 {id:'contact',c:'site',q:'عايز أتواصل مع الفريق',k:['تواصل','واتساب','واتس','مشكله','ابلغ','مساعده','دعم فني','شكوي','اقتراح','بلاغ','bug'],a:'لو عندك مشكلة أو اقتراح، تقدر تتواصل مع الفريق على واتساب من صفحة الدعم 💬',n:['owner','sponsor'],act:[A('💬 صفحة التواصل','/sponsor')]},
@@ -49,7 +49,7 @@ const KB=[
 {id:'quests',c:'acc',q:'ايه المهام اليومية وتحدي الأسبوع؟',k:['مهام','مهمه','يوميه','يومي','تحدي','تحدي الاسبوع','اسبوع','مكافاه','مكافات','سلسله'],a:'في الرئيسية 🎯 <b>3 مهام كل يوم</b> (سهلة ومتوسطة وصعبة) بتكسّبك XP لما تخلّصها، و<b>تحدي الأسبوع</b> بيبدأ كل سبت بمكافأة أكبر. بتستلم المكافأة بزرار على الرئيسية بعد ما تخلّص المهمة، والتقدّم بيتحسب من جولاتك على نفس الجهاز.',n:['xp','news','notif'],act:[A('🎯 الرئيسية','/')]},
 {id:'news',c:'site',q:'فين آخر الأخبار؟',k:['اخبار','خبر','جديد','تحديثات الموقع','اعلان','اعلانات'],a:'قسم <b>آخر الأخبار</b> في الرئيسية فيه تحديثات الموقع والفعاليات والنصايح والإعلانات اللي الفريق بينزّلها، والمهم بيتثبّت فوق وأحيانًا بيجيلك عليه إشعار 📰.',n:['notif','events','quests'],act:[A('📰 الرئيسية','/')]},
 {id:'notif',c:'app',q:'ايه الإشعارات اللي بتجيلي؟',k:['اشعار','اشعارات','notification','تنبيه','تنبيهات','يبعتلي','وصلني'],a:'بتوصلك إشعارات 🔔 لما: صاحب يبعتلك طلب صداقة أو دعوة للعب، مهام اليوم تتجدّد، تحدي الأسبوع يبدأ أو يخلص، فيه عناصر جديدة في المتجر، لاعب يعدّيك وإنت في أول 5 المتصدرين، أو فعالية هتبدأ بعد ساعة. وفيه ساعات هدوء بالليل مفيش فيها إشعارات تلقائية.',n:['quests','app','shop']},
-{id:'settings',c:'app',q:'ايه إعدادات التطبيق؟',k:['اعدادات','ضبط','ترس','خط','حجم الخط','لون','لون التطبيق','تقليل الحركه','اهتزاز','صوت','مؤثرات','ملء الشاشه','تذكير'],a:'من ⚙️ الإعدادات في تطبيق الأندرويد تقدر تظبط: <b>حجم الخط، لون التطبيق، تقليل الحركة، إظهار زين</b>، المؤثرات الصوتية، الاهتزاز، إبقاء الشاشة شغّالة، ملء الشاشة في الألعاب، والتذكير اليومي بوقتك. وفيه <b>مسح الكاش</b> وفحص التحديثات. إعداداتك بتتحفظ على حسابك وترجع لو نزّلت التطبيق تاني ☁️.',n:['update','offline','app']},
+{id:'settings',c:'app',q:'ايه إعدادات التطبيق؟',k:['اعدادات','ضبط','ترس','خط','حجم الخط','لون','لون التطبيق','تقليل الحركه','اهتزاز','صوت','مؤثرات','ملء الشاشه','تذكير'],a:'من ⚙️ الإعدادات في تطبيق الأندرويد تقدر تظبط: <b>حجم الخط، لون التطبيق، تقليل الحركة، إظهار zen</b>، المؤثرات الصوتية، الاهتزاز، إبقاء الشاشة شغّالة، ملء الشاشة في الألعاب، والتذكير اليومي بوقتك. وفيه <b>مسح الكاش</b> وفحص التحديثات. إعداداتك بتتحفظ على حسابك وترجع لو نزّلت التطبيق تاني ☁️.',n:['update','offline','app']},
 /* — المتجر — */
 {id:'shop',c:'shop',q:'ايه اللي في المتجر؟',k:['متجر','shop','اشتري','شراء','اطارات','القاب','لقب','لون الاسم','افاتارات','حزم'],a:'المتجر فيه 🛒: <b>إطارات</b> للأفاتار، <b>ألقاب</b>، <b>ألوان أسماء</b>، <b>أفاتارات</b> وحزم، وفيه عروض محدودة المدة وكميات محدودة. بتشتري بعملة GZ وبعدها بتلبّسه من البروفايل.',n:['frames','gz','xp'],act:[A('🛒 افتح المتجر','/shop')]},
 {id:'frames',c:'shop',q:'ايه الإطارات المميزة؟',k:['اطار','اطارات مميزه','انمي','اكشن','حبر','صاعقه','لهب','ساموراي','ملكي','غاليه','نادره','اسطوريه'],a:'فيه إطارات فنية بأسلوب أنمي وأكشن: <b>الحبر الأسود، التاج الذهبي الملكي، لهب الروح الأزرق، غضب الصاعقة، الساموراي القرمزي، المانجا ؟!، الظل الشائك، الغضب القرمزي</b> — أسطورية وبأسعار عالية بتتجمّع على مهل 😎. وفيه كمان إطارات عادية متحركة بأسعار أقل.',n:['shop','gz']},
@@ -79,7 +79,7 @@ function find(q){const n=norm(q);if(!n)return null;const all=n.split(' ').filter
     const qn=norm(e.q).split(' ').filter(x=>x&&!STOP.has(x));s+=qn.filter(x=>w.includes(x)).length*1.2;
     if(s>bs){bs=s;best=e}}
   return bs>=2?best:null}
-const GREET=/^(سلام|السلام|هاي|هلا|اهلا|مرحبا|صباح|مساء|hi|hello|ازيك|عامل ايه|يا زين)/;
+const GREET=/^(سلام|السلام|هاي|هلا|اهلا|مرحبا|صباح|مساء|hi|hello|ازيك|عامل ايه|يا زين|يا zen)/;
 const THX=/(شكرا|تسلم|ميرسي|thanks|thx|تمام كده|جميل)/;
 
 /* ---------- الواجهة ---------- */
@@ -116,9 +116,9 @@ html[data-pg=play] .zen,html[data-pg=room] .zen,html[data-pg=quiz] .zen,html.imf
 export function initZen(cfg={}){
   if(document.getElementById('zenfab'))return;
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
-  const fab=document.createElement('button');fab.id='zenfab';fab.className='zen zen-fab';fab.type='button';fab.setAttribute('aria-label','زين — مساعد GZ Arena');fab.title='اسأل زين';fab.innerHTML=FAB_SVG+'<span class="zdot"></span>';
-  const pn=document.createElement('div');pn.className='zen zen-pn';pn.setAttribute('role','dialog');pn.setAttribute('aria-label','شات زين');
-  pn.innerHTML=`<div class="zen-hd"><img src="/assets/zen.webp" alt="" width="44" height="44"><div class="zg"><b>زين</b><small>مساعد GZ Arena · اسألني أي حاجة</small></div><button type="button" data-z="x" aria-label="إغلاق">✕</button></div><div class="zen-lg" aria-live="polite"></div><form class="zen-ft" autocomplete="off"><input type="text" maxlength="160" placeholder="اكتب سؤالك لزين…" aria-label="اكتب سؤالك"><button type="submit" aria-label="إرسال">➤</button></form>`;
+  const fab=document.createElement('button');fab.id='zenfab';fab.className='zen zen-fab';fab.type='button';fab.setAttribute('aria-label','zen - زين — مساعد GZ Arena');fab.title='اسأل zen';fab.innerHTML=FAB_SVG+'<span class="zdot"></span>';
+  const pn=document.createElement('div');pn.className='zen zen-pn';pn.setAttribute('role','dialog');pn.setAttribute('aria-label','شات zen');
+  pn.innerHTML=`<div class="zen-hd"><img src="/assets/zen.webp" alt="" width="44" height="44"><div class="zg"><b>zen - زين</b><small>مساعد GZ Arena · اسألني أي حاجة</small></div><button type="button" data-z="x" aria-label="إغلاق">✕</button></div><div class="zen-lg" aria-live="polite"></div><form class="zen-ft" autocomplete="off"><input type="text" maxlength="160" placeholder="اكتب سؤالك لـ zen…" aria-label="اكتب سؤالك"><button type="submit" aria-label="إرسال">➤</button></form>`;
   document.body.append(fab,pn);
   const lg=$('.zen-lg',pn),inp=$('input',pn);let started=false,busy=false,hist=[];
   const bottom=()=>{lg.scrollTop=lg.scrollHeight};
@@ -137,14 +137,14 @@ export function initZen(cfg={}){
     hist.push(e.id);await say(a+acts(e),()=>follow(e))}
   async function ask(text,id){text=String(text||'').trim();if(!text||busy)return;add('u',esc(text));inp.value='';
     let e=id?BY[id]:null;
-    if(!e){if(GREET.test(norm(text))&&norm(text).length<24){return say('أهلًا'+(nm()?' يا <b>'+esc(nm())+'</b>':'')+'! أنا زين 🕶️ جاهز أساعدك. اختار سؤال أو اكتب اللي في بالك.',()=>chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}])))}
+    if(!e){if(GREET.test(norm(text))&&norm(text).length<24){return say('أهلًا'+(nm()?' يا <b>'+esc(nm())+'</b>':'')+'! أنا zen 🕶️ جاهز أساعدك. اختار سؤال أو اكتب اللي في بالك.',()=>chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}])))}
       if(THX.test(norm(text))&&norm(text).length<30)return say('بالسلامة يا بطل 💙 لو احتجت أي حاجة أنا هنا.',()=>chips(START.slice(0,4).map(i=>BY[i]).concat([{cat:'all',t:'📋 أسئلة تانية'}])));
       e=find(text)}
     if(e)return answerEntry(e);
     if(cfg.ai){busy=true;await typing(300);try{const r=await fetch(cfg.ai,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:text.slice(0,300),hist:hist.slice(-4),page:location.pathname})});const j=await r.json();busy=false;if(j&&j.a){add('z',esc(String(j.a).slice(0,1200)).replace(/\n/g,'<br>'));chips(START.slice(0,4).map(i=>BY[i]).concat([{cat:'all',t:'📋 أسئلة تانية'}]));return}}catch{busy=false}}
     return say('مش متأكد إني فهمت سؤالك 🤔 جرّب تكتبه بطريقة تانية، أو اختار من الأسئلة دي:',()=>chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}])))}
   function open(){pn.classList.add('open');fab.classList.add('on');fab.setAttribute('aria-expanded','true');
-    if(!started){started=true;add('z','أهلًا'+(nm()?' يا <b>'+esc(nm())+'</b>':' بيك')+' في <b>GZ Arena</b> 👋<br>أنا <b>زين</b>، مساعدك في الساحة. اسألني عن الألعاب، الـXP والمتجر، التطبيق، أو مين وراء الموقع — اختار سؤال من تحت أو اكتب اللي عايزه.');chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}]))}
+    if(!started){started=true;add('z','أهلًا'+(nm()?' يا <b>'+esc(nm())+'</b>':' بيك')+' في <b>GZ Arena</b> 👋<br>أنا <b>zen</b>، مساعدك في الساحة. اسألني عن الألعاب، الـXP والمتجر، التطبيق، أو مين وراء الموقع — اختار سؤال من تحت أو اكتب اللي عايزه.');chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}]))}
     setTimeout(()=>{if(matchMedia('(min-width:760px)').matches)inp.focus()},300)}
   const close=()=>{pn.classList.remove('open');fab.setAttribute('aria-expanded','false')};
   fab.addEventListener('click',()=>pn.classList.contains('open')?close():open());
