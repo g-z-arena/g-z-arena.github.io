@@ -2219,10 +2219,10 @@ function lbHTML(docs,t){
     return `<a class="lr${d.id===uid?' me':''}" href="/profile/${d.id}">${w?`<span class="lrb" style="--w:${w}%"></span>`:''}<span class="rn">${j+4}</span>${av(u)}<span class="ln">${NM(u.name,u)}${VF(u)} <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="lv gold">${val(u)}</b></a>`}).join('');
   return `<div class="pod">${pod}</div>${rows?`<div class="card" style="padding:8px 10px">${rows}</div>`:''}`;
 }
-function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${pgBanner()}<div class="lbt"><span class="hpill">🏅 ساحة المتصدرين</span><h1>المتصدرين</h1><p>نافس صحابك على الصدارة في كل لعبة</p></div></div></section>
-  <div class="tabs lbtabs">${Object.entries(LBT).map(([k,v])=>`<button class="btn ghost sm" data-a="lbtab" data-v="${k}">${v.n}</button>`).join('')}</div><div id="lb" class="lbx"></div>`;ACT.lbtab({dataset:{v:'xp'}})}
+function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${pgBanner()}<div class="lbt"><span class="hpill">🏅 ساحة المتصدرين</span><h1>المتصدرين</h1><p>الترتيب العام للاعبين حسب النقاط</p></div></div></section>
+  <div id="lb" class="lbx" style="margin-top:14px"></div>`;ACT.lbtab({dataset:{v:'xp'}})}
 ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;
-  const draw=h=>{const b=$('#lb'),on=document.querySelector('.tabs button.on');if(b&&on&&on.dataset.v===k)b.innerHTML=h};
+  const draw=h=>{const b=$('#lb');if(b)b.innerHTML=h};
   const c=LBC[k];box.innerHTML=c?c.h:SK(6);if(c&&Date.now()-c.t<30000)return;
   let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(LBN)))}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
   const h=lbHTML(s.docs,t)+await myRankHTML(s.docs,t);LBC[k]={h,t:Date.now()};draw(h)};
