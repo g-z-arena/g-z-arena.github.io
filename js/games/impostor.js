@@ -160,6 +160,41 @@ html.imfs,html.imfs body,html.imfit,html.imfit body{overflow:hidden;overscroll-b
 .imend .rb{width:48px;height:48px}.imend .pl2{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid #26307a55;text-align:start}.imend .pl2 b{flex:1}
 @media(prefers-reduced-motion:reduce){.im .sab{animation:none}}
 `;document.head.appendChild(s)}
+if(!document.getElementById('imscss')){const s=document.createElement('style');s.id='imscss';s.textContent=`
+.im .ab.k{min-width:96px;padding:13px 16px;font-size:15px}.im .ab.k.cool{opacity:.55;box-shadow:none}
+.im .ab.k.ready{border-color:#ffd24a;box-shadow:0 0 0 3px #ffd24a99,0 0 22px #ff3355;animation:imkr .6s infinite alternate}
+@keyframes imkr{to{transform:scale(1.07)}}
+.ims{background:linear-gradient(160deg,#0d0a2e,#1a0f3d 60%,#240d3a);border:2px solid #4b36b0;border-radius:18px;padding:12px;text-align:start;position:relative;overflow:hidden;animation:imsin .35s both;margin-bottom:8px}
+.ims::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 2px,transparent 2px 5px);pointer-events:none}
+@keyframes imsin{from{opacity:0;transform:translateY(10px)}}
+.ims-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;position:relative}.ims-top b{font:800 18px Changa}
+.ims-pr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;position:relative}
+.ims-p{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:2px solid #3a46a8;background:#12123a;color:#cfd6ff;cursor:pointer;font:700 12px Cairo;transition:.2s}
+.ims-p span{font-size:22px}.ims-p.on{border-color:#ffd24a;background:#2a1f55;color:#fff;box-shadow:0 0 14px #ffd24a55}.ims-p:disabled{cursor:default}.ims-p:not(:disabled):active{transform:scale(.95)}
+@media(max-width:420px){.ims-pr{grid-template-columns:repeat(2,1fr)}}
+.ims-g{margin-bottom:10px;position:relative}.ims-gh{display:flex;justify-content:space-between;font:700 13px Cairo;margin-bottom:5px}
+.ims-gb{position:relative;height:12px;border-radius:8px;background:linear-gradient(90deg,#2ee59d,#ffd24a 55%,#ff3355);border:1px solid #ffffff33;direction:ltr}
+.ims-gb i{position:absolute;top:0;bottom:0;right:0;background:#0b0a22d9;border-radius:0 8px 8px 0;transition:width .4s}
+.ims-gb s{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff;transition:left .4s}
+.ims-grid,.ims-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;position:relative}.ims-sws{margin-top:8px}
+.ims-t,.ims-sw{background:#0a0824cc;border:1px solid #3a2a7a;border-radius:14px;padding:10px 12px}
+.ims-h,.ims-sw{display:flex;align-items:center;gap:8px}.ims-h>div,.ims-sw>div{flex:1;min-width:0}
+.ims-h b,.ims-sw b{display:block;font:800 14px Cairo;color:#fff}.ims-h small,.ims-sw small{color:#9aa5ff;font-size:11px}
+.ims-i{font-size:24px;filter:drop-shadow(0 0 6px #7c3aed)}
+.ims-v{font:800 13px Changa;color:#ffd24a;background:#2a1f55;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.ims-s{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px;padding:0 4px}
+.ims-s::before{content:'';position:absolute;top:11px;inset-inline:28px;height:4px;border-radius:4px;background:#2a2a6a}
+.ims-f{position:absolute;top:11px;inset-inline-start:28px;height:4px;border-radius:4px;background:linear-gradient(90deg,#7c3aed,#ffd24a);width:calc((100% - 56px)*var(--i)/var(--m));transition:width .3s}
+.ims-n{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#9aa5ff;font:700 12px Cairo;cursor:pointer;padding:0;z-index:1;min-width:56px}
+.ims-n::before{content:'';width:26px;height:26px;border-radius:50%;background:#14173f;border:3px solid #3a46a8;box-sizing:border-box;transition:.2s}
+.ims-n.on::before{background:#7c3aed;border-color:#c4a8ff}.ims-n.cur{color:#fff}
+.ims-n.cur::before{background:#ffd24a;border-color:#fff;box-shadow:0 0 14px #ffd24a;transform:scale(1.2)}.ims-n:disabled{cursor:default;color:#9aa5ff}.ims-n.cur:disabled{color:#fff}
+.ims-sw{color:#fff;text-align:start;cursor:pointer;font:inherit}.ims-sw:disabled{cursor:default;color:#fff}
+.ims-k{width:44px;height:24px;border-radius:14px;background:#2a2a6a;position:relative;flex:none;transition:.2s;direction:ltr;display:block}
+.ims-k u{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.ims-sw.on .ims-k{background:#2ee59d}.ims-sw.on .ims-k u{left:23px}
+@media(prefers-reduced-motion:reduce){.ims,.im .ab.k.ready{animation:none}}
+`;document.head.appendChild(s)}
 const rb=(c,sz=36,col=0,dead=false)=>`<span class="rb" style="background-size:${7*sz}px ${8*sz}px;width:${sz}px;height:${sz}px;background-position:-${(dead?6:col)*sz}px -${c*sz}px"></span>`;
 
 /* ---------- حالة اللعبة ---------- */
@@ -221,7 +256,7 @@ function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
   listen(posStop)}
 function posStop(){if(UNS){try{UNS()}catch{}UNS=null}if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}RTFB=false;PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}fsOff();unbind()}
 function bind(){if(KS)return;const dn=e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){KEYS[k]=1;if(k.startsWith('arrow'))e.preventDefault()}
-    if(k==='e'){const b=$('#imuse');if(b&&!b.hidden)b.click()}if(k==='q'){const b=$('#imkill');if(b&&!b.hidden)b.click()}if(k==='r'){const b=$('#imrep');if(b&&!b.hidden)b.click()}};
+    if(k==='e'){const b=$('#imuse');if(b&&!b.hidden)b.click()}if(k==='q'){const b=$('#imkill');if(b&&!b.hidden)ACT.imkill()}if(k==='r'){const b=$('#imrep');if(b&&!b.hidden)b.click()}};
   const up=e=>{delete KEYS[e.key.toLowerCase()]};KS=[dn,up];addEventListener('keydown',dn);addEventListener('keyup',up)}
 function unbind(){if(!KS)return;removeEventListener('keydown',KS[0]);removeEventListener('keyup',KS[1]);KS=null;KEYS={}}
 
@@ -243,7 +278,7 @@ function frame(){
     if(meDead){ME.x=Math.max(8,Math.min(D.w-8,ME.x+dx));ME.y=Math.max(8,Math.min(D.h-4,ME.y+dy))}
     else{if(footOk(ME.x+dx,ME.y,st))ME.x+=dx;if(footOk(ME.x,ME.y+dy,st))ME.y+=dy}
     if(Math.abs(ix)>0.2)ME.dir=ix>0?1:-1;ME.fr+=dt}
-  botsTick(r,st,dt);sendPos(false);
+  botsTick(r,st,dt);killUI(r,st,inPlay,meDead);sendPos(false);
   const Z=Math.max(2.2,Math.min(4,vw/300,vh/120)),lw=vw/Z,lh=vh/Z;
   let cx=ME.x-lw/2,cy=ME.y-12-lh/2;cx=D.w<=lw?(D.w-lw)/2:Math.max(0,Math.min(D.w-lw,cx));cy=D.h<=lh?(D.h-lh)/2:Math.max(0,Math.min(D.h-lh,cy));
   const g=CTX;g.imageSmoothingEnabled=false;g.fillStyle='#05030c';g.fillRect(0,0,vw,vh);
@@ -306,9 +341,10 @@ function build(r,st){
   root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
   <div class="vw" id="imvw"><canvas id="imcv"></canvas><div class="tl" id="imtl"></div><div class="sab" id="imsab" hidden></div>
    <div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><div class="row2"><button class="ab s" id="imsl" data-a="imsab" data-k="lights" hidden>💡 إطفاء النور</button><button class="ab s" id="imsd" data-a="imsab" data-k="doors" hidden>🚪 قفل الأبواب</button></div>
-   <div class="row2"><button class="ab k" id="imkill" data-a="imkill" hidden>🔪 اقتل</button><button class="ab s" id="imvent" data-a="imvent" hidden>🕳 تهوية</button></div>
+   <div class="row2"><button class="ab k" id="imkill" hidden>🔪 اقتل</button><button class="ab s" id="imvent" data-a="imvent" hidden>🕳 تهوية</button></div>
    <div class="row2"><button class="ab r" id="imrep" data-a="imrep" hidden>📢 بلّغ</button><button class="ab r" id="imem" data-a="imem" hidden>🚨 اجتماع</button><button class="ab u" id="imuse" data-a="imuse" hidden>✋ مهمة</button></div></div></div></div>`;
-  CV=$('#imcv');CTX=CV.getContext('2d');DK=document.createElement('canvas');DKX=DK.getContext('2d');
+  CV=$('#imcv');CTX=CV.getContext('2d');
+  const kb=$('#imkill');if(kb){kb.addEventListener('pointerdown',e=>{e.preventDefault();ACT.imkill()});kb.addEventListener('contextmenu',e=>e.preventDefault())}DK=document.createElement('canvas');DKX=DK.getContext('2d');
   const joy=$('#imjoy'),kn=$('#imknob');let id=null;
   const mv=e=>{const b=joy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;let dx=(e.clientX-cx)/(b.width/2),dy=(e.clientY-cy)/(b.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}JOY.x=dx;JOY.y=dy;kn.style.transform=`translate(${dx*30}px,${dy*30}px)`};
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
@@ -316,9 +352,16 @@ function build(r,st){
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
   root.dataset.v=st.v;BV=st.v;BE=(NOW()-st.v<30000)?NOW()+BRIEF:0;ME=null;BUSY=null;fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
 const near=(x,y,rad)=>ME&&Math.hypot(ME.x-x,ME.y-y)<=rad;
-function nearestVictim(r,st){let best=null,bd=KILL_R;for(const u of aliveL(r,st)){if(u===me()||isImp(st,u))continue;const p=POS[u];if(!p||p.x==null)continue;const d=Math.hypot(p.x-ME.x,p.y-ME.y);if(d<bd){bd=d;best=u}}return best}
+function nearestVictim(r,st,R){let best=null,bd=R||KILL_R;for(const u of aliveL(r,st)){if(u===me()||isImp(st,u))continue;const p=POS[u];if(!p||p.x==null)continue;const d=Math.hypot(p.x-ME.x,p.y-ME.y);if(d<bd){bd=d;best=u}}return best}
 function nearBody(st){for(const u of Object.keys(st.dead||{})){const d=st.dead[u];if(!d.g&&near(d.x,d.y,REPORT_R))return u}return null}
 function nearTask(st){const mine=(st.tk&&st.tk[me()])||[],dn=(st.td&&st.td[me()])||[];for(let k=0;k<mine.length;k++){if(dn.includes(k))continue;const t=D.tasks[mine[k]];if(near(t.x,t.y,TASK_R))return k}return -1}
+/* زرار القتل: بيتحدّث كل فريم (مش كل 250ms) ومبيتعملوش disabled — الضغطة دايمًا بتوصل والفحص بيتم لحظة الضغط */
+const killCd=st=>Math.max(0,cf(st).kcd-(NOW()-Math.max((st.lk&&st.lk[me()])||0,st.v+BRIEF-cf(st).kcd+10000)));
+function killUI(r,st,inPlay,meDead){const b=document.getElementById('imkill');if(!b)return;
+  const on=inPlay&&isImp(st,me())&&!meDead;if(b.hidden===on)b.hidden=!on;if(!on)return;
+  const cd=killCd(st),ready=cd<=0&&!!nearestVictim(r,st),txt=cd>0?'🔪 '+Math.ceil(cd/1000):'🔪 اقتل';
+  if(b.dataset.t!==txt){b.dataset.t=txt;b.textContent=txt}
+  b.classList.toggle('ready',ready);b.classList.toggle('cool',cd>0)}
 function hud(r,st){
   if(!$('#imrole'))return;const meImp=isImp(st,me()),dead=isDead(r,st,me()),now=NOW(),inPlay=st.phase==='play'&&now>bEnd(st)&&!BUSY&&now>CUT;
   if(dead&&!DEADSEEN&&st.phase==='play'){DEADSEEN=true;const dd=(st.dead||{})[me()]||{};if(BUSY){BUSY=null;OVK='';ovSet('','')}if(dd.by&&now-(dd.t||0)<8000)killScene(r,st,dd.by,me());toast('💀 اتقتلت! كمّل المهام كشبح عشان الأبرياء يكسبوا','bad')}
@@ -334,7 +377,7 @@ function hud(r,st){
   const body=inPlay&&!dead?nearBody(st):null,tk=inPlay?nearTask(st):-1;
   const victim=inPlay&&meImp&&!dead?nearestVictim(r,st):null,kcd=Math.min(cf(st).kcd,Math.max(0,cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000))));
   show('imuse',inPlay&&tk>=0,false);
-  show('imkill',inPlay&&meImp&&!dead,!victim||kcd>0,kcd>0?`🔪 ${Math.ceil(kcd/1000)}`:'🔪 اقتل');
+  /* زرار القتل بيتحدّث كل فريم في killUI */
   const vv=D.vents.findIndex(v=>near(v.x,v.y,VENT_R));show('imvent',inPlay&&meImp&&!dead&&vv>=0,false);
   show('imrep',!!body,false);
   const em=inPlay&&!dead&&near(D.btn.x,D.btn.y,38)&&!((st.em&&st.em[me()])||0)&&now>st.v+BRIEF+8000;show('imem',em,false);
@@ -495,7 +538,7 @@ function endO(o,r,res,why){const st=r.state;o['state.phase']='end';o['state.res'
   parts(st).forEach(u=>{if(r.players[u]){const win=(res==='imp')===isImp(st,u);o[`players.${u}.score`]=ctx.increment(win?100:20)}});return o}
 ACT.imkill=()=>{const r=ctx.CR,st=r.state;if(st.phase!=='play'||!isImp(st,me())||isDead(r,st,me()))return;
   const now=NOW(),cd=cf(st).kcd-(now-Math.max(st.lk&&st.lk[me()]||0,st.v+BRIEF-cf(st).kcd+10000));if(cd>0)return;
-  const v=nearestVictim(r,st);if(!v)return;const p=POS[v],x=Math.round(p.x),y=Math.round(p.y);
+  const v=nearestVictim(r,st,KILL_R+10);if(!v)return;const p=POS[v],x=Math.round(p.x),y=Math.round(p.y);
   const o={['state.dead.'+v]:{x,y,t:now,by:me()},['state.lk.'+me()]:now},st2={...st,dead:{...(st.dead||{}),[v]:{x,y}}},w=winner(r,st2);
   if(w)endO(o,r,w,'kill');upd(o);ME.x=x;ME.y=y;killScene(r,st,me(),v)};
 function startMeet(by,b,extra={}){const r=ctx.CR,st=r.state,now=NOW(),o={'state.phase':'meet','state.meet':{by,b:b||'',t0:now,vote:{}},...chatO(r,true),...extra};
@@ -626,10 +669,37 @@ const LB0={x0:306,x1:462,y0:346,y1:438};let LB=LB0;
 const lobbyFull=r=>{const g=G.imp,host=r.host===me(),n=r.playerIds.filter(u=>r.players[u]).length,ready=n>=g.min;
   return `<div class="im lb"><div class="lbt"><div class="lbc"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود"><span class="ms">content_copy</span></button><button class="btn sm ghost" data-a="copylink" title="انسخ الرابط"><span class="ms">link</span></button></div><div class="lbn${ready?' ok':''}">👥 ${n}/${g.max}${ready?' • جاهزين':' • محتاجين '+g.min+' على الأقل'}</div></div>
   <div class="vw lvw"><canvas id="imlcv"></canvas><div class="lbh">${host?'إنت الهوست — ابدأ لما الكل يجهز':'مستني الهوست يبدأ الجولة…'}</div><div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div></div></div>
-  <div class="lbb">${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button><button class="btn ghost" data-a="imsetp">⚙ تخصيص اللعبة</button>`:`<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p><button class="btn ghost" data-a="imsetp">⚙ إعدادات الجولة</button>`}</div>
+  <div class="lbb">${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button><button class="btn ghost" data-a="imsetp">⚙ غرفة التحكم</button>`:`<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p><button class="btn ghost" data-a="imsetp">⚙ غرفة التحكم</button>`}</div>
   <div class="lbs"${SETOPEN?'':' hidden'}>${lobbyOpts(r)}</div></div>`};
-const lobbyOpts=r=>'<div class="rs-panel"><div class="rs-hd"><span>⚙️ إعدادات الغرفة</span><small>'+(r.host===me()?'اضغط على أي اختيار لتغييره':'🔒 الهوست بس هو اللي بيغيّر')+'</small></div><div class="rs-grid">'+['immap','imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])+'</div></div>'+
+const lobbyOptsOld=r=>'<div class="rs-panel"><div class="rs-hd"><span>⚙️ إعدادات الغرفة</span><small>'+(r.host===me()?'اضغط على أي اختيار لتغييره':'🔒 الهوست بس هو اللي بيغيّر')+'</small></div><div class="rs-grid">'+['immap','imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])+'</div></div>'+
   `<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🛠 <b>الأبرياء</b>: خلّصوا المهام (المربعات الصفراء) أو اكشفوا المخادع<br>🔪 <b>المخادع</b>: اقتل بهدوء، خرّب النور والأبواب، وانتقل بالتهوية<br>📢 لو لقيت جثة بلّغ، أو دوس 🚨 في الممر… وبعدين نقاش وتصويت!<br>🎮 جويستيك على الموبايل • WASD/الأسهم + (E) مهمة + (Q) قتل + (R) تبليغ على الكمبيوتر</div></div>`+previewBox(r);
+/* ---------- غرفة التحكم: إعدادات الجولة بتصميم تفاعلي ---------- */
+const PRESETS=[
+ ['classic','⚖️','كلاسيك',{imtk:'mid',imic:'auto',imkc:'mid',imsp:'mid',imvi:'mid'}],
+ ['fast','⚡','سريعة',{imtk:'few',imic:'auto',imkc:'short',imsp:'fast',imvi:'mid'}],
+ ['horror','🧟','رعب',{imtk:'many',imic:'auto',imkc:'short',imsp:'slow',imvi:'low'}],
+ ['chill','🧘','هادية',{imtk:'few',imic:'1',imkc:'long',imsp:'mid',imvi:'high'}]];
+const SMETA={imtk:['🛠','عدد المهام','كل بريء بياخد كام مهمة'],imic:['🔪','المخادعين','كام واحد بيخرّب اللعبة'],imkc:['⏱','كولداون القتل','الوقت بين كل قتلة'],imsp:['👟','السرعة','سرعة حركة اللاعبين'],imvi:['👁','مدى الرؤية','قد إيه بتشوف حواليك']};
+const SHORTL={imic:{auto:'تلقائي','1':'واحد','2':'اتنين'}};
+const lvl=(r,k)=>{const o=OPTS[k],c=String(opt(r,k,o.d));return Math.max(0,o.a.findIndex(x=>x[0]===c))/(o.a.length-1)};
+const threat=r=>{const ic=String(opt(r,'imic','auto'));
+  const s=(1-lvl(r,'imkc'))*.35+(1-lvl(r,'imvi'))*.25+lvl(r,'imtk')*.15+(1-lvl(r,'imsp'))*.1+(ic==='2'?.15:ic==='auto'?.07:0);
+  return Math.round(Math.max(0,Math.min(1,s))*100)};
+const threatL=t=>t<30?'😌 هادية':t<55?'⚖️ متوازنة':t<75?'😰 مشدودة':'💀 كابوس';
+const presetOn=(r,p)=>Object.keys(p[3]).every(k=>String(opt(r,k,OPTS[k].d))===p[3][k]);
+const sTile=(r,k)=>{const o=OPTS[k],host=r.host===me(),cur=String(opt(r,k,o.d)),idx=Math.max(0,o.a.findIndex(x=>x[0]===cur)),m=SMETA[k],n=o.a.length;
+  return `<div class="ims-t"><div class="ims-h"><span class="ims-i">${m[0]}</span><div><b>${m[1]}</b><small>${m[2]}</small></div><span class="ims-v">${o.a[idx][1]}</span></div>
+  <div class="ims-s" style="--m:${n-1};--i:${idx}"><i class="ims-f"></i>${o.a.map((x,j)=>`<button class="ims-n${j<=idx?' on':''}${j===idx?' cur':''}" data-a="setopt" data-k="${k}" data-v="${x[0]}" ${host?'':'disabled'}><span>${esc((SHORTL[k]&&SHORTL[k][x[0]])||x[1])}</span></button>`).join('')}</div></div>`};
+const sSwitch=(r,k,icon,label,hint)=>{const host=r.host===me(),on=String(opt(r,k,'on'))!=='off';
+  return `<button class="ims-sw${on?' on':''}" data-a="setopt" data-k="${k}" data-v="${on?'off':'on'}" ${host?'':'disabled'}><span class="ims-i">${icon}</span><div><b>${label}</b><small>${hint}</small></div><i class="ims-k"><u></u></i></button>`};
+const settingsPanel=r=>{const host=r.host===me(),th=threat(r);
+  return `<div class="ims"><div class="ims-top"><b>🎛 غرفة التحكم</b><span class="muted small">${host?'اضغط على أي مستوى — بيتغيّر عند الكل فورًا':'🔒 الهوست بس هو اللي بيغيّر الإعدادات'}</span></div>
+  <div class="ims-pr">${PRESETS.map(p=>`<button class="ims-p${presetOn(r,p)?' on':''}" data-a="impreset" data-v="${p[0]}" ${host?'':'disabled'}><span>${p[1]}</span><b>${p[2]}</b></button>`).join('')}</div>
+  <div class="ims-g"><div class="ims-gh"><span>🎚 حدّة الجولة</span><b>${threatL(th)}</b></div><div class="ims-gb"><i style="width:${100-th}%"></i><s style="left:${th}%"></s></div></div>
+  <div class="ims-grid">${['imtk','imic','imkc','imsp','imvi'].map(k=>sTile(r,k)).join('')}</div>
+  <div class="ims-sws">${sSwitch(r,'imchat','💬','شات الاجتماعات','يتناقشوا قبل التصويت')}${sSwitch(r,'chat','🗨','شات الغرفة','مفتوح وإنتو في اللوبي')}</div></div>`};
+const lobbyOpts=r=>settingsPanel(r)+`<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🛠 <b>الأبرياء</b>: خلّصوا المهام (المربعات الصفراء) أو اكشفوا المخادع<br>🔪 <b>المخادع</b>: اقتل بهدوء، خرّب النور والأبواب، وانتقل بالتهوية<br>📢 لو لقيت جثة بلّغ، أو دوس 🚨 في الممر… وبعدين نقاش وتصويت!<br>👻 اللي بيتقتل بيكمّل مهام كشبح، ومبيقدرش يكتب في الشات<br>🎮 جويستيك على الموبايل • WASD/الأسهم + (E) مهمة + (Q) قتل + (R) تبليغ على الكمبيوتر</div></div>`+previewBox(r);
+ACT.impreset=el=>{const r=ctx.CR;if(!r||r.host!==me())return;const p=PRESETS.find(x=>x[0]===el.dataset.v);if(!p)return;const o={};Object.keys(p[3]).forEach(k=>{o['opts.'+k]=p[3][k]});upd(o)};
 ACT.imsetp=()=>{SETOPEN=!SETOPEN;const e=$('.lbs');if(e)e.hidden=!SETOPEN};
 function wireJoy(){const joy=$('#imjoy'),kn=$('#imknob');if(!joy)return;let id=null;
   const mv=e=>{const b=joy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;let dx=(e.clientX-cx)/(b.width/2),dy=(e.clientY-cy)/(b.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}JOY.x=dx;JOY.y=dy;kn.style.transform=`translate(${dx*30}px,${dy*30}px)`};
@@ -684,6 +754,7 @@ Object.assign(G.imp,{
   after(r){if(r.state.phase==='end')return;load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(e=>{console.error('impostor',e);toast('تعذّر تشغيل اللعبة: '+((e&&e.message)||'خطأ في تحميل الأصول')+' — حدّث الصفحة','bad')})},
   patch(r){sync(r)},
   tick,
+  canChat:r=>{const st=r.state;if(!st||!st.col||st.phase==='end'||st.col[me()]==null)return true;return !isDead(r,st,me())},
   sig:r=>(r.state.phase==='end'?'end':'g')+'|'+r.state.v
 });
 }

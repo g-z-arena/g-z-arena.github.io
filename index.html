@@ -2041,8 +2041,10 @@ function chatSync(r){
       chatDraw();
     },e=>console.error('chat',e));
   }
-  if(!document.getElementById('chat')||(CHAT.open?!document.querySelector('#chat .chp'):!document.querySelector('#chat .chf')))chatShell();
+  if(!document.getElementById('chat')||(CHAT.open?!document.querySelector('#chat .chp'):!document.querySelector('#chat .chf')))chatShell();chatLock();
 }
+function chatLock(){const i=document.getElementById('chm');if(!i)return;const cc=CR&&G[CR.game]&&G[CR.game].canChat,ok=!cc||cc(CR),b=i.nextElementSibling;
+  i.disabled=!ok;if(b&&b.tagName==='BUTTON')b.disabled=!ok;i.placeholder=ok?'اكتب رسالة…':'👻 الشبح مش بيقدر يكتب في الشات'}
 function chatShell(){
   let c=document.getElementById('chat');if(!c){c=document.createElement('div');c.id='chat';document.body.append(c)}
   if(!CHAT.open){c.innerHTML=`<button class="chf" data-a="chtoggle" aria-label="فتح الشات"><span class="ms">chat</span>${CHAT.unread?`<b>${CHAT.unread>9?'9+':CHAT.unread}</b>`:''}</button>`;return}
@@ -2055,13 +2057,14 @@ function chatDraw(){
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<90,first=!l.dataset.n,lastMine=CHAT.msgs.length&&CHAT.msgs[CHAT.msgs.length-1].u===me();
   l.innerHTML=CHAT.msgs.length?CHAT.msgs.map(m=>{const mine=m.u===me(),d=m.t&&m.t.toDate?m.t.toDate():null,tm=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
     return `<div class="cm ${mine?'me':''}">${mine?'':`<span class="cav">${AVH(m.a,m.f)}</span>`}<div>${mine?'':`<div class="cn">${esc(m.n)}</div>`}<div class="cb">${esc(m.x)}</div><div class="ct">${tm}</div></div></div>`}).join(''):'<p class="muted center" style="margin:auto">ابدأ الكلام مع الفريق 👋</p>';
-  l.dataset.n=1;if(near||first||lastMine)l.scrollTop=l.scrollHeight;
+  l.dataset.n=1;if(near||first||lastMine)l.scrollTop=l.scrollHeight;chatLock();
 }
 ACT.chtoggle=()=>{CHAT.open=!CHAT.open;try{localStorage.setItem('gz_chat_open',CHAT.open?'1':'0')}catch{}
   if(CHAT.open)CHAT.unread=0;const c=document.getElementById('chat');if(c)c.innerHTML='';chatShell();
   if(CHAT.open&&matchMedia('(min-width:760px)').matches)document.getElementById('chm')?.focus()};
 ACT.chsend=async()=>{
   const i=document.getElementById('chm');if(!i||!CR||!chatOn(CR))return;
+  {const cc=G[CR.game]&&G[CR.game].canChat;if(cc&&!cc(CR)){toast('👻 الشبح مش بيقدر يكتب في الشات','bad');return}}
   const x=i.value.replace(/\s+/g,' ').trim().slice(0,200),me_=CR.players[me()];if(!x||!me_)return;
   const now=Date.now();if(now-CHAT.last<1200)return toast('براحة شوية 😅');CHAT.last=now;i.value='';
   const rid=CR.id;
