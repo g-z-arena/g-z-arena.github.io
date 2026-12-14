@@ -112,6 +112,34 @@ html[data-pg=play] .zen,html[data-pg=room] .zen,html[data-pg=quiz] .zen,html.imf
 .zen-ft{display:flex;gap:8px;padding:10px;border-top:1px solid #ffffff1a;background:#070a22}
 .zen-ft input{flex:1;min-width:0;font:inherit;font-size:14px;background:#10164f;border:1px solid #2f3bb0;border-radius:12px;color:#fff;padding:10px 12px;outline:none}.zen-ft input:focus{border-color:#7fe9ff}
 .zen-ft button{border:0;border-radius:12px;background:linear-gradient(135deg,#2f7bff,#8b3dff);color:#fff;font-size:18px;width:44px;cursor:pointer}
+/* — تحسين التصميم — */
+.zen-pn{background:radial-gradient(120% 60% at 50% 0%,#2a2fa855,transparent 60%),linear-gradient(180deg,#0e1442,#070a22);border-color:#4150e0aa}
+.zen-hd{position:relative;gap:11px;padding:12px 12px 11px;background:linear-gradient(135deg,#1b2494,#6a2bd6)}
+.zen-hd::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,#7fe9ffaa,transparent)}
+.zen-hd .zav{position:relative;flex:none}.zen-hd .zav i{position:absolute;bottom:0;inset-inline-end:0;width:12px;height:12px;border-radius:50%;background:#2ee59d;border:2px solid #1b2494;animation:zpl 2s ease-in-out infinite}
+.zen-hd .zb{display:flex;gap:6px}.zen-hd .zb button{width:32px;height:32px;display:grid;place-items:center;font-size:15px}
+.zen-hd small{display:flex;align-items:center;gap:5px}
+.zm.z{position:relative;margin-inline-start:32px;border-radius:4px 16px 16px 16px;background:linear-gradient(160deg,#18206e,#111857)}
+.zm.z::before{content:"";position:absolute;top:0;inset-inline-start:-32px;width:26px;height:26px;border-radius:50%;background:#0b0f33 url(/assets/zen.webp) center/cover;border:1.5px solid #7fe9ff88}
+.zm.zty{padding:12px 14px;margin-inline-start:32px}.zm.zty::before{opacity:.9}
+.zm.u{border-radius:16px 4px 16px 16px;box-shadow:0 4px 14px #2f7bff44}
+.zm b{color:#ffd45e}
+.zch{gap:8px;margin-inline-start:32px;align-self:stretch}
+.zch button{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:8px 12px;background:#101760;border:1px solid #3340b8;color:#d6e2ff;line-height:1.4;text-align:start}
+.zch button::after{content:"‹";margin-inline-start:auto;opacity:.5;font-size:16px;transition:transform .15s}.zch button:hover::after{transform:translateX(-3px);opacity:1}
+.zch.g{display:grid;grid-template-columns:1fr 1fr}.zch.g button{flex-direction:column;justify-content:center;gap:2px;padding:12px 8px;text-align:center;font-weight:700;background:linear-gradient(160deg,#18207a,#0d1347)}
+.zch.g button::after{display:none}.zch.g button em{font-style:normal;font-size:24px;transition:transform .2s}.zch.g button:hover em{transform:scale(1.2) rotate(-6deg)}
+.zch .cat{border-color:#8b3dff;color:#eadcff}
+.zch .bk{background:#ffffff0d;border-style:dashed;color:#9fb0ff}
+.zen-pn.zbusy .zch{opacity:.45;pointer-events:none}
+.zen-lg{scrollbar-width:thin;scrollbar-color:#3340b8 transparent}
+.zen-ft.soon{flex-direction:column;gap:6px;padding:9px 10px 11px}
+.zen-ft.soon .zr{display:flex;gap:8px;opacity:.55}
+.zen-ft.soon input{cursor:not-allowed;background:#0b1040;border-style:dashed}
+.zen-ft.soon button{background:#27306f;cursor:not-allowed}
+.zen-ft.soon p{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;color:#ffd45e;font:700 12px/1.5 inherit;text-align:center}
+.zen-ft.soon p i{font-style:normal;animation:zpl 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.zen-hd .zav i{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.zen-fab,.zen-fab::before,.zen-fab .zeye,.zen-fab .zdot,.zm,.zty i{animation:none!important}.zen-pn{transition:opacity .15s}}`;
 
 export function initZen(cfg={}){
@@ -119,24 +147,24 @@ export function initZen(cfg={}){
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   const fab=document.createElement('button');fab.id='zenfab';fab.className='zen zen-fab';fab.type='button';fab.setAttribute('aria-label','zen - زين — مساعد GZ Arena');fab.title='اسأل zen';fab.innerHTML=FAB_SVG+'<span class="zdot"></span>';
   const pn=document.createElement('div');pn.className='zen zen-pn';pn.setAttribute('role','dialog');pn.setAttribute('aria-label','شات zen');
-  pn.innerHTML=`<div class="zen-hd"><img src="/assets/zen.webp" alt="" width="44" height="44"><div class="zg"><b>zen - زين</b><small>مساعد GZ Arena · اسألني أي حاجة</small></div><button type="button" data-z="x" aria-label="إغلاق">✕</button></div><div class="zen-lg" aria-live="polite"></div><form class="zen-ft" autocomplete="off"><input type="text" maxlength="160" placeholder="اكتب سؤالك لـ zen…" aria-label="اكتب سؤالك"><button type="submit" aria-label="إرسال">➤</button></form>`;
+  pn.innerHTML=`<div class="zen-hd"><div class="zav"><img src="/assets/zen.webp" alt="" width="44" height="44"><i></i></div><div class="zg"><b>zen - زين</b><small>مساعد GZ Arena · بيرد على أسئلتك الجاهزة</small></div><div class="zb"><button type="button" data-z="menu" aria-label="الأقسام" title="الأقسام">☰</button><button type="button" data-z="rs" aria-label="محادثة جديدة" title="محادثة جديدة">↺</button><button type="button" data-z="x" aria-label="إغلاق">✕</button></div></div><div class="zen-lg" aria-live="polite"></div><form class="zen-ft soon" autocomplete="off" onsubmit="return false"><div class="zr"><input type="text" disabled placeholder="الكتابة هتتفعّل قريبًا…" aria-label="الكتابة مقفولة حاليًا"><button type="button" disabled aria-label="إرسال">➤</button></div><p><i>✨</i> الكتابة لـ zen هتتفعّل قريبًا مع الذكاء الاصطناعي — دلوقتي اختار من الأسئلة الجاهزة</p></form>`;
   document.body.append(fab,pn);
   const lg=$('.zen-lg',pn),inp=$('input',pn);let started=false,busy=false,hist=[];
-  const bottom=()=>{lg.scrollTop=lg.scrollHeight};
+  const bottom=()=>{lg.scrollTo({top:lg.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
   const add=(cls,html)=>{const d=document.createElement('div');d.className='zm '+cls;d.innerHTML=html;lg.appendChild(d);bottom();return d};
-  const chips=(items,cat)=>{lg.querySelectorAll('.zch').forEach(x=>x.remove());const d=document.createElement('div');d.className='zch';
+  const chips=(items,grid)=>{lg.querySelectorAll('.zch').forEach(x=>x.remove());const d=document.createElement('div');d.className='zch'+(grid?' g':'');
     items.forEach(it=>{const b=document.createElement('button');b.type='button';
-      if(it.cat){b.className='cat';b.dataset.cat=it.cat;b.textContent=it.t}else{b.dataset.q=it.id;b.textContent=it.q}d.appendChild(b)});lg.appendChild(d);bottom()};
-  const menu=()=>chips(CATS.map(c=>({cat:c[0],t:c[1]+' '+c[2]})));
+      if(it.cat){b.className=it.cat==='all'?'cat bk':'cat';b.dataset.cat=it.cat;if(it.i){b.innerHTML='<em>'+it.i+'</em>';b.append(it.l)}else b.textContent=it.t}else{b.dataset.q=it.id;b.textContent=it.q}d.appendChild(b)});lg.appendChild(d);bottom()};
+  const menu=()=>chips(CATS.map(c=>({cat:c[0],i:c[1],l:c[2]})),true);
   const nm=()=>{try{const n=cfg.name&&cfg.name();return n&&n!=='ضيف'?n:''}catch{return''}};
   const typing=ms=>new Promise(r=>{const d=document.createElement('div');d.className='zm z zty';d.innerHTML='<i></i><i></i><i></i>';lg.appendChild(d);bottom();setTimeout(()=>{d.remove();r()},ms)});
   const acts=e=>(e.act&&e.act.length)?'<div class="za">'+e.act.map(a=>a.u?`<a href="${esc(a.u)}" target="_blank" rel="noopener noreferrer">${esc(a.t)}</a>`:`<button type="button" data-go="${esc(a.p)}">${esc(a.t)}</button>`).join('')+'</div>':'';
   const follow=e=>{const ids=(e&&e.n||[]).filter(i=>BY[i]);const more=ids.map(i=>BY[i]);chips(more.concat([{cat:'all',t:'📋 أسئلة تانية'}]))};
-  async function say(html,after){busy=true;await typing(450+Math.min(700,html.length*3));add('z',html);busy=false;after&&after();bottom()}
+  async function say(html,after){busy=true;pn.classList.add('zbusy');await typing(320+Math.min(480,html.length*2));add('z',html);busy=false;pn.classList.remove('zbusy');after&&after();bottom()}
   async function answerEntry(e){let a=e.a;
     if(e.id==='what'&&nm())a='أهلًا يا <b>'+esc(nm())+'</b> 👋 '+a;
     hist.push(e.id);await say(a+acts(e),()=>follow(e))}
-  async function ask(text,id){text=String(text||'').trim();if(!text||busy)return;add('u',esc(text));inp.value='';
+  async function ask(text,id){text=String(text||'').trim();if(!text||busy)return;if(!id&&!cfg.ai)return; /* الكتابة مقفولة لحد ما الذكاء الاصطناعي يتفعّل */add('u',esc(text));inp.value='';
     let e=id?BY[id]:null;
     if(!e){if(GREET.test(norm(text))&&norm(text).length<24){return say('أهلًا'+(nm()?' يا <b>'+esc(nm())+'</b>':'')+'! أنا zen 🕶️ جاهز أساعدك. اختار سؤال أو اكتب اللي في بالك.',()=>chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}])))}
       if(THX.test(norm(text))&&norm(text).length<30)return say('بالسلامة يا بطل 💙 لو احتجت أي حاجة أنا هنا.',()=>chips(START.slice(0,4).map(i=>BY[i]).concat([{cat:'all',t:'📋 أسئلة تانية'}])));
@@ -146,17 +174,21 @@ export function initZen(cfg={}){
     return say('مش متأكد إني فهمت سؤالك 🤔 جرّب تكتبه بطريقة تانية، أو اختار من الأسئلة دي:',()=>chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}])))}
   function open(){pn.classList.add('open');fab.classList.add('on');fab.setAttribute('aria-expanded','true');
     if(!started){started=true;add('z','أهلًا'+(nm()?' يا <b>'+esc(nm())+'</b>':' بيك')+' في <b>GZ Arena</b> 👋<br>أنا <b>zen</b>، مساعدك في الساحة. اسألني عن الألعاب، الـXP والمتجر، التطبيق، أو مين وراء الموقع — اختار سؤال من تحت أو اكتب اللي عايزه.');chips(START.map(i=>BY[i]).concat([{cat:'all',t:'📋 كل الأسئلة'}]))}
-    setTimeout(()=>{if(matchMedia('(min-width:760px)').matches)inp.focus()},300)}
+    if(cfg.ai)setTimeout(()=>{if(matchMedia('(min-width:760px)').matches)inp.focus()},300)}
   const close=()=>{pn.classList.remove('open');fab.setAttribute('aria-expanded','false')};
   fab.addEventListener('click',()=>pn.classList.contains('open')?close():open());
   pn.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.z==='x')return close();
+    if(t.dataset.z==='menu'){if(busy)return;add('u','☰ الأقسام');menu();return}
+    if(t.dataset.z==='rs'){if(busy)return;lg.innerHTML='';hist=[];started=false;open();return}
     if(t.dataset.q&&!busy){const en=BY[t.dataset.q];ask(en.q,en.id)}
     else if(t.dataset.cat){if(busy)return;if(t.dataset.cat==='all'){add('u','📋 كل الأسئلة');menu();return}
       const c=CATS.find(x=>x[0]===t.dataset.cat);add('u',esc(c[1]+' '+c[2]));const list=KB.filter(x=>x.c===c[0]);add('z','اختار اللي يهمّك في <b>'+esc(c[2])+'</b> 👇');chips(list.concat([{cat:'all',t:'⬅️ رجوع للأقسام'}]))}
     else if(t.dataset.go){close();cfg.go?cfg.go(t.dataset.go):(location.href=t.dataset.go)}});
-  $('form',pn).addEventListener('submit',e=>{e.preventDefault();ask(inp.value)});
+  $('form',pn).addEventListener('submit',e=>{e.preventDefault();if(cfg.ai)ask(inp.value)});
+  if(cfg.ai){inp.disabled=false;const sb=$('.zr button',pn);sb.disabled=false;sb.type='submit';pn.querySelector('.zen-ft').classList.remove('soon');inp.placeholder='اكتب سؤالك لـ zen…'}
   addEventListener('keydown',e=>{if(e.key==='Escape'&&pn.classList.contains('open'))close()});
-  document.addEventListener('click',e=>{if(pn.classList.contains('open')&&!e.target.closest('.zen')&&matchMedia('(max-width:759px)').matches)close()});
+  /* composedPath بدل closest: الزرار بيتشال من الـDOM أثناء الضغط فكان الشات بيتقفل لوحده على الموبايل */
+  document.addEventListener('click',e=>{if(!pn.classList.contains('open')||!matchMedia('(max-width:759px)').matches)return;const path=e.composedPath?e.composedPath():[];if(path.includes(pn)||path.includes(fab))return;close()});
 }
 export const _kb=KB;
