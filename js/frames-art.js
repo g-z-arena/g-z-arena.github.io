@@ -78,6 +78,37 @@ function rage(){const arc=(a,b,r,w,o)=>{const p=P(a,r),q=P(b,r);return `<path d=
   <g transform="translate(${f(an[0])} ${f(an[1])}) rotate(10)"><g class="fa-tw"><g fill="none" stroke="#ff2b3a" stroke-width="3.6" stroke-linecap="round"><path d="M-9 -3Q-3 -3 -3 -9M9 -3Q3 -3 3 -9M-9 3Q-3 3 -3 9M9 3Q3 3 3 9"/></g></g></g>
   <g transform="translate(${f(bb[0])} ${f(bb[1])})"><path d="M-12 0A12 12 0 1 1 6 10.4L12 18L1 13Z" fill="#fff" stroke="#120507" stroke-width="1.4" transform="translate(0 -4)"/><path d="M0 -10V2" stroke="#120507" stroke-width="3.2" stroke-linecap="round" transform="translate(-1 0)"/><circle cx="-1" cy="7" r="2" fill="#120507"/></g></svg>`}
 
-export const ART={ink,royal,soul,bolt,heritage,manga,thorn,rage};
+/* 9) جليدي: حلقة جليد بلورية + بلورات سداسية بتلمع + رقائق ثلج بتنزل */
+function frost(){_s=61;
+  const crystal=(a,r,L,w)=>{const c=P(a,r),rot=a*180/Math.PI+90;return `<g transform="translate(${f(c[0])} ${f(c[1])}) rotate(${f(rot)})"><path d="M0 ${-L}L${w} ${-L*.25}L${w*.7} ${L*.55}L0 ${L*.8}L${-w*.7} ${L*.55}L${-w} ${-L*.25}Z" fill="url(#fgI)" stroke="#e9fbff" stroke-width=".9" stroke-linejoin="round"/><path d="M0 ${-L}L0 ${L*.8}M${-w} ${-L*.25}L${w*.7} ${L*.55}M${w} ${-L*.25}L${-w*.7} ${L*.55}" stroke="#ffffffaa" stroke-width=".5" fill="none"/></g>`};
+  let cr='';[[-2.9,56,14,5],[-2.45,57,9,3.6],[-2.0,56,17,6],[-1.5,57,10,3.8],[-1.0,56,15,5.4],[-.5,57,9,3.4],[0,56,16,5.6],[.55,57,10,3.6],[1.1,56,14,5],[1.65,57,9,3.4],[2.2,56,17,6],[2.75,57,10,3.8]].forEach(c=>cr+=crystal(c[0],c[1],c[2],c[3]));
+  const flake=(cx,cy,R,rot)=>{let d='';for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,e=[cx+R*Math.cos(a),cy+R*Math.sin(a)],m=[cx+R*.55*Math.cos(a),cy+R*.55*Math.sin(a)],l=[m[0]+R*.28*Math.cos(a+.9),m[1]+R*.28*Math.sin(a+.9)],r2=[m[0]+R*.28*Math.cos(a-.9),m[1]+R*.28*Math.sin(a-.9)];d+=`M${f(cx)} ${f(cy)}L${f(e[0])} ${f(e[1])}M${f(m[0])} ${f(m[1])}L${f(l[0])} ${f(l[1])}M${f(m[0])} ${f(m[1])}L${f(r2[0])} ${f(r2[1])}`}return d};
+  const big=P(-.78,72),sm=P(2.4,70);
+  let snow='';for(let k=0;k<12;k++){const a=-2.9+k*.5,q=P(a,66+(k*5%11)),sc=.7+(k%3)*.45;snow+=`<circle class="fa-sn fa-sn${k%3}" cx="${f(q[0])}" cy="${f(q[1])}" r="${sc}" fill="#f2fdff"/>`}
+  return `<svg class="frart fa-ice" viewBox="-22 -22 144 144"><defs><linearGradient id="fgI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4feff"/><stop offset=".5" stop-color="#8fdcff"/><stop offset="1" stop-color="#3a7bff"/></linearGradient><linearGradient id="fgI2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fcff"/><stop offset=".5" stop-color="#6cc8ff"/><stop offset="1" stop-color="#2b5be0"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="55" fill="none" stroke="url(#fgI2)" stroke-width="7.5"/><circle cx="50" cy="50" r="58.6" fill="none" stroke="#e9fbff" stroke-width="1" opacity=".85"/><circle cx="50" cy="50" r="51.4" fill="none" stroke="#bff0ff" stroke-width=".8" stroke-dasharray="2 3" opacity=".8"/>
+  <g class="fa-spin2">${cr}</g>
+  <g transform="translate(${f(big[0])} ${f(big[1])})"><g class="fa-tw"><path d="${flake(0,0,13,0)}" stroke="#f4feff" stroke-width="2" stroke-linecap="round" fill="none"/><circle r="2.6" fill="#8fdcff" stroke="#fff" stroke-width=".8"/></g></g>
+  <g transform="translate(${f(sm[0])} ${f(sm[1])})"><g class="fa-tw2"><path d="${flake(0,0,8,.3)}" stroke="#d9f6ff" stroke-width="1.5" stroke-linecap="round" fill="none"/></g></g>
+  ${snow}</svg>`}
+
+/* 10) ساكورا: غصن كرز بيلفّ حوالين الأفاتار + زهور وردية متوهجة + بتلات بتتساقط */
+function sakura(){_s=83;
+  const blossom=(x,y,R,rot,k)=>{let pet='';for(let i=0;i<5;i++){const a=rot+i*Math.PI*2/5;pet+=`<path d="M0 0C${f(R*.5*Math.cos(a-.5))} ${f(R*.5*Math.sin(a-.5))} ${f(R*.95*Math.cos(a-.3))} ${f(R*.95*Math.sin(a-.3))} ${f(R*Math.cos(a))} ${f(R*Math.sin(a))}C${f(R*.95*Math.cos(a+.3))} ${f(R*.95*Math.sin(a+.3))} ${f(R*.5*Math.cos(a+.5))} ${f(R*.5*Math.sin(a+.5))} 0 0Z" fill="${i%2?'#ffd3e6':'#ffb7d5'}" stroke="#ff7fb2" stroke-width=".5"/>`}
+    let st='';for(let i=0;i<5;i++){const a=rot+.3+i*Math.PI*2/5;st+=`<circle cx="${f(R*.4*Math.cos(a))}" cy="${f(R*.4*Math.sin(a))}" r=".8" fill="#ffd54a"/>`}
+    return `<g transform="translate(${f(x)} ${f(y)})"><g class="${k?'fa-tw':'fa-tw2'}">${pet}<circle r="1.8" fill="#ff5c9a"/>${st}</g></g>`};
+  const bp=[],N=44,a0=-3.0,a1=1.15;for(let k=0;k<=N;k++){const t=k/N,a=a0+t*(a1-a0),r=57+Math.sin(t*Math.PI)*3+(1-t)*5;bp.push(P(a,r))}
+  const wd=t=>10-6.5*t,top=[],bot=[];bp.forEach((q,k)=>{const t=k/N,a=a0+t*(a1-a0),w=wd(t)/2;top.push(P(a,57+Math.sin(t*Math.PI)*3+(1-t)*5+w));bot.push(P(a,57+Math.sin(t*Math.PI)*3+(1-t)*5-w))});
+  const d='M'+top.map(q=>f(q[0])+' '+f(q[1])).join('L')+'L'+bot.reverse().map(q=>f(q[0])+' '+f(q[1])).join('L')+'Z';
+  const twig=(t,len,ang)=>{const k=Math.round(t*N),q=bp[k],a=ang;const e=[q[0]+len*Math.cos(a),q[1]+len*Math.sin(a)],m=[q[0]+len*.5*Math.cos(a-.35),q[1]+len*.5*Math.sin(a-.35)];return `<path d="M${f(q[0])} ${f(q[1])}Q${f(m[0])} ${f(m[1])} ${f(e[0])} ${f(e[1])}" stroke="#7a2455" stroke-width="2" stroke-linecap="round" fill="none"/>`};
+  let tw='',bl='';[[.12,14,-3.6],[.3,12,-2.2],[.5,15,-1.0],[.66,12,-.1],[.84,13,.6]].forEach(c=>{tw+=twig(c[0],c[1],c[2]);const q=bp[Math.round(c[0]*N)];bl+=blossom(q[0]+c[1]*Math.cos(c[2]-.18),q[1]+c[1]*Math.sin(c[2]-.18),10,c[2]*2,c[0]>.4)});
+  [.04,.22,.4,.58,.76,.94].forEach((t,i)=>{const q=bp[Math.round(t*N)];bl+=blossom(q[0],q[1],i%2?8:11,i*1.3,i%2)});
+  let leaves='';[.18,.46,.72].forEach((t,i)=>{const q=bp[Math.round(t*N)],a=(a0+t*(a1-a0))+(i%2?1.2:-1.2),R=7,e=[q[0]+R*2*Math.cos(a),q[1]+R*2*Math.sin(a)];leaves+=`<path d="M${f(q[0])} ${f(q[1])}Q${f(q[0]+R*Math.cos(a-.7))} ${f(q[1]+R*Math.sin(a-.7))} ${f(e[0])} ${f(e[1])}Q${f(q[0]+R*Math.cos(a+.7))} ${f(q[1]+R*Math.sin(a+.7))} ${f(q[0])} ${f(q[1])}Z" fill="#f78fb6" opacity=".55"/>`});
+  let pet='';for(let k=0;k<9;k++){const a=-1.8+k*.62,q=P(a,66+(k*7%10));pet+=`<path class="fa-pt fa-pt${k%3}" d="M${f(q[0])} ${f(q[1])}q2.6 -1.2 3.6 1.4q-1.6 2.6 -3.6 -1.4Z" fill="#ffc2dc"/>`}
+  return `<svg class="frart fa-sk" viewBox="-22 -22 144 144"><circle cx="50" cy="50" r="54" fill="none" stroke="#2a0f24" stroke-width="2.4" opacity=".55"/>
+  <path d="${d}" fill="#7a2455" stroke="#3a0d2a" stroke-width=".8" stroke-linejoin="round"/><path d="M${bp.slice(2,N-4).map(q=>f(q[0])+' '+f(q[1])).join('L')}" fill="none" stroke="#ff7fb2" stroke-width=".7" opacity=".7"/>
+  ${tw}${leaves}${bl}${pet}</svg>`}
+
+export const ART={ink,royal,soul,bolt,heritage,manga,thorn,rage,frost,sakura};
 export const artCache={};
 export const artSvg=k=>ART[k]?(artCache[k]||(artCache[k]=ART[k]())):'';
