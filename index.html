@@ -768,6 +768,10 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 @keyframes rldot{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.rl:before,.rl>.card,.rl-seat,.rl-crown,.rl-start,.rl-dots i{animation:none!important}}
 #view{overflow-x:clip}
+/* لوبي الغرف على الشاشات القصيرة: البنر يصغر عشان كود الغرفة واللاعبين وزرار البدء يبانوا من غير سكرول */
+@media(max-height:760px){.rl .gbn{aspect-ratio:auto;height:clamp(70px,16vh,120px);margin-bottom:8px}.rl .ch{font-size:20px;margin:2px 0}.rl .card>.muted:not(.rl-cnt){font-size:12px;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rl-seats{margin:10px 0 8px}.rl-seat{min-height:78px;padding:8px 4px 6px}.rl-code b{font-size:26px;letter-spacing:5px}}
+@media(max-height:480px){.rl .gbn{display:none}}
+@media(max-width:380px){.rl>.card .btn.sm{padding:5px 8px}.rl-seats{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}}
 /* ملاءمة صفحات اللعب لأي شاشة: البنر يصغر/يختفي في الشاشات القصيرة، واللوحة بتتحجّم عشان تتشاف كلها من غير قص أو مساحة فاضية */
 @media(max-height:640px){.rnlv{grid-template-columns:repeat(6,1fr)!important;gap:4px!important}.rnlv button{padding:4px 1px!important;font-size:10px!important}.rnlv button b{font-size:11px!important}.rnbt .rnb{width:56px;height:56px;padding:9px}.rnbt .rnb.big{width:70px;height:70px}}
 body.inplay .gbn{aspect-ratio:auto;height:clamp(54px,13vh,130px);margin-bottom:8px}
@@ -1370,6 +1374,20 @@ ACT.appset=async()=>{if(!window.GZN)return;$('#modal').innerHTML=await appSetHTM
 function cfgSync(){try{if(!S.user||S.guest||!NET.on||!window.GZN)return;const c=GZN.cfg;updateDoc(doc(db,'users',S.user.uid),{ac:{hap:!!c.hap,rem:!!c.rem,remT:String(c.remT||'20:00'),awake:!!c.awake,imm:!!c.imm,sfx:c.sfx!==false,rm:!!c.rm,zen:c.zen!==false,fs:String(c.fs||'m'),ac:String(c.ac||'p')}}).catch(()=>{})}catch{}}
 /* تطبيق إعدادات المظهر: حجم الخط، لون التطبيق، تقليل الحركة، أيقونة زين، الصوت */
 const ACCS={p:['#8b3dff','#6d28d9'],b:['#2f7bff','#1d4fd0'],g:['#16c47f','#0e8f5d'],r:['#ff4d6d','#c92a47']};
+/* جولة اللاعب الجديد: بتظهر مرة واحدة للحساب الجديد (من غير لعب ولا XP)، أو لما اللاعب يطلبها من zen */
+function startTour(force){
+  const uid=S.user&&S.user.uid||'x',K='gz_onb1_'+uid;
+  import('/js/onboarding.js').then(m=>m.startOnb({name:S.profile&&!S.profile.guest?S.profile.name:'',avatar:()=>{try{return AVH(S.profile.avatar,S.profile.fr)}catch{return ''}},
+    done:a=>{try{localStorage.setItem(K,'1')}catch{}if(a==='play'&&!force)go('/play/'+['g2048','slice','snake'][Math.floor(Math.random()*3)]);else if(a==='play')go('/games')}})).catch(()=>{});
+}
+function maybeOnb(){try{
+  const P=S.profile;if(!P||P.guest||!S.user)return;const K='gz_onb1_'+S.user.uid;
+  if(/[?&]onb=1/.test(location.search)){startTour(true);return}
+  if(localStorage.getItem(K))return;
+  const fresh=!(P.played>0)&&!(P.xp>0)&&P.createdAt&&Date.now()-P.createdAt<3*864e5;
+  if(!fresh){localStorage.setItem(K,'1');return}
+  setTimeout(()=>{if(!document.getElementById('onb'))startTour(false)},900);
+}catch{}}
 function applyUi(){try{const c=window.GZN&&GZN.cfg;if(!c)return;const b=document.body,r=document.documentElement;
   b.classList.toggle('rm',!!c.rm);b.classList.toggle('fs-s',c.fs==='s');b.classList.toggle('fs-l',c.fs==='l');b.classList.toggle('zen-off',c.zen===false);
   const a=ACCS[c.ac]||ACCS.p;r.style.setProperty('--purple',a[0]);r.style.setProperty('--purple2',a[1]);
@@ -1399,7 +1417,7 @@ ACT.updinst=async()=>{const g=GZN.updater;
   try{await g.install()}catch(e){if((e&&e.message)==='need-permission')ACT.updinst();else toast((e&&e.message)||'تعذّر التثبيت','bad')}};
 ACT.updperm=()=>GZN.updater.openSettings();
 document.addEventListener('visibilitychange',()=>{const o=$('#updov');if(!document.hidden&&o&&/محتاج إذن/.test(o.textContent))ACT.updinst()});
-setTimeout(()=>import('/js/zen.js').then(m=>m.initZen({name:()=>S.profile&&!S.profile.guest?S.profile.name:'',go:p=>go(p)})).catch(()=>{}),1500);
+setTimeout(()=>import('/js/zen.js').then(m=>m.initZen({name:()=>S.profile&&!S.profile.guest?S.profile.name:'',go:p=>p==='tour'?startTour(true):go(p)})).catch(()=>{}),1500);
 addEventListener('gz-update',e=>{GZN.upd=e.detail;const u=e.detail;let sk='';try{sk=localStorage.getItem('gz_updskip')}catch{}
   if(GZN.updater&&u.apk&&(u.force||sk!==u.tag))updAsk(u);else toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
 
@@ -1435,7 +1453,7 @@ onAuthStateChanged(auth,async u=>{
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
-    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive();syncOffQ();pushBoot(u);accPull()}else updateHeader()});
+    avBoot();badgeCheck();if(first){first=false;buildShell();route();startSocial();trackActive();syncOffQ();pushBoot(u);accPull();maybeOnb()}else updateHeader()});
 });
 /* ---------- الإشعارات (Push) ---------- */
 const PUSH_URL='https://gz-push.opaidaboda.workers.dev';
