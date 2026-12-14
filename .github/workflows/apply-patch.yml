@@ -1,0 +1,31 @@
+name: Apply patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: "مسار ملف الباتش داخل الريبو"
+        default: "patches/gz-arena-updates.patch"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply patch
+        run: git apply --3way --whitespace=nowarn "${{ inputs.patch }}"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q --cached "${{ inputs.patch }}" 2>/dev/null || true
+          rm -f "${{ inputs.patch }}"
+          git add -A
+          git commit -m "Apply patch: ${{ inputs.patch }}"
+          git push
