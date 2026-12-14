@@ -6,7 +6,7 @@ export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,paint,view,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
 /* ---------- ثوابت ---------- */
-const A='/assets/impostor/',AV=2;
+const A='/assets/impostor/',AV=3;
 /* ساعة موحّدة: ساعات الأجهزة ممكن تكون غلط (أيام/ساعات) فكانت العدّادات بتطلع أرقام ضخمة. بناخد الوقت الحقيقي من هيدر Date بتاع سيرفر الموقع ونصحّح بيه */
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 const syncClock=async()=>{try{const t0=Date.now(),r=await fetch(location.origin+'/?_t='+t0,{method:'HEAD',cache:'no-store'}),d=r.headers.get('date'),t1=Date.now();if(d){const sv=new Date(d).getTime();if(sv>0)SKEW=sv+(t1-t0)/2-t1}}catch{}};
@@ -16,7 +16,7 @@ const VIS={crew:100,imp:135,cDark:42,iDark:105};
 /* إعدادات الهوست (بتتثبّت في state.cfg أول الجولة) */
 const CFGD={tk:6,kcd:22000,spd:64,vis:1};
 const cf=st=>({...CFGD,...((st&&st.cfg)||{})});
-const OPTS={immap:{l:'🗺 الخريطة',d:'mansion',a:[['mansion','🏚️ القصر المسكون'],['ship','🚀 السفينة الفضائية'],['rnd','🎲 عشوائي']]},
+const OPTS={immap:{l:'🗺 الخريطة',d:'mansion',a:[['mansion','🏚️ القصر المسكون'],['ship','🚀 السفينة الفضائية'],['bunker','🕳️ القاعدة تحت الأرض'],['rnd','🎲 عشوائي']]},
  imtk:{l:'🛠 عدد المهمات',d:'mid',a:[['few','قليل (4)',4],['mid','متوسط (6)',6],['many','كتير (9)',9]]},
  imic:{l:'🔪 عدد المخادعين',d:'auto',a:[['auto','تلقائي'],['1','واحد'],['2','اتنين (6+ لاعبين)']]},
  imkc:{l:'⏱ كولداون القتل',d:'mid',a:[['short','قصير',15000],['mid','عادي',22000],['long','طويل',35000]]},
@@ -30,7 +30,7 @@ const TASKN={hold:'اضغط وامسك',seq:'رتّب الأرقام',sw:'شغّ
 
 /* ---------- تحميل الأصول ---------- */
 let D=null,MAP=null,ROB=null,PRP=null,LOADING=null,MASK=null,CURMAP='',MD={};
-const MAPS={mansion:A,ship:A+'ship/'};
+const MAPS={mansion:A,ship:A+'ship/',bunker:A+'bunker/'};
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const loadMap=async id=>{const b=MAPS[id],[d,m,pr]=await Promise.all([fetch(b+'data.json?v='+AV).then(r=>r.json()),img(b+'map.png?v='+AV),img(b+'props.png?v='+AV)]);MD[id]={D:d,MAP:m,PRP:pr}};
 const load=()=>LOADING||(fetchSfx(),LOADING=Promise.all([img(A+'robots.png?v='+AV),...Object.keys(MAPS).map(loadMap)]).then(([r])=>{ROB=r;useMap(CURMAP||'mansion')}).catch(e=>{LOADING=null;throw e}));
@@ -74,7 +74,7 @@ html.imfs,html.imfs body,html.imfit,html.imfit body{overflow:hidden;overscroll-b
 .im .cde{font:900 38px Changa;letter-spacing:.2em;color:#ffd24a;margin:6px 0}.im .cin{font:900 30px Changa;letter-spacing:.3em;background:#0b0820;border-radius:10px;padding:4px;margin-bottom:8px;color:#fff}
 .im .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.im .kp button{font:800 20px Changa;padding:10px 0;border-radius:10px;border:2px solid #7a5cff;background:#1b1450;color:#fff}
 .im .wr{display:flex;justify-content:space-around;margin:10px 0}.im .wr>div{display:flex;flex-direction:column;gap:10px}.im .wr button{width:62px;height:40px;border-radius:12px;border:3px solid #0008}.im .wr button.sel{outline:3px solid #fff;transform:scale(1.1)}.im .wr button.dn{opacity:.25}
-.im .rng{width:100%;margin:10px 0}
+.im .rng{width:100%;margin:10px 0;height:34px;accent-color:#ffd24a}.im .dlr{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}.im .dlr .btn{font-size:22px;padding:8px 18px;min-width:64px}.im .dlv{min-width:84px;font:900 40px Changa;color:#fff;border:2px solid #3a47c9;border-radius:14px;padding:2px 10px;transition:.2s}.im .dlv.ok{color:#2ee59d;border-color:#2ee59d;box-shadow:0 0 16px #2ee59d88;transform:scale(1.1)}.im .shk{animation:imshk .3s}@keyframes imshk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .im .gr{display:grid;gap:6px;margin:8px 0}.im .gr button{font:800 24px Changa;aspect-ratio:1;border-radius:12px;border:2px solid #7a5cff;background:#1b1450;color:#fff;padding:0}
 .im .gr.c3{grid-template-columns:repeat(3,1fr)}.im .gr.c5{grid-template-columns:repeat(5,1fr)}.im .gr.c4{grid-template-columns:repeat(4,1fr)}.im .gr button.lit{background:#ffc21a;border-color:#fff;color:#241200}.im .gr button.ok{background:#12402f;border-color:#2ee59d}
 .im .opr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}.im .opr button{font:800 20px Changa;padding:10px 18px;border-radius:12px;border:2px solid #7a5cff;background:#1b1450;color:#fff}
@@ -413,46 +413,47 @@ function resUI(r,st){const L=st.last||{};const ek=st.v+'_'+(st.mv||0);if(ELIMSEE
 const pk=a=>a[Math.floor(Math.random()*a.length)];
 const MG={
 hold(b,done){b.innerHTML='<button class="hold" id="imh"><i></i><span>اضغط وامسك</span></button>';const bt=b.querySelector('#imh'),bar=bt.querySelector('i');let t0=0,raf=0;
-  const step=()=>{const p=Math.min(1,(performance.now()-t0)/2200);bar.style.width=p*100+'%';if(p>=1){done();return}raf=requestAnimationFrame(step)};
+  const step=()=>{const p=Math.min(1,(performance.now()-t0)/1500);bar.style.width=p*100+'%';if(p>=1){done();return}raf=requestAnimationFrame(step)};
   bt.onpointerdown=e=>{e.preventDefault();t0=performance.now();raf=requestAnimationFrame(step)};const stop=()=>{cancelAnimationFrame(raf);bar.style.width='0'};bt.onpointerup=stop;bt.onpointerleave=stop;bt.onpointercancel=stop},
 seq(b,done){const ns=shuf([1,2,3,4,5,6]);let nx=1;b.innerHTML=`<div class="tg">${ns.map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div><div class="muted small">دوس من 1 لـ 6 بالترتيب</div>`;
-  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const n=+x.dataset.n;if(n===nx){x.classList.add('on');x.disabled=true;sfx('tap');nx++;if(nx>6)done()}else{nx=1;b.querySelectorAll('button').forEach(y=>{y.classList.remove('on');y.disabled=false});sfx('bad')}})},
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const n=+x.dataset.n;if(n===nx){x.classList.add('on');x.disabled=true;sfx('tap');nx++;if(nx>6)done()}else{x.classList.add('shk');setTimeout(()=>x.classList.remove('shk'),300);sfx('bad')}})},
 sw(b,done){const sw=[0,1,0,0,1];b.innerHTML='<div class="tsw">'+sw.map((v,i)=>`<button data-i="${i}" class="${v?'on':''}">${v?'ON':'OFF'}</button>`).join('')+'</div>';
   b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;sw[i]=sw[i]?0:1;x.classList.toggle('on',!!sw[i]);x.textContent=sw[i]?'ON':'OFF';sfx('tap');if(sw.every(v=>v))setTimeout(done,250)})},
-tap(b,done){const N=18;let n=0,t0=0;b.innerHTML=`<button class="bigb">اضغط!</button><div class="mbar"><i></i></div><div class="muted small">${N} ضغطة في 5 ثواني</div>`;const bar=b.querySelector('i');
-  b.querySelector('.bigb').onpointerdown=e=>{e.preventDefault();const now=performance.now();if(!t0||now-t0>5000){t0=now;n=0}n++;bar.style.width=n/N*100+'%';sfx('tap');if(n>=N)done()}},
+tap(b,done){const N=12;let n=0,t0=0;b.innerHTML=`<button class="bigb">اضغط!</button><div class="mbar"><i></i></div><div class="muted small">${N} ضغطة في 6 ثواني</div>`;const bar=b.querySelector('i');
+  b.querySelector('.bigb').onpointerdown=e=>{e.preventDefault();const now=performance.now();if(!t0||now-t0>6000){t0=now;n=0}n++;bar.style.width=n/N*100+'%';sfx('tap');if(n>=N)done()}},
 mem(b,done,live){const C=['#ff4d6d','#2ee59d','#4aa3ff','#ffc21a'];b.innerHTML=`<div class="g4">${C.map((c,i)=>`<button data-i="${i}" style="background:${c}"></button>`).join('')}</div><div class="muted small" id="ms">اتفرّج…</div>`;
   const bs=[...b.querySelectorAll('button')],ms=b.querySelector('#ms');let seq=[],pos=0,acc=false;
   const fl=i=>{bs[i].classList.add('fl');setTimeout(()=>bs[i].classList.remove('fl'),350)};
-  const play=()=>{acc=false;pos=0;seq=Array.from({length:4},()=>Math.floor(Math.random()*4));ms.textContent='اتفرّج…';seq.forEach((v,k)=>setTimeout(()=>{if(live())fl(v)},600+k*650));setTimeout(()=>{if(live()){acc=true;ms.textContent='دورك!'}},600+seq.length*650)};
+  const play=()=>{acc=false;pos=0;seq=Array.from({length:3},()=>Math.floor(Math.random()*4));ms.textContent='اتفرّج…';seq.forEach((v,k)=>setTimeout(()=>{if(live())fl(v)},600+k*750));setTimeout(()=>{if(live()){acc=true;ms.textContent='دورك!'}},600+seq.length*750)};
   bs.forEach(x=>x.onclick=()=>{if(!acc)return;const i=+x.dataset.i;fl(i);if(i===seq[pos]){pos++;sfx('tap');if(pos>=seq.length)done()}else{sfx('bad');acc=false;ms.textContent='غلط! تاني…';setTimeout(()=>live()&&play(),700)}});play()},
-slider(b,done,live){let hit=0,x=0,dir=1,zl=0;b.innerHTML='<div class="trk"><i class="zn"></i><i class="mk"></i></div><button class="btn gold" id="sl">⏹ وقّف</button><div class="muted small" id="sc">0/3</div>';
-  const zn=b.querySelector('.zn'),mk=b.querySelector('.mk'),sc=b.querySelector('#sc');const nz=()=>{zl=8+Math.random()*60;zn.style.left=zl+'%';zn.style.width='26%'};nz();
-  const step=()=>{if(!live())return;x+=dir*1.3;if(x>=96){x=96;dir=-1}if(x<=0){x=0;dir=1}mk.style.left=x+'%';requestAnimationFrame(step)};step();
-  b.querySelector('#sl').onclick=()=>{if(x+3>=zl&&x<=zl+26){hit++;sc.textContent=hit+'/3';sfx('tap');if(hit>=3)return done();nz()}else{hit=0;sc.textContent='0/3';sfx('bad')}}},
+slider(b,done,live){let hit=0,x=0,dir=1,zl=0;b.innerHTML='<div class="trk"><i class="zn"></i><i class="mk"></i></div><button class="btn gold" id="sl">⏹ وقّف</button><div class="muted small" id="sc">0/2</div>';
+  const zn=b.querySelector('.zn'),mk=b.querySelector('.mk'),sc=b.querySelector('#sc');const nz=()=>{zl=6+Math.random()*52;zn.style.left=zl+'%';zn.style.width='36%'};nz();
+  const step=()=>{if(!live())return;x+=dir*.95;if(x>=96){x=96;dir=-1}if(x<=0){x=0;dir=1}mk.style.left=x+'%';requestAnimationFrame(step)};step();
+  b.querySelector('#sl').onclick=()=>{if(x+3>=zl&&x<=zl+36){hit++;sc.textContent=hit+'/2';sfx('tap');if(hit>=2)return done();nz()}else{sfx('bad')}}},
 code(b,done){const c=String(1000+Math.floor(Math.random()*9000));let v='';b.innerHTML=`<div class="cde">${c}</div><div class="cin" id="ci">----</div><div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>`;const ci=b.querySelector('#ci');
   b.querySelectorAll('.kp button').forEach(x=>x.onclick=()=>{const k=x.dataset.k;sfx('tap');if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){if(v===c)return done();v='';sfx('bad')}else if(v.length<4)v+=k;ci.textContent=(v+'----').slice(0,4)})},
 wires(b,done){const C=['#ff4d6d','#2ee59d','#4aa3ff','#ffc21a'],R=shuf([0,1,2,3]);let sel=-1,ok=0;
   b.innerHTML=`<div class="wr"><div>${C.map((c,i)=>`<button data-l="${i}" style="background:${c}"></button>`).join('')}</div><div>${R.map(i=>`<button data-r="${i}" style="background:${C[i]}"></button>`).join('')}</div></div>`;
   b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{if(x.disabled)return;sel=+x.dataset.l;b.querySelectorAll('[data-l]').forEach(y=>y.classList.toggle('sel',y===x));sfx('tap')});
   b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{if(sel<0||x.disabled)return;if(+x.dataset.r===sel){x.disabled=true;x.classList.add('dn');const l=b.querySelector(`[data-l="${sel}"]`);l.disabled=true;l.classList.add('dn');l.classList.remove('sel');sel=-1;ok++;sfx('tap');if(ok>=4)done()}else sfx('bad')})},
-dial(b,done){const t=10+Math.floor(Math.random()*80);b.innerHTML=`<div class="cde">${t}</div><input type="range" min="0" max="100" value="0" class="rng"><div class="muted small" id="dv">0</div><button class="btn gold" id="dk">✓ تثبيت</button>`;
-  const r=b.querySelector('input'),dv=b.querySelector('#dv');r.oninput=()=>dv.textContent=r.value;b.querySelector('#dk').onclick=()=>{if(Math.abs(+r.value-t)<=2)done();else sfx('bad')}},
-count(b,done){const n=3+Math.floor(Math.random()*7),cells=shuf([...Array(n).fill('🔧'),...Array.from({length:20-n},()=>pk(['🔩','⚙️','🪛']))]),opts=shuf([n,n+1,n-1,n+2]);
-  b.innerHTML=`<div class="muted small">كام 🔧 في الصورة؟</div><div class="gr c5">${cells.map(c=>`<button disabled>${c}</button>`).join('')}</div><div class="opr">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
+dial(b,done){const t=1+Math.floor(Math.random()*9);let v=0;b.innerHTML=`<div class="muted small">اضبط القرص على الرقم</div><div class="cde">${t}</div><div class="dlr"><button class="btn ghost" data-d="-1" aria-label="أقل">➖</button><div class="dlv" id="dv">0</div><button class="btn ghost" data-d="1" aria-label="أكتر">➕</button></div><input type="range" min="0" max="10" step="1" value="0" class="rng"><div class="muted small">لمّا توصل للرقم هيتثبّت لوحده ✨</div>`;
+  const r=b.querySelector('input'),dv=b.querySelector('#dv');let lk=false;const set=n=>{if(lk)return;v=Math.max(0,Math.min(10,n));r.value=v;dv.textContent=v;sfx('tap');dv.classList.toggle('ok',v===t);if(v===t){lk=true;setTimeout(done,350)}};
+  r.oninput=()=>set(+r.value);b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>set(v+ +x.dataset.d))},
+count(b,done){const n=2+Math.floor(Math.random()*5),cells=shuf([...Array(n).fill('🔧'),...Array.from({length:12-n},()=>pk(['🔩','⚙️','🪛']))]),opts=shuf([n,n+1,n+2,Math.max(1,n-1)].filter((v,k,a)=>a.indexOf(v)===k));
+  b.innerHTML=`<div class="muted small">كام 🔧 في الصورة؟</div><div class="gr c4">${cells.map(c=>`<button disabled>${c}</button>`).join('')}</div><div class="opr">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
   b.querySelectorAll('.opr button').forEach(x=>x.onclick=()=>{if(+x.dataset.o===n)done();else sfx('bad')})},
 odd(b,done){let rd=0;const P=[['😀','😃'],['🔴','🟠'],['⬛','🔲'],['🍎','🍅'],['🌕','🌝'],['🟦','🟪']];
-  const go=()=>{const [a,c]=pk(P),o=Math.floor(Math.random()*9);b.innerHTML=`<div class="muted small">دوس على المختلف (${rd}/3)</div><div class="gr c3">${Array.from({length:9},(_,i)=>`<button data-i="${i}">${i===o?c:a}</button>`).join('')}</div>`;
-    b.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(+x.dataset.i===o){rd++;sfx('tap');if(rd>=3)done();else go()}else{rd=0;sfx('bad');go()}})};go()},
-math(b,done){let ok=0;const go=()=>{const a=2+Math.floor(Math.random()*12),c=2+Math.floor(Math.random()*9),op=pk(['+','−','×']),v=op==='+'?a+c:op==='−'?a-c:a*c,opts=shuf([v,v+1+Math.floor(Math.random()*3),v-1-Math.floor(Math.random()*3),v+10]);
-    b.innerHTML=`<div class="cde" dir="ltr" style="letter-spacing:0">${a} ${op} ${c} = ?</div><div class="muted small">${ok}/3</div><div class="opr">${[...new Set(opts)].map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
-    b.querySelectorAll('.opr button').forEach(x=>x.onclick=()=>{if(+x.dataset.o===v){ok++;sfx('tap');if(ok>=3)done();else go()}else{sfx('bad')}})};go()},
+  const go=()=>{const [a,c]=pk(P),o=Math.floor(Math.random()*9);b.innerHTML=`<div class="muted small">دوس على المختلف (${rd}/2)</div><div class="gr c3">${Array.from({length:9},(_,i)=>`<button data-i="${i}">${i===o?c:a}</button>`).join('')}</div>`;
+    b.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(+x.dataset.i===o){rd++;sfx('tap');if(rd>=2)done();else go()}else{sfx('bad');x.classList.add('shk');setTimeout(()=>x.classList.remove('shk'),300)}})};go()},
+math(b,done){let ok=0;const go=()=>{const a=2+Math.floor(Math.random()*8),c=2+Math.floor(Math.random()*6),op=pk(['+','+','−','×']),v=op==='+'?a+c:op==='−'?a-c:a*c,opts=shuf([v,v+1+Math.floor(Math.random()*3),v-1-Math.floor(Math.random()*3),v+10]);
+    b.innerHTML=`<div class="cde" dir="ltr" style="letter-spacing:0">${a} ${op} ${c} = ?</div><div class="muted small">${ok}/2</div><div class="opr">${[...new Set(opts)].map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
+    b.querySelectorAll('.opr button').forEach(x=>x.onclick=()=>{if(+x.dataset.o===v){ok++;sfx('tap');if(ok>=2)done();else go()}else{sfx('bad')}})};go()},
 word(b,done){const W=['مفتاح','خزنة','شمعة','كتاب','سلسلة','مصباح','ميزان','خنجر','قلادة'],w=pk(W);let L=shuf([...w].map((c,i)=>[c,i]));if(L.every(([,i],k)=>i===k))L.reverse();let v='';
   b.innerHTML=`<div class="cin" id="wi" style="letter-spacing:.1em">${'_ '.repeat(w.length)}</div><div class="opr">${L.map(([c],k)=>`<button data-k="${k}">${c}</button>`).join('')}</div><button class="btn ghost sm" id="wr">↺ من الأول</button>`;const wi=b.querySelector('#wi');
   const reset=()=>{v='';wi.textContent='_ '.repeat(w.length);b.querySelectorAll('.opr button').forEach(x=>x.disabled=false)};
   b.querySelectorAll('.opr button').forEach(x=>x.onclick=()=>{x.disabled=true;v+=L[+x.dataset.k][0];sfx('tap');wi.textContent=v+' '+'_ '.repeat(w.length-v.length);if(v.length===w.length){if(v===w)done();else{sfx('bad');setTimeout(reset,350)}}});b.querySelector('#wr').onclick=reset},
 lights(b,done){const g=Array(9).fill(0),tg=i=>{[i,i%3?i-1:-1,i%3<2?i+1:-1,i-3,i+3].forEach(j=>{if(j>=0&&j<9)g[j]^=1})};
-  do{g.fill(0);for(let k=0;k<4;k++)tg(Math.floor(Math.random()*9))}while(!g.some(x=>x));
+  do{g.fill(0);for(let k=0;k<3;k++)tg(Math.floor(Math.random()*9))}while(!g.some(x=>x));
   const draw=()=>{b.innerHTML=`<div class="muted small">طفّي كل الأنوار</div><div class="gr c3">${g.map((v,i)=>`<button data-i="${i}" class="${v?'lit':''}"></button>`).join('')}</div>`;
     b.querySelectorAll('button').forEach(x=>x.onclick=()=>{tg(+x.dataset.i);sfx('tap');if(!g.some(v=>v))setTimeout(done,200);draw()})};draw()},
 rot(b,done){const a=Array.from({length:4},()=>1+Math.floor(Math.random()*3));
@@ -462,15 +463,15 @@ slide(b,done){b.innerHTML='<div class="sld"><i></i><span>اسحب لآخر ال�
   const max=()=>w.clientWidth-h.offsetWidth-6;
   h.onpointerdown=e=>{id=e.pointerId;h.setPointerCapture(id);x0=e.clientX-h.offsetLeft;e.preventDefault()};
   h.onpointermove=e=>{if(e.pointerId!==id)return;h.style.left=Math.max(2,Math.min(max(),e.clientX-x0))+'px'};
-  const end=e=>{if(e.pointerId!==id)return;id=null;if(h.offsetLeft>=max()-4)done();else{h.style.left='2px';sfx('bad')}};h.onpointerup=end;h.onpointercancel=end},
-clean(b,done){const E=['🟤','🟢','🟡'];let n=7;b.innerHTML=`<div class="muted small">نضّف كل البقع (<span id="cn">${n}</span>)</div><div class="stn">${Array.from({length:n},()=>`<button style="left:${10+Math.random()*80}%;top:${14+Math.random()*72}%">${pk(E)}</button>`).join('')}</div>`;
+  const end=e=>{if(e.pointerId!==id)return;id=null;if(h.offsetLeft>=max()-14)done();else{h.style.left='2px';sfx('bad')}};h.onpointerup=end;h.onpointercancel=end},
+clean(b,done){const E=['🟤','🟢','🟡'];let n=5;b.innerHTML=`<div class="muted small">نضّف كل البقع (<span id="cn">${n}</span>)</div><div class="stn">${Array.from({length:n},()=>`<button style="left:${10+Math.random()*80}%;top:${14+Math.random()*72}%">${pk(E)}</button>`).join('')}</div>`;
   b.querySelectorAll('.stn button').forEach(x=>x.onclick=()=>{x.remove();n--;sfx('tap');b.querySelector('#cn').textContent=n;if(!n)done()})},
-whack(b,done,live){let hit=0,cur=-1;b.innerHTML=`<div class="muted small">اضرب الهدف المضيء <span id="wh">0/6</span></div><div class="gr c3">${Array.from({length:9},(_,i)=>`<button data-i="${i}"></button>`).join('')}</div>`;const bs=[...b.querySelectorAll('button')];
-  bs.forEach(x=>x.onclick=()=>{if(+x.dataset.i===cur){hit++;cur=-1;x.classList.remove('lit');sfx('tap');b.querySelector('#wh').textContent=hit+'/6';if(hit>=6)done()}else sfx('bad')});
-  const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}bs.forEach(x=>x.classList.remove('lit'));cur=Math.floor(Math.random()*9);bs[cur].classList.add('lit');bs[cur].textContent='🎯';bs.forEach((x,i)=>{if(i!==cur)x.textContent=''})},850)},
+whack(b,done,live){let hit=0,cur=-1;b.innerHTML=`<div class="muted small">اضرب الهدف المضيء <span id="wh">0/4</span></div><div class="gr c3">${Array.from({length:9},(_,i)=>`<button data-i="${i}"></button>`).join('')}</div>`;const bs=[...b.querySelectorAll('button')];
+  bs.forEach(x=>x.onclick=()=>{if(+x.dataset.i===cur){hit++;cur=-1;x.classList.remove('lit');sfx('tap');b.querySelector('#wh').textContent=hit+'/4';if(hit>=4)done()}else sfx('bad')});
+  const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}bs.forEach(x=>x.classList.remove('lit'));cur=Math.floor(Math.random()*9);bs[cur].classList.add('lit');bs[cur].textContent='🎯';bs.forEach((x,i)=>{if(i!==cur)x.textContent=''})},1050)},
 fill(b,done,live){let lv=0,hold=false;b.innerHTML='<div class="tank"><u></u><b></b><i></i></div><button class="bigb" style="padding:16px 0;font-size:20px">💧 امسك عشان تملا</button><div class="muted small">سيب الزرار والمستوى جوه المنطقة الخضرا</div>';const bar=b.querySelector('i'),bt=b.querySelector('.bigb');
-  const step=()=>{if(!live())return;if(hold)lv=Math.min(100,lv+1.1);bar.style.height=lv+'%';requestAnimationFrame(step)};step();
-  bt.onpointerdown=e=>{e.preventDefault();hold=true};const rel=()=>{if(!hold)return;hold=false;if(lv>=70&&lv<=90)done();else{sfx('bad');lv=0}};bt.onpointerup=rel;bt.onpointerleave=rel;bt.onpointercancel=rel},
+  const step=()=>{if(!live())return;if(hold)lv=Math.min(100,lv+.9);bar.style.height=lv+'%';requestAnimationFrame(step)};step();
+  bt.onpointerdown=e=>{e.preventDefault();hold=true};const rel=()=>{if(!hold)return;hold=false;if(lv>=64&&lv<=94)done();else{sfx('bad');lv=0}};bt.onpointerup=rel;bt.onpointerleave=rel;bt.onpointercancel=rel},
 cards(b,done){const E=shuf([...['🔑','🕯️','📜'],...['🔑','🕯️','📜']]);let a=-1,lock=false,ok=0;b.innerHTML=`<div class="muted small">طابق الأزواج</div><div class="gr c3">${E.map((e,i)=>`<button data-i="${i}">❓</button>`).join('')}</div>`;const bs=[...b.querySelectorAll('button')];
   bs.forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(lock||x.disabled||i===a)return;x.textContent=E[i];sfx('tap');if(a<0){a=i;return}
     if(E[a]===E[i]){bs[a].disabled=x.disabled=true;bs[a].classList.add('ok');x.classList.add('ok');a=-1;ok++;if(ok>=3)setTimeout(done,250)}else{lock=true;const p=a;a=-1;setTimeout(()=>{bs[p].textContent='❓';x.textContent='❓';lock=false},650)}})}
