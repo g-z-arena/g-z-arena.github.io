@@ -26,7 +26,7 @@ if(/^\/(home|index\.html)\/?$/.test(location.pathname))history.replaceState(null
 <meta name="twitter:image" content="https://g-z-arena.github.io/assets/og-image.jpg?v=2"><meta name="twitter:image:alt" content="GZ Arena — Gaming Hub">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://g-z-arena.github.io/#site","url":"https://g-z-arena.github.io/","name":"GZ Arena","alternateName":"جي زد أرينا","inLanguage":"ar","description":"ساحة ألعاب عربية جماعية مباشرة مع متصدرين وتحديات وبطولات."},{"@type":"Organization","@id":"https://g-z-arena.github.io/#org","name":"GZ Arena","url":"https://g-z-arena.github.io/","logo":"https://g-z-arena.github.io/Logo.png","sameAs":["https://github.com/g-z-arena/g-z-arena.github.io"]}]}</script>
 <meta name="theme-color" content="#070a1c">
-<script>try{var _s=JSON.parse(localStorage.getItem('gz_season')||'null'),_n=Date.now();if(_s&&_s.id&&_s.on!==false&&_n>=_s.start&&_n<_s.end){document.documentElement.classList.add('sn','sn-'+_s.id);document.querySelector('meta[name=theme-color]').content='#1a0d05'}}catch(e){}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem('gz_season')||'null'),_n=Date.now();if(_s&&_s.id&&_s.on!==false&&_n>=_s.start&&_n<_s.end){document.documentElement.classList.add('sn','sn-'+_s.id);var _v=_s.v||{};for(var _k in _v)document.documentElement.style.setProperty(_k,_v[_k]);document.querySelector('meta[name=theme-color]').content=_s.tc||'#1a0d05'}}catch(e){}</script>
 <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="256x256"><link rel="shortcut icon" href="/favicon.ico?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block" rel="stylesheet">
@@ -297,31 +297,32 @@ main:has(#rzb)+.gzf{display:none}
 .lstp i{position:absolute;top:10px;inset-inline-start:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Changa;font-style:normal;background:linear-gradient(135deg,#2f7bff,#8b3dff);color:#fff}
 .lstp span{font-size:34px;display:block;margin-bottom:4px}.lstp b{display:block;font:800 16px Changa}.lstp p{color:var(--mut);font-size:13px;margin-top:4px;line-height:1.7}
 @media(prefers-reduced-motion:reduce){.lmq>div{animation:none}}
-.sn body{--bg:#0c0806;--card:#1a120bd0;--line:#6a4018;--blue:#ff8a1f;--purple:#ff4d1a;--gold:#ffc21a}
-.sn body::before{content:'';position:fixed;inset:auto 0 0 0;height:60vh;z-index:0;pointer-events:none;background:radial-gradient(70% 90% at 50% 120%,#ff6a0066,#ffb40022 45%,transparent 70%);animation:snpulse 4.5s ease-in-out infinite}
-.sn body::after{content:'';position:fixed;inset:0;z-index:9990;pointer-events:none;background:linear-gradient(180deg,#ff8a1f,#ff3b1a);mix-blend-mode:soft-light;opacity:.32}
+.sn body{--bg:var(--snbg);--card:var(--sncard);--line:var(--snline);--blue:var(--sn1);--purple:var(--sn2);--gold:var(--sn3)}
+.sn body::before{content:'';position:fixed;inset:auto 0 0 0;height:60vh;z-index:0;pointer-events:none;background:radial-gradient(70% 90% at 50% 120%,color-mix(in srgb,var(--sn2) 40%,transparent),color-mix(in srgb,var(--sn3) 13%,transparent) 45%,transparent 70%);animation:snpulse 4.5s ease-in-out infinite}
+.sn body::after{content:'';position:fixed;inset:0;z-index:9990;pointer-events:none;background:linear-gradient(180deg,var(--sn1),var(--sn2));mix-blend-mode:soft-light;opacity:.32}
 @keyframes snpulse{50%{opacity:.55;transform:scaleY(1.12)}}
 #snfx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.sn header{background:#0c0806e8;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#ffb400,#ff4d1a,#ffb400,transparent) 1;box-shadow:0 6px 24px #ff6a0026}
-.sn header .t{background:linear-gradient(90deg,#fff6b0,#ffb400,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sn header img{filter:drop-shadow(0 0 8px #ff8a1faa)}
-.sn .btn:not(.gold):not(.ghost){background:linear-gradient(135deg,#ff9a1f,#ff4d1a);box-shadow:0 0 18px #ff6a0066}
-.sn .card{box-shadow:0 0 26px #ff6a0018}
-.sn .hx{border-color:#ffb40044;box-shadow:0 0 60px #ff6a0033,0 20px 60px #0009}
+.sn header{background:color-mix(in srgb,var(--snbg) 91%,transparent);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--sn3),var(--sn2),var(--sn3),transparent) 1;box-shadow:0 6px 24px color-mix(in srgb,var(--sn2) 15%,transparent)}
+.sn header .t{background:linear-gradient(90deg,var(--snl),var(--sn3),var(--sn2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sn header img{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--sn1) 67%,transparent))}
+.sn .btn:not(.gold):not(.ghost){background:linear-gradient(135deg,var(--sn1),var(--sn2));box-shadow:0 0 18px color-mix(in srgb,var(--sn2) 40%,transparent)}
+.sn .btn.gold{background:linear-gradient(135deg,var(--sn3),var(--sn1));color:var(--snd)}
+.sn .card{box-shadow:0 0 26px color-mix(in srgb,var(--sn2) 10%,transparent)}
+.sn .hx{border-color:color-mix(in srgb,var(--sn3) 27%,transparent);box-shadow:0 0 60px color-mix(in srgb,var(--sn2) 20%,transparent),0 20px 60px #0009}
 .sn main,.sn header{position:relative;z-index:2}.sn nav{position:fixed;inset-inline:0;bottom:0;z-index:20}
-.snbar{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:11px 14px;border-radius:18px;border:1px solid #ffb40066;background:linear-gradient(110deg,#3a1500,#1c0a00 45%,#3a1500);color:#fff;text-align:start;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 28px #ff6a0033;font:inherit}
-.snbar::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffb40033 50%,transparent 70%);transform:translateX(-120%);animation:snsh 3.6s ease-in-out infinite}
+.snbar{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:11px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--sn3) 40%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--sn2) 30%,#000),color-mix(in srgb,var(--sn2) 8%,#000) 45%,color-mix(in srgb,var(--sn2) 30%,#000));color:#fff;text-align:start;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 28px color-mix(in srgb,var(--sn2) 20%,transparent);font:inherit}
+.snbar::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--sn3) 20%,transparent) 50%,transparent 70%);transform:translateX(-120%);animation:snsh 3.6s ease-in-out infinite}
 @keyframes snsh{60%,100%{transform:translateX(120%)}}
-.snbar .sni{font-size:30px;filter:drop-shadow(0 0 10px #ffb400);flex:none;animation:snbob 1.8s ease-in-out infinite}
+.snbar .sni{font-size:30px;filter:drop-shadow(0 0 10px var(--sn3));flex:none;animation:snbob 1.8s ease-in-out infinite}
 @keyframes snbob{50%{transform:scale(1.15) rotate(-6deg)}}
-.snbar b{display:block;font:800 16px Changa;background:linear-gradient(90deg,#fff6b0,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent}
-.snbar small{display:block;color:#ffd9a8;font:600 12px Cairo;margin-top:1px}
-.snbar .sncd{flex:none;margin-inline-start:auto;font:800 15px Changa;color:#2a1200;background:linear-gradient(135deg,#ffd24a,#ff8a1f);padding:6px 12px;border-radius:99px;font-variant-numeric:tabular-nums;box-shadow:0 0 14px #ffb40088;white-space:nowrap}
-.snhero{padding:16px;border-radius:22px;border:1px solid #ffb40066;background:radial-gradient(90% 140% at 100% 0,#ff6a0055,transparent 60%),linear-gradient(160deg,#2c1100,#120700);margin:0 0 12px;position:relative;overflow:hidden;box-shadow:0 0 36px #ff6a0033}
-.snhero h2{font:800 22px Changa;background:linear-gradient(90deg,#fff6b0,#ffb400,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent}
-.snhero p{color:#ffd9a8;font-size:13px;margin:4px 0 8px;line-height:1.7}
-.snhero .sncd{display:inline-block;font:800 17px Changa;color:#2a1200;background:linear-gradient(135deg,#ffd24a,#ff8a1f);padding:5px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
-.sc.seitem{box-shadow:0 0 0 1px #ffb40066,0 0 22px #ff6a0033}.sc-tg i.se{background:linear-gradient(135deg,#ffd24a,#ff6a00)!important;color:#2a1200!important}
+.snbar b{display:block;font:800 16px Changa;background:linear-gradient(90deg,var(--snl),var(--sn3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.snbar small{display:block;color:color-mix(in srgb,var(--snl) 80%,transparent);font:600 12px Cairo;margin-top:1px}
+.snbar .sncd{flex:none;margin-inline-start:auto;font:800 15px Changa;color:var(--snd);background:linear-gradient(135deg,var(--sn3),var(--sn1));padding:6px 12px;border-radius:99px;font-variant-numeric:tabular-nums;box-shadow:0 0 14px color-mix(in srgb,var(--sn3) 53%,transparent);white-space:nowrap}
+.snhero{padding:16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--sn3) 40%,transparent);background:radial-gradient(90% 140% at 100% 0,color-mix(in srgb,var(--sn2) 33%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--sn2) 22%,#000),#050505);margin:0 0 12px;position:relative;overflow:hidden;box-shadow:0 0 36px color-mix(in srgb,var(--sn2) 20%,transparent)}
+.snhero h2{font:800 22px Changa;background:linear-gradient(90deg,var(--snl),var(--sn3),var(--sn2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.snhero p{color:color-mix(in srgb,var(--snl) 80%,transparent);font-size:13px;margin:4px 0 8px;line-height:1.7}
+.snhero .sncd{display:inline-block;font:800 17px Changa;color:var(--snd);background:linear-gradient(135deg,var(--sn3),var(--sn1));padding:5px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+.sc.seitem{box-shadow:0 0 0 1px color-mix(in srgb,var(--sn3) 40%,transparent),0 0 22px color-mix(in srgb,var(--sn2) 20%,transparent)}
 @media(prefers-reduced-motion:reduce){.sn body::before,.snbar::before,.snbar .sni{animation:none}}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .feat div{padding:18px;border-radius:18px;background:#ffffff08;border:1px solid var(--line)}
@@ -1115,9 +1116,12 @@ const avFile=a=>{const t=String(a||'');let m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe
 /* ===== صور بديلة: أي صورة (أفاتار/بانر) تفشل بعد محاولة تانية بتتبدّل بشكل بديل بدل مربع فاضي ===== */
 const PH_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b1f6b"/><circle cx="32" cy="24" r="11" fill="#8b3dff"/><path d="M10 60c2-15 12-22 22-22s20 7 22 22z" fill="#ffc21a"/></svg>');
 const PH_BN='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f6b"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect width="1200" height="675" fill="url(#g)"/><circle cx="600" cy="337" r="110" fill="none" stroke="#ffc21a" stroke-width="14"/><path d="M560 290l110 47-110 47z" fill="#ffc21a"/></svg>');
-document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.classList.contains('avf')||t.src===PH_BN||t.src===PH_AV)return;
+const APPW=location.hostname==='localhost',REMOTE='https://g-z-arena.github.io/'; /* التطبيق (Capacitor) بيشتغل على localhost */
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.dataset.nr||t.classList.contains('avf')||t.src===PH_BN||t.src===PH_AV)return;
   const u=t.dataset.o||(t.getAttribute('src')||'').split('?')[0];
   if(!/(^|\/)assets\//.test(u)&&!/(^|\/)(favicon\.png|Logo\.png)$/.test(u))return;
+  /* في التطبيق: صورة مش مضمّنة في نسخة الـAPK (إضافة جديدة اترفعت بعدها) بنجيبها من الموقع مباشرة */
+  if(APPW&&!t.dataset.rm&&!/^https?:/.test(u)){t.dataset.rm='1';t.dataset.o=REMOTE+u;t.src=REMOTE+u;return}
   t.dataset.o=u;const n=+t.dataset.rt||0;
   /* 3 محاولات بتأخير متزايد (الحمل الكبير أو النت الضعيف بيفشّل صور عشوائية) وبعدها صورة بديلة، وبعد 25 ث بنحاول تاني */
   if(n<3){t.dataset.rt=n+1;setTimeout(()=>{if(t.isConnected)t.src=u+'?r='+(Date.now()%1e5)+n},[600,2200,5000][n]);return}
@@ -1130,7 +1134,7 @@ const markSeen=u=>{if(!u||AVSEEN.has(u))return;AVSEEN.add(u);clearTimeout(AVST);
 const avCls=u=>'avf'+(AVSEEN.has(u)?'':' fresh'); /* fresh = أول مرة: مخفية لحد ما تتحمّل كلها وبعدين fade-in ناعم بدل ظهور سطر سطر */
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){markSeen(t.getAttribute('src'));t.classList.add('rdy')}},true);
 /* لو الصورة فشلت: نحاول مرة تانية بعد ثانية (غالبًا كاش/شبكة)، ولو فشلت تاني نظهر خلفية ثابتة بدل مربع فاضي */
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){if(!t.dataset.rt){t.dataset.rt='1';const s=t.getAttribute('src');setTimeout(()=>{try{t.src=s.split('?')[0]+'?r='+Date.now()%1e5}catch{}},1000)}else{t.classList.add('rdy','bad');t.src=PH_AV}}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){const s0=(t.getAttribute('src')||'').split('?')[0];if(APPW&&!t.dataset.rm&&/(^|\/)assets\//.test(s0)&&!/^https?:/.test(s0)){t.dataset.rm='1';t.src=REMOTE+s0;return}if(!t.dataset.rt){t.dataset.rt='1';const s=t.getAttribute('src');setTimeout(()=>{try{t.src=s.split('?')[0]+'?r='+Date.now()%1e5}catch{}},1000)}else{t.classList.add('rdy','bad');t.src=PH_AV}}},true);
 /* صور اتحمّلت قبل ما الـlistener يشتغل (كاش/تحديث DOM) كانت بتفضل مخفية 6 ثواني: نظهرها فورًا */
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;(n.tagName==='IMG'?[n]:n.querySelectorAll?n.querySelectorAll('img.avf:not(.rdy)'):[]).forEach(i=>{if(i.classList.contains('avf')&&i.complete&&i.naturalWidth>0){markSeen(i.getAttribute('src'));i.classList.add('rdy')}})}}).observe(document.documentElement,{childList:true,subtree:true});
 const AVPRE=new Set();
@@ -1853,30 +1857,43 @@ function gameCards(guest,type){
   const so=SOLO.map(s=>guest?`<button class="gc play lk" style="--g:${s.g}" data-a="needauth"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">🔒 سجّل عشان تلعب</em></button>`:`<a class="gc play" href="${s.href}" style="--g:${s.g}"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">العب ←</em></a>`).join('');
   return type==='mp'?mp:type==='mix'?mx:type==='solo'?so:mp+mx+so;
 }
-const bannerImg=(lazy=false)=>`<img class="hb" src="assets/Banner2.webp" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="this.onerror=null;this.src='assets/Banner2.png'">`;
+const bannerImg=(lazy=false)=>snOn()&&SNC.banner?`<img class="hb" data-sn="1" data-nr="1" src="${esc(SNC.banner)}" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="snBnErr(this)">`:`<img class="hb" src="assets/Banner2.webp" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="this.onerror=null;this.src='assets/Banner2.png'">`;
 const SPK=['18%|22%|0s','49%|14%|1.2s','60%|26%|2.1s','38%|30%|.6s','82%|34%|1.8s','10%|50%|2.6s','90%|16%|.9s'].map(x=>{const [px,py,d]=x.split('|');return `<i style="--x:${px};--y:${py};--d:${d}"></i>`}).join('');
 /* ===== المواسم: ثيم الموقع + عدّاد + عناصر حصرية ===== */
 let SNC=null;try{SNC=JSON.parse(localStorage.getItem('gz_season')||'null')}catch{}
 const snOn=()=>!!(SNC&&SNC.id&&SNC.on!==false&&Date.now()>=+SNC.start&&Date.now()<+SNC.end);
-const SN_NM={aura:['⚡','موسم محاربو الهالة']};
+/* قوالب جاهزة للأدمن (الموسم نفسه بيتخزّن كامل في config/season، فالتطبيق مش محتاج يعرف القوالب دي) */
+const SN_PRE={
+ aura:{name:'محاربو الهالة',emoji:'⚡',blurb:'طاقة ولهب وهالة حوالين الأرينا كلها — عناصر حصرية بتختفي لما الموسم يخلص!',banner:'assets/seasons/aura.webp',items:'aura',th:{c1:'#ff8a1f',c2:'#ff4d1a',c3:'#ffc21a',l:'#fff6b0',d:'#2a1200',bg:'#0c0806',card:'#1a120bd0',line:'#6a4018'},fx:{k:'rise',c:['255,214,74','255,150,30','255,106,0','255,240,170']}},
+ frost:{name:'ليالي الجليد',emoji:'❄️',blurb:'ثلج وصقيع وزجاج متجمّد — شتا الأرينا وصل!',banner:'',th:{c1:'#5fc8ff',c2:'#2f7bff',c3:'#bfefff',l:'#ffffff',d:'#04243a',bg:'#050c16',card:'#0c1a2bd0',line:'#1f4a78'},fx:{k:'fall',c:['255,255,255','190,235,255','140,210,255']}},
+ neon:{name:'نيون ريسر',emoji:'🏎️',blurb:'سرعة ونيون وأضواء مدينة بالليل!',banner:'',th:{c1:'#ff2bd6',c2:'#00b8d4',c3:'#ffe14d',l:'#ffffff',d:'#1a0030',bg:'#07020f',card:'#170a2ad0',line:'#5a1f7a'},fx:{k:'twinkle',c:['255,43,214','0,229,255','255,225,77']}},
+ space:{name:'رحلة المجرّة',emoji:'🚀',blurb:'نجوم وسديم وكواكب — الأرينا في الفضاء!',banner:'',th:{c1:'#8b6bff',c2:'#2f7bff',c3:'#ffd24a',l:'#e8e4ff',d:'#0a0630',bg:'#04030f',card:'#0d0a2ad0',line:'#2f2a7a'},fx:{k:'twinkle',c:['255,255,255','180,170,255','255,210,90']}}};
+const snVars=t=>({'--sn1':t.c1,'--sn2':t.c2,'--sn3':t.c3,'--snl':t.l,'--snd':t.d,'--snbg':t.bg,'--sncard':t.card,'--snline':t.line});
+const SN_KEYS=['--sn1','--sn2','--sn3','--snl','--snd','--snbg','--sncard','--snline'];
 let SNT=0,SNI=0,SNL=0;
 const snLeft=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),z=n=>String(n).padStart(2,'0');return (d?d+' يوم • ':'')+'<bdi dir="ltr">'+z(h)+':'+z(m)+':'+z(s)+'</bdi>'};
-function snBar(big){if(!snOn())return '';const [ic,nm]=SN_NM[SNC.id]||['⚡','موسم جديد'],sd=SEASON_TXT[SNC.id]||'';
+function snBar(big){if(!snOn())return '';const ic=esc(SNC.emoji||'✨'),nm='موسم '+esc(SNC.name||''),sd=esc(SNC.blurb||'');
   return big?`<div class="snhero"><h2>${ic} ${nm}</h2><p>${sd}</p><span class="sncd" data-snend="${SNC.end}">${snLeft(SNC.end-Date.now())}</span></div>`
   :`<button class="snbar" data-a="snshop"><span class="sni">${ic}</span><div><b>${nm}</b><small>عناصر حصرية في المتجر — بتختفي بعد الموسم</small></div><span class="sncd" data-snend="${SNC.end}">${snLeft(SNC.end-Date.now())}</span></button>`}
-const SEASON_TXT={aura:'طاقة ولهب وهالة حوالين الأرينا كلها — إطارات وأفاتارات وألقاب حصرية بتختفي لما الموسم يخلص!'};
 ACT.snshop=()=>go('/shop');
+/* بنر الموسم (مؤقت طول الموسم بس): لو الصورة مش مضمّنة في نسخة التطبيق بنجيبها من الموقع، ولو فشلت نرجع للبنر العادي */
+window.snBnErr=t=>{const o=t.dataset.o||t.getAttribute('src');if(APPW&&!t.dataset.rm&&!/^https?:/.test(o)){t.dataset.rm='1';t.dataset.o=REMOTE+o;t.src=REMOTE+o;return}t.onerror=null;t.src='assets/Banner2.webp'};
 function snApply(){
-  const on=snOn(),root=document.documentElement,id=(SNC&&SNC.id)||'aura';
-  root.classList.toggle('sn',on);root.classList.toggle('sn-'+id,on);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#1a0d05':'#070a1c';
-  import('/js/season.js').then(x=>x.fx(on)).catch(()=>{});
+  const on=snOn(),root=document.documentElement,id=(SNC&&SNC.id)||'x';
+  root.className=root.className.replace(/\bsn(-\S+)?\b/g,'').trim();
+  if(on){root.classList.add('sn','sn-'+id);const v=SNC.v||{};SN_KEYS.forEach(k=>v[k]?root.style.setProperty(k,v[k]):0)}else SN_KEYS.forEach(k=>root.style.removeProperty(k));
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?(SNC.tc||'#1a0d05'):'#070a1c';
+  import('/js/season.js').then(x=>x.fx(on,on?SNC.fx:null)).catch(()=>{});
   clearTimeout(SNT);clearInterval(SNI);
   document.querySelectorAll('.snslot').forEach(e=>{e.innerHTML=snBar(e.dataset.big==='1')});
+  document.querySelectorAll('img.hb[data-sn],img.hb:not([data-sn])').forEach(i=>{const sb=snOn()&&SNC.banner;const isSn=i.dataset.sn==='1';if(sb&&!isSn){i.dataset.sn='1';i.dataset.nr='1';i.dataset.rm='';i.dataset.o='';i.onerror=function(){snBnErr(this)};i.src=SNC.banner}else if(!sb&&isSn){i.dataset.sn='';i.dataset.nr='';i.onerror=function(){this.onerror=null;this.src='assets/Banner2.png'};i.src='assets/Banner2.webp'}});
   if(on){SNT=setTimeout(snApply,Math.min(2147e6,+SNC.end-Date.now()+400));
-    SNI=setInterval(()=>{const els=document.querySelectorAll('[data-snend]');els.forEach(e=>{e.innerHTML=snLeft(+e.dataset.snend-Date.now())});if(!els.length&&!document.querySelector('.snslot'))return},1000)}}
+    SNI=setInterval(()=>{document.querySelectorAll('[data-snend]').forEach(e=>{e.innerHTML=snLeft(+e.dataset.snend-Date.now())})},1000)}}
 async function snLoad(force){if(!force&&Date.now()-SNL<6e5)return;SNL=Date.now();
-  try{const d=await getDoc(doc(db,'config','season')),o=d.exists()?d.data():null;SNC=o&&o.id?{id:o.id,start:+o.start||0,end:+o.end||0,on:o.on!==false}:null;
+  try{const d=await getDoc(doc(db,'config','season')),o=d.exists()?d.data():null;
+    if(o&&o.id){const pre=SN_PRE[o.id]||{},th=Object.assign({},(pre.th||SN_PRE.aura.th),o.th||{});
+      SNC={id:o.id,start:+o.start||0,end:+o.end||0,on:o.on!==false,name:o.name||pre.name||'',emoji:o.emoji||pre.emoji||'✨',blurb:o.blurb||pre.blurb||'',banner:o.banner===undefined?(pre.banner||''):o.banner,fx:o.fx||pre.fx||SN_PRE.aura.fx,v:snVars(th),tc:th.bg}}
+    else SNC=null;
     try{SNC?localStorage.setItem('gz_season',JSON.stringify(SNC)):localStorage.removeItem('gz_season')}catch{}snApply()}catch(e){console.warn('season',e);snApply()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)snLoad()});
 setTimeout(()=>snLoad(true),400);
@@ -2868,23 +2885,35 @@ async function adminStats(box){
   <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`;
   await adminAppDl(box);await adminLanding(box);
 }
-async function adminSeason(box){await snLoad(true);const on=snOn(),c=SNC,[ic,nm]=SN_NM.aura;
+async function adminSeason(box){await snLoad(true);const on=snOn(),c=SNC,P=SN_PRE.aura;
   const d=document.createElement('div');d.className='card';d.style.cssText='margin-bottom:14px;border-color:#ffb40066';
-  d.innerHTML=`<b>${ic} ${nm} — المواسم</b>
-  <p class="muted" style="margin:4px 0 8px">${on?`<b style="color:var(--gold)">شغّال دلوقتي</b> — بيخلص ${fmtD(c.end)} (باقي ${snLeft(c.end-Date.now())}).`:c&&c.end&&Date.now()>=c.end?'الموسم الأخير خلص، والأرينا رجعت لطبيعتها.':'مفيش موسم شغّال.'} الثيم وعناصر المتجر الحصرية بتتفعّل وتتقفل أوتوماتيك بالوقت.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="muted" style="flex:1;min-width:110px">المدة بالأيام<input id="sn_d" type="number" min="1" max="60" value="10" inputmode="numeric"></label>
-  <button class="btn gold" data-a="snstart">${on?'🔁 إعادة تشغيل بمدة جديدة':'⚡ ابدأ الموسم الآن'}</button>${on?'<button class="btn ghost" data-a="snstop">⏹️ إنهاء الموسم الآن</button>':''}</div>
-  <p class="muted" style="margin:8px 0 0;font-size:12.5px">بدء الموسم بيضيف/بيحدّث 12 عنصر حصري في المتجر (3 إطارات + اسم + لقب + حزمة + 6 أفاتارات) وبيربطهم بوقت النهاية. اللي اشترى يحتفظ بيه بعد الموسم.</p>`;box.prepend(d)}
-ACT.snstart=async()=>{if(!needAdmin())return;const days=Math.min(60,Math.max(1,Math.floor(+$('#sn_d')?.value)||10));
-  if(!await gzConfirm('تبدأ موسم "محاربو الهالة" لمدة '+days+' يوم؟ الثيم هيتغيّر عند كل اللاعبين.',{icon:'⚡',ok:'ابدأ'}))return;
-  const SE=await import('/js/season.js'),start=Date.now(),end=start+days*864e5;
-  try{await warmShop(true);const b=writeBatch(db);b.set(doc(db,'config','season'),{id:'aura',start,end,on:true});
-    SE.itemsFor('aura',end).forEach(x=>{const {id,...d}=x;if(SHOPC[id]){delete d.sold;delete d.t;b.set(doc(db,'shop',id),d,{merge:true})}else b.set(doc(db,'shop',id),d)});
-    await b.commit();SNC={id:'aura',start,end,on:true};try{localStorage.setItem('gz_season',JSON.stringify(SNC))}catch{}
-    snApply();await warmShop(true);toast('⚡ الموسم اشتغل لمدة '+days+' يوم','ok');adminTab('sh')}catch(e){console.error(e);toast('مقدرتش أبدأ الموسم — راجع قواعد Firestore','bad')}};
+  const fld=(id,l,v,ex='')=>`<label class="muted" style="flex:1;min-width:130px">${l}<input id="${id}" value="${esc(v)}" ${ex}></label>`;
+  d.innerHTML=`<b>🎨 المواسم (ثيم الموقع والتطبيق)</b>
+  <p class="muted" style="margin:4px 0 8px">${on?`<b style="color:var(--gold)">شغّال: ${esc(c.emoji)} ${esc(c.name)}</b> — بيخلص ${fmtD(c.end)} (باقي ${snLeft(c.end-Date.now())}).`:c&&c.end&&Date.now()>=c.end?'الموسم الأخير خلص، والأرينا رجعت لطبيعتها.':'مفيش موسم شغّال.'} الثيم بيتحمّل من هنا، فمواسم جديدة بتشتغل على التطبيق من غير تحديث.</p>
+  <label class="muted">قالب جاهز<select id="sn_pre" data-ch="snpre">${Object.entries(SN_PRE).map(([k,v])=>`<option value="${k}">${v.emoji} ${v.name}</option>`).join('')}<option value="custom">🛠️ مخصّص</option></select></label>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">${fld('sn_nm','الاسم',P.name)}${fld('sn_em','الإيموجي',P.emoji,'maxlength="4" style="max-width:90px"')}${fld('sn_bl','وصف قصير',P.blurb,'maxlength="140"')}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">${fld('sn_bn','بنر الموسم (مسار في الموقع أو لينك، اختياري)',P.banner,'dir="ltr"')}
+   <label class="muted" style="max-width:130px">تأثير الجزيئات<select id="sn_fx"><option value="rise">جمرات بتطلع 🔥</option><option value="fall">ثلج بينزل ❄️</option><option value="twinkle">نجوم بتلمع ✨</option></select></label></div>
+  <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:6px;align-items:end">${[['sn_c1','لون 1',P.th.c1],['sn_c2','لون 2',P.th.c2],['sn_c3','لون 3 (المميّز)',P.th.c3]].map(([i,l,v])=>`<label class="muted">${l}<input id="${i}" type="color" value="${v}" style="padding:0;height:38px;width:64px"></label>`).join('')}
+   <label class="muted" style="min-width:110px">المدة بالأيام<input id="sn_d" type="number" min="1" max="60" value="10" inputmode="numeric"></label></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" data-a="snstart">${on?'🔁 إعادة تشغيل بالإعدادات دي':'⚡ ابدأ الموسم الآن'}</button>${on?'<button class="btn ghost" data-a="snstop">⏹️ إنهاء الموسم الآن</button>':''}</div>
+  <p class="muted" style="margin:8px 0 0;font-size:12.5px">قالب "محاربو الهالة" بيضيف/بيحدّث 12 عنصر حصري في المتجر وبيربطهم بوقت النهاية. باقي القوالب: ثيم وتأثيرات وبنر بس (عناصر المتجر تضيفها من تبويب المتجر).</p>`;box.prepend(d);ACT.snpre('aura')}
+ACT.snpre=el=>{const k=typeof el==='string'?el:el.value,P=SN_PRE[k];if(!P)return;const set=(i,v)=>{const e=$('#'+i);if(e)e.value=v};
+  set('sn_pre',k);set('sn_nm',P.name);set('sn_em',P.emoji);set('sn_bl',P.blurb);set('sn_bn',P.banner||'');set('sn_fx',P.fx.k);set('sn_c1',P.th.c1);set('sn_c2',P.th.c2);set('sn_c3',P.th.c3)};
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255].join(',')};
+ACT.snstart=async()=>{if(!needAdmin())return;const v=i=>($('#'+i)?.value||'').trim(),days=Math.min(60,Math.max(1,Math.floor(+v('sn_d'))||10));
+  const pk=v('sn_pre'),P=SN_PRE[pk]||SN_PRE.aura,name=v('sn_nm').slice(0,40)||P.name;
+  if(!/^#[0-9a-f]{6}$/i.test(v('sn_c1'))||!/^#[0-9a-f]{6}$/i.test(v('sn_c2'))||!/^#[0-9a-f]{6}$/i.test(v('sn_c3')))return toast('الألوان مش صحيحة','bad');
+  if(!await gzConfirm('تبدأ موسم "'+name+'" لمدة '+days+' يوم؟ الثيم هيتغيّر عند كل اللاعبين.',{icon:v('sn_em')||'⚡',ok:'ابدأ'}))return;
+  const start=Date.now(),end=start+days*864e5,id=SN_PRE[pk]?pk:'c'+start.toString(36),fxk=v('sn_fx');
+  const th=Object.assign({},P.th,{c1:v('sn_c1'),c2:v('sn_c2'),c3:v('sn_c3')}),same=th.c1===P.th.c1&&th.c2===P.th.c2&&th.c3===P.th.c3;
+  const o={id,name,emoji:v('sn_em').slice(0,4)||P.emoji,blurb:v('sn_bl').slice(0,140),banner:v('sn_bn').slice(0,300),start,end,on:true,th,fx:{k:fxk,c:same&&fxk===P.fx.k?P.fx.c:[hexRgb(th.c1),hexRgb(th.c3),hexRgb(th.c2),'255,255,255']}};
+  try{await warmShop(true);const b=writeBatch(db);b.set(doc(db,'config','season'),o);
+    if(P.items&&SN_PRE[pk]){const SE=await import('/js/season.js');SE.itemsFor(P.items,end).forEach(x=>{const {id:xi,...d}=x;if(SHOPC[xi]){delete d.sold;delete d.t;b.set(doc(db,'shop',xi),d,{merge:true})}else b.set(doc(db,'shop',xi),d)})}
+    await b.commit();await snLoad(true);await warmShop(true);toast('الموسم اشتغل لمدة '+days+' يوم ✅','ok');adminTab('sh')}catch(e){console.error(e);toast('مقدرتش أبدأ الموسم — راجع قواعد Firestore','bad')}};
 ACT.snstop=async()=>{if(!needAdmin())return;if(!await gzConfirm('تنهي الموسم دلوقتي؟ الثيم والعناصر الحصرية هيختفوا.',{icon:'⏹️',danger:true,ok:'أنهي'}))return;
-  const now=Date.now();try{const b=writeBatch(db);b.set(doc(db,'config','season'),{id:'aura',start:SNC?SNC.start:now,end:now,on:false});
-    Object.values(SHOPC).filter(x=>x.se).forEach(x=>b.update(doc(db,'shop',x.id),{until:now}));await b.commit();
+  const now=Date.now();try{const b=writeBatch(db);b.set(doc(db,'config','season'),{id:SNC?SNC.id:'aura',start:SNC?SNC.start:now,end:now,on:false});
+    Object.values(SHOPC).filter(x=>x.se&&x.until>now).forEach(x=>b.update(doc(db,'shop',x.id),{until:now}));await b.commit();
     SNC=null;try{localStorage.removeItem('gz_season')}catch{}snApply();await warmShop(true);toast('الموسم خلص','ok');adminTab('sh')}catch(e){console.error(e);toast('حصلت مشكلة','bad')}};
 async function adminLanding(box){let o=Object.assign({},LN_DEF);try{const d=await getDoc(doc(db,'config','landing'));if(d.exists())o=Object.assign(o,d.data())}catch{}
   const d=document.createElement('div');d.className='card';d.style.marginTop='14px';
