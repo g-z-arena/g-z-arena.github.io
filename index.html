@@ -200,6 +200,11 @@ header img{box-shadow:0 0 0 1px #ffffff22,0 4px 16px #2f7bff66}
 .links a.on::after{content:'';position:absolute;inset:auto 14px 2px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2f7bff,var(--gold))}
 #hd a.chip{background:linear-gradient(135deg,#2f7bff33,#8b3dff33);border-color:#4c5bd6;padding:4px 12px;font-weight:700;transition:filter .2s}#hd a.chip:hover{filter:brightness(1.2)}
 @media(max-width:759px){header{padding:8px 12px}}
+/* ===== الهيدر على الشاشات الكبيرة (تابلت / لابتوب / ديسكتوب): responsive ===== */
+@media(min-width:760px){header{gap:12px;padding-block:9px;padding-inline:max(16px,calc((100vw - 1080px)/2 + 14px))}header img{width:40px;height:40px}header .links{flex:0 1 auto;overflow-x:auto;scrollbar-width:none;margin-inline-start:8px}header .links::-webkit-scrollbar{display:none}#hd{display:flex;align-items:center;gap:6px}#hd a.chip{max-width:min(280px,30vw);overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:760px) and (max-width:899px){header .t{display:none}.links a{padding:6px 8px;font-size:12.5px}.links a.on::after{inset:auto 8px 2px}}
+@media(min-width:900px) and (max-width:1023px){header .t{font-size:15px}.links a{padding:6px 10px;font-size:13px}.links a.on::after{inset:auto 10px 2px}}
+@media(min-width:1024px){header{gap:16px;padding-block:11px}header img{width:44px;height:44px;border-radius:12px}header .t{font-size:21px}header .links{gap:6px;margin-inline-start:14px}.links a{padding:8px 16px;font-size:15px}.links a.on::after{inset:auto 16px 3px}}
 main{padding-bottom:18px}main:has(#rzb){padding-bottom:96px}@media(min-width:760px){main:has(#rzb){padding-bottom:50px}}
 .gzf{position:relative;overflow:hidden;margin-top:40px;background:radial-gradient(120% 90% at 85% 0,#2a1a6a33,transparent 60%),radial-gradient(90% 80% at 10% 100%,#1b3e9a2b,transparent 60%),linear-gradient(180deg,#050722,#04061a 40%);padding:34px 18px calc(96px + env(safe-area-inset-bottom));color:var(--mut)}
 .gzf:before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,transparent,#2f7bff,#8b3dff,#ffc83d,#8b3dff,#2f7bff,transparent);background-size:220% 100%;animation:gzfl 7s linear infinite;opacity:.85}
@@ -1462,23 +1467,31 @@ const updUI=(h,force)=>{let o=$('#updov');if(!o){o=document.createElement('div')
   o.className='updov';o.innerHTML=`<div class="updc">${h}</div>`};
 const updClose=()=>{const o=$('#updov');if(o)o.remove()};
 const updAsk=u=>updUI(`<div class="updi">🆕</div><h2>إصدار جديد من التطبيق</h2><p class="muted">${esc(u.tag||'')}${u.size?' · '+(u.size/1048576).toFixed(1)+' ميجا':''}</p>${u.notes?`<p class="updn">${esc(u.notes)}</p>`:''}${u.force?'<p class="warn">التحديث ده إجباري عشان اللعب يفضل شغّال.</p>':''}<button class="btn" style="width:100%" data-a="updgo">⬇ حدّث الآن</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}`);
-ACT.updlater=()=>{try{localStorage.setItem('gz_updskip',GZN.upd.tag)}catch{}updClose()};
+ACT.updlater=()=>{try{localStorage.setItem('gz_updskip',GZN.upd.tag);localStorage.removeItem('gz_updpend')}catch{}updStage='';updClose()};
 ACT.updcancel=()=>{try{GZN.updater.cancel()}catch{}if(GZN.upd&&GZN.upd.force)updAsk(GZN.upd);else updClose()};
+/* الإذن الأول قبل التحميل — وبنحفظ التحديث المعلّق عشان لو أندرويد قفل التطبيق بعد الإذن نكمّل تلقائي */
+let updStage='';
+const updPend=u=>{try{localStorage.setItem('gz_updpend',JSON.stringify({tag:u.tag,url:u.url,size:u.size,force:u.force,notes:u.notes,apk:true}))}catch{}};
+const updPermUI=(u,stage)=>{updStage=stage;updPend(u);updUI(`<div class="updi">🔐</div><h2>محتاج إذن مرة واحدة</h2><p class="muted">أندرويد بيطلب تسمح لـ GZ Arena بتثبيت التحديثات. فعّل "السماح من هذا المصدر" وارجع للتطبيق — التحميل هيبدأ لوحده.</p><button class="btn" style="width:100%" data-a="updperm">فتح الإعدادات</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}`)};
 ACT.updgo=async()=>{const u=GZN.upd,g=GZN.updater;if(!u||!g)return;
+  if(!await g.canInstall())return updPermUI(u,'pre');
+  updStage='';try{localStorage.removeItem('gz_updpend')}catch{}
   let st=0;const bar=p=>updUI(`<div class="updi">⬇</div><h2>بنحمّل التحديث…</h2><div class="updb"><i style="width:${p}%"></i></div><p class="muted">${p}% — سيب التطبيق مفتوح</p><button class="btn ghost" style="width:100%" data-a="updcancel">إلغاء</button>`);
   bar(0);let h;try{h=await g.onProgress(e=>{const p=e.total>0?Math.min(100,Math.floor(e.loaded*100/e.total)):0;if(p!==st){st=p;bar(p)}})}catch{}
   try{await g.download(u.url)}catch(e){try{h&&h.remove()}catch{}const m=(e&&e.message)||'';if(/اتلغى/.test(m))return;
     return updUI(`<div class="updi">⚠️</div><h2>التحميل فشل</h2><p class="muted">${esc(m||'اتأكد من النت وجرّب تاني')}</p><button class="btn" style="width:100%" data-a="updgo">🔄 جرّب تاني</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}<a class="btn ghost" style="width:100%;margin-top:8px;text-decoration:none" href="${esc(u.url)}" target="_blank" rel="noopener">نزّله من المتصفح</a>`)}
   try{h&&h.remove()}catch{}ACT.updinst()};
 ACT.updinst=async()=>{const g=GZN.updater;
-  if(!await g.canInstall())return updUI(`<div class="updi">🔐</div><h2>محتاج إذن مرة واحدة</h2><p class="muted">أندرويد بيطلب تسمح لـ GZ Arena بتثبيت التحديثات. فعّل "السماح من هذا المصدر" وارجع للتطبيق.</p><button class="btn" style="width:100%" data-a="updperm">فتح الإعدادات</button>`);
+  if(!await g.canInstall())return updPermUI(GZN.upd,'post');
   updUI(`<div class="updi">✅</div><h2>التحديث جاهز</h2><p class="muted">اضغط "تثبيت" في النافذة اللي هتظهر، والتطبيق هيتقفل ويتحدّث لوحده. بعدها افتحه تاني.</p><button class="btn" style="width:100%" data-a="updinst">📲 تثبيت</button>`);
   try{await g.install()}catch(e){if((e&&e.message)==='need-permission')ACT.updinst();else toast((e&&e.message)||'تعذّر التثبيت','bad')}};
 ACT.updperm=()=>GZN.updater.openSettings();
-document.addEventListener('visibilitychange',()=>{const o=$('#updov');if(!document.hidden&&o&&/محتاج إذن/.test(o.textContent))ACT.updinst()});
+document.addEventListener('visibilitychange',async()=>{const o=$('#updov'),g=GZN.updater;if(document.hidden||!o||!updStage||!g)return;if(!await g.canInstall())return;const st=updStage;updStage='';st==='pre'?ACT.updgo():ACT.updinst()});
+/* لو التطبيق اتقفل واتفتح تاني بعد الإذن: كمّل التحديث المعلّق */
+setTimeout(async()=>{try{if(!GZN.updater||$('#updov'))return;const raw=localStorage.getItem('gz_updpend');if(!raw)return;const u=JSON.parse(raw),m=/app-v1\.0\.(\d+)/.exec(u.tag||''),inf=await GZN.info();if(!m||+m[1]<=(+inf.build||0)){localStorage.removeItem('gz_updpend');return}GZN.upd=Object.assign({newer:true},u);ACT.updgo()}catch{}},1800);
 setTimeout(()=>import('/js/zen.js').then(m=>m.initZen({name:()=>S.profile&&!S.profile.guest?S.profile.name:'',go:p=>p==='tour'?startTour(true):go(p)})).catch(()=>{}),1500);
 addEventListener('gz-update',e=>{GZN.upd=e.detail;const u=e.detail;let sk='';try{sk=localStorage.getItem('gz_updskip')}catch{}
-  if(GZN.updater&&u.apk&&(u.force||sk!==u.tag))updAsk(u);else toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
+  if($('#updov'))return;if(GZN.updater&&u.apk&&(u.force||sk!==u.tag))updAsk(u);else toast('🆕 إصدار جديد من التطبيق — افتح ⚙️ الإعدادات','ok')});
 
 /* ---------- الدخول ---------- */
 
