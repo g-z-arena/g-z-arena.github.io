@@ -26,6 +26,7 @@ if(/^\/(home|index\.html)\/?$/.test(location.pathname))history.replaceState(null
 <meta name="twitter:image" content="https://g-z-arena.github.io/assets/og-image.jpg?v=2"><meta name="twitter:image:alt" content="GZ Arena — Gaming Hub">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://g-z-arena.github.io/#site","url":"https://g-z-arena.github.io/","name":"GZ Arena","alternateName":"جي زد أرينا","inLanguage":"ar","description":"ساحة ألعاب عربية جماعية مباشرة مع متصدرين وتحديات وبطولات."},{"@type":"Organization","@id":"https://g-z-arena.github.io/#org","name":"GZ Arena","url":"https://g-z-arena.github.io/","logo":"https://g-z-arena.github.io/Logo.png","sameAs":["https://github.com/g-z-arena/g-z-arena.github.io"]}]}</script>
 <meta name="theme-color" content="#070a1c">
+<script>try{var _s=JSON.parse(localStorage.getItem('gz_season')||'null'),_n=Date.now();if(_s&&_s.id&&_s.on!==false&&_n>=_s.start&&_n<_s.end){document.documentElement.classList.add('sn','sn-'+_s.id);document.querySelector('meta[name=theme-color]').content='#1a0d05'}}catch(e){}</script>
 <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="256x256"><link rel="shortcut icon" href="/favicon.ico?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block" rel="stylesheet">
@@ -291,6 +292,32 @@ main:has(#rzb)+.gzf{display:none}
 .lstp i{position:absolute;top:10px;inset-inline-start:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Changa;font-style:normal;background:linear-gradient(135deg,#2f7bff,#8b3dff);color:#fff}
 .lstp span{font-size:34px;display:block;margin-bottom:4px}.lstp b{display:block;font:800 16px Changa}.lstp p{color:var(--mut);font-size:13px;margin-top:4px;line-height:1.7}
 @media(prefers-reduced-motion:reduce){.lmq>div{animation:none}}
+.sn body{--bg:#0c0806;--card:#1a120bd0;--line:#6a4018;--blue:#ff8a1f;--purple:#ff4d1a;--gold:#ffc21a}
+.sn body::before{content:'';position:fixed;inset:auto 0 0 0;height:60vh;z-index:0;pointer-events:none;background:radial-gradient(70% 90% at 50% 120%,#ff6a0066,#ffb40022 45%,transparent 70%);animation:snpulse 4.5s ease-in-out infinite}
+.sn body::after{content:'';position:fixed;inset:0;z-index:9990;pointer-events:none;background:linear-gradient(180deg,#ff8a1f,#ff3b1a);mix-blend-mode:soft-light;opacity:.32}
+@keyframes snpulse{50%{opacity:.55;transform:scaleY(1.12)}}
+#snfx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.sn header{background:#0c0806e8;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#ffb400,#ff4d1a,#ffb400,transparent) 1;box-shadow:0 6px 24px #ff6a0026}
+.sn header .t{background:linear-gradient(90deg,#fff6b0,#ffb400,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sn header img{filter:drop-shadow(0 0 8px #ff8a1faa)}
+.sn .btn:not(.gold):not(.ghost){background:linear-gradient(135deg,#ff9a1f,#ff4d1a);box-shadow:0 0 18px #ff6a0066}
+.sn .card{box-shadow:0 0 26px #ff6a0018}
+.sn .hx{border-color:#ffb40044;box-shadow:0 0 60px #ff6a0033,0 20px 60px #0009}
+.sn main,.sn header,.sn nav{position:relative;z-index:2}
+.snbar{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:11px 14px;border-radius:18px;border:1px solid #ffb40066;background:linear-gradient(110deg,#3a1500,#1c0a00 45%,#3a1500);color:#fff;text-align:start;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 28px #ff6a0033;font:inherit}
+.snbar::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffb40033 50%,transparent 70%);transform:translateX(-120%);animation:snsh 3.6s ease-in-out infinite}
+@keyframes snsh{60%,100%{transform:translateX(120%)}}
+.snbar .sni{font-size:30px;filter:drop-shadow(0 0 10px #ffb400);flex:none;animation:snbob 1.8s ease-in-out infinite}
+@keyframes snbob{50%{transform:scale(1.15) rotate(-6deg)}}
+.snbar b{display:block;font:800 16px Changa;background:linear-gradient(90deg,#fff6b0,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent}
+.snbar small{display:block;color:#ffd9a8;font:600 12px Cairo;margin-top:1px}
+.snbar .sncd{flex:none;margin-inline-start:auto;font:800 15px Changa;color:#2a1200;background:linear-gradient(135deg,#ffd24a,#ff8a1f);padding:6px 12px;border-radius:99px;font-variant-numeric:tabular-nums;box-shadow:0 0 14px #ffb40088;white-space:nowrap}
+.snhero{padding:16px;border-radius:22px;border:1px solid #ffb40066;background:radial-gradient(90% 140% at 100% 0,#ff6a0055,transparent 60%),linear-gradient(160deg,#2c1100,#120700);margin:0 0 12px;position:relative;overflow:hidden;box-shadow:0 0 36px #ff6a0033}
+.snhero h2{font:800 22px Changa;background:linear-gradient(90deg,#fff6b0,#ffb400,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.snhero p{color:#ffd9a8;font-size:13px;margin:4px 0 8px;line-height:1.7}
+.snhero .sncd{display:inline-block;font:800 17px Changa;color:#2a1200;background:linear-gradient(135deg,#ffd24a,#ff8a1f);padding:5px 14px;border-radius:99px;font-variant-numeric:tabular-nums}
+.sc.seitem{box-shadow:0 0 0 1px #ffb40066,0 0 22px #ff6a0033}.sc-tg i.se{background:linear-gradient(135deg,#ffd24a,#ff6a00)!important;color:#2a1200!important}
+@media(prefers-reduced-motion:reduce){.sn body::before,.snbar::before,.snbar .sni{animation:none}}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .feat div{padding:18px;border-radius:18px;background:#ffffff08;border:1px solid var(--line)}
 .feat i{font-style:normal;font-size:32px;display:block;margin-bottom:6px}
@@ -1112,7 +1139,7 @@ function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('
 (()=>{const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
   if('serviceWorker' in navigator&&!window.GZAPP&&/^https?:$/.test(location.protocol)){document.readyState==='complete'?reg():addEventListener('load',reg)}})();
 /* ===== متجر XP: الكتالوج الافتراضي + عرض الإطارات ===== */
-const FXS=['solid','glow','spin','pulse','rainbow','dash','double','orbit','fire','neon','hue','sq','sqspin','oct','ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura'],ARTFX=['ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura'],NFX=['flow','shimmer','glow','rainbow','neon','fire'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة'};
+const FXS=['solid','glow','spin','pulse','rainbow','dash','double','orbit','fire','neon','hue','sq','sqspin','oct','ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura','auraG','auraB','auraR'],ARTFX=['ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura','auraG','auraB','auraR'],NFX=['flow','shimmer','glow','rainbow','neon','fire'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة'};
 const cssC=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#ffb400';
 const DEF_SHOP=[
 {id:'fr_bronze',type:'frame',name:'إطار برونزي',price:15,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
@@ -1815,6 +1842,31 @@ function gameCards(guest,type){
 }
 const bannerImg=(lazy=false)=>`<img class="hb" src="assets/Banner2.webp" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="this.onerror=null;this.src='assets/Banner2.png'">`;
 const SPK=['18%|22%|0s','49%|14%|1.2s','60%|26%|2.1s','38%|30%|.6s','82%|34%|1.8s','10%|50%|2.6s','90%|16%|.9s'].map(x=>{const [px,py,d]=x.split('|');return `<i style="--x:${px};--y:${py};--d:${d}"></i>`}).join('');
+/* ===== المواسم: ثيم الموقع + عدّاد + عناصر حصرية ===== */
+let SNC=null;try{SNC=JSON.parse(localStorage.getItem('gz_season')||'null')}catch{}
+const snOn=()=>!!(SNC&&SNC.id&&SNC.on!==false&&Date.now()>=+SNC.start&&Date.now()<+SNC.end);
+const SN_NM={aura:['⚡','موسم محاربو الهالة']};
+let SNT=0,SNI=0,SNL=0;
+const snLeft=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),z=n=>String(n).padStart(2,'0');return (d?d+' يوم • ':'')+'<bdi dir="ltr">'+z(h)+':'+z(m)+':'+z(s)+'</bdi>'};
+function snBar(big){if(!snOn())return '';const [ic,nm]=SN_NM[SNC.id]||['⚡','موسم جديد'],sd=SEASON_TXT[SNC.id]||'';
+  return big?`<div class="snhero"><h2>${ic} ${nm}</h2><p>${sd}</p><span class="sncd" data-snend="${SNC.end}">${snLeft(SNC.end-Date.now())}</span></div>`
+  :`<button class="snbar" data-a="snshop"><span class="sni">${ic}</span><div><b>${nm}</b><small>عناصر حصرية في المتجر — بتختفي بعد الموسم</small></div><span class="sncd" data-snend="${SNC.end}">${snLeft(SNC.end-Date.now())}</span></button>`}
+const SEASON_TXT={aura:'طاقة ولهب وهالة حوالين الأرينا كلها — إطارات وأفاتارات وألقاب حصرية بتختفي لما الموسم يخلص!'};
+ACT.snshop=()=>go('/shop');
+function snApply(){
+  const on=snOn(),root=document.documentElement,id=(SNC&&SNC.id)||'aura';
+  root.classList.toggle('sn',on);root.classList.toggle('sn-'+id,on);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#1a0d05':'#070a1c';
+  import('/js/season.js').then(x=>x.fx(on)).catch(()=>{});
+  clearTimeout(SNT);clearInterval(SNI);
+  document.querySelectorAll('.snslot').forEach(e=>{e.innerHTML=snBar(e.dataset.big==='1')});
+  if(on){SNT=setTimeout(snApply,Math.min(2147e6,+SNC.end-Date.now()+400));
+    SNI=setInterval(()=>{const els=document.querySelectorAll('[data-snend]');els.forEach(e=>{e.innerHTML=snLeft(+e.dataset.snend-Date.now())});if(!els.length&&!document.querySelector('.snslot'))return},1000)}}
+async function snLoad(force){if(!force&&Date.now()-SNL<6e5)return;SNL=Date.now();
+  try{const d=await getDoc(doc(db,'config','season')),o=d.exists()?d.data():null;SNC=o&&o.id?{id:o.id,start:+o.start||0,end:+o.end||0,on:o.on!==false}:null;
+    try{SNC?localStorage.setItem('gz_season',JSON.stringify(SNC)):localStorage.removeItem('gz_season')}catch{}snApply()}catch(e){console.warn('season',e);snApply()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)snLoad()});
+setTimeout(()=>snLoad(true),400);
 /* إحصائيات الصفحة الرئيسية للزوّار (بيعدّلها الأدمن من تبويب الإحصائيات) */
 const LN_DEF={hours:1000,rooms:500,games:8};let LNS=null;
 const LN_ITEMS=[['hours','⏱️','ساعة لعب'],['rooms','🏠','غرف اتفتحت'],['games','🆕','ألعاب جديدة']];
@@ -1829,7 +1881,7 @@ function lnCount(){const el=document.getElementById('lst');if(!el)return;
 async function lnLoad(){if(LNS)return;try{const d=await getDoc(doc(db,'config','landing'));LNS=Object.assign({},LN_DEF,d.exists()?d.data():{})}catch{LNS=Object.assign({},LN_DEF)}
   const el=document.getElementById('lst');if(el&&(LNS.hours!==LN_DEF.hours||LNS.rooms!==LN_DEF.rooms||LNS.games!==LN_DEF.games)){el.innerHTML=lnStatsHTML(LNS);lnCount()}}
 function viewLanding(){
-  view().innerHTML=`<section class="hx g"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
+  view().innerHTML=`<div class="snslot" data-big="0">${snBar()}</div><section class="hx g"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
   <div class="hc c"><span class="hpill">🎮 ساحة الألعاب الجماعية</span><h1>GZ ARENA</h1>
   <p class="lead">أرينا الأصحاب… ألعاب جماعية مباشرة، تحديات، بطولات ولوحة متصدرين. سجّل وادخل الغرفة مع شلتك.</p>
   <div class="cta"><button class="btn lg gold shine" data-a="authopen" data-v="reg">🎮 ابدأ اللعب — حساب جديد</button><button class="btn lg ghost" data-a="authopen" data-v="login">عندي حساب</button></div></div></section>
@@ -1944,7 +1996,7 @@ function viewHome(){
   if(!S.user)return viewLanding();
   const p=S.profile,l=lvl(p.xp);
   const st=[['⭐','المستوى',l],['✨','نقاطك الحالية XP',bal(p)],['🪙','عملات GZ',gzBal(p)],['🏆','انتصارات',p.wins||0]];
-  view().innerHTML=`<section class="hx"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
+  view().innerHTML=`<div class="snslot" data-big="0">${snBar()}</div><section class="hx"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
   <div class="hc"><div class="hrow"><div class="av2 hav">${AVH(p.avatar,p.eq&&p.eq.frame)}</div><div class="hinfo"><span class="hpill">🔥 المستوى ${l}</span><h1>أهلاً يا ${esc(p.name)} 👋</h1>${xpBar(p)}</div></div>
   <div class="cta hcta"><button class="btn lg gold shine" data-a="scrollgames"><span class="ms">ps_pad</span> العب دلوقتي</button><a class="btn lg ghost" href="/leaderboard"><span class="ms">emoji_events</span> المتصدرين</a></div></div></section>
   <div class="qstats">${st.map(([i,t,v])=>`<div class="qs"><i>${i}</i><div><b data-n="${v}" data-c="1" title="${v}">${fmtN(v)}</b><span>${t}</span></div></div>`).join('')}</div>
@@ -2432,7 +2484,7 @@ async function viewShop(){
   if(!location.pathname.startsWith('/shop'))return;
   drawShop()}
 let SHQ='',SHS='def',SHO=false;
-const SHCATS=[['all','🛍️','الكل'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['lv','🎁','هدايا المستويات'],['mine','🎒','ممتلكاتي']];
+const SHCATS=[['all','🛍️','الكل'],['se','⚡','حصري الموسم'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['lv','🎁','هدايا المستويات'],['mine','🎒','ممتلكاتي']];
 const RAR_ORD={common:0,rare:1,epic:2,legend:3};
 const shIsDeal=x=>saleOn(x)||+x.stock>0||(+x.until||0)>0;
 function shCardHTML(x,p){
@@ -2441,6 +2493,7 @@ function shCardHTML(x,p){
   const pk=x.type==='pack',sg=x.type==='avatar'&&x.pack?SHOPC[x.pack]:null;
   const worn=x.type==='avatar'?p.avatar==='img:sh/'+x.file:eq[x.type]===x.id;
   const tg=[];
+  if(x.se)tg.push('⚡ حصري الموسم');
   if(left!==Infinity)tg.push(left>0?`⏳ باقي ${left}`:'نفدت');
   if((+x.until||0)>0)tg.push(shExpired(x)?'⌛ انتهى':`⏰ ${fmtLeft(x.until-Date.now())}`);
   if(x.t&&Date.now()-(+x.t)<6048e5)tg.push('🆕 جديد');
@@ -2453,7 +2506,7 @@ function shCardHTML(x,p){
     :(!av?`<button class="btn sm" disabled>${shExpired(x)?'⌛ انتهى':left===0?'نفدت الكمية':'غير متاح'}</button>`
     :need>0?`<button class="btn sm" disabled>🔒 ناقصك ${gzT(need)}</button>`:`<button class="btn sm gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري</button>`);
   const pr=own?'<span class="sc-pr own">مملوك ✔</span>':sale?`<span class="sc-pr"><s class="shold">${iPrice(x)}</s>${gzT(price)}</span>`:`<span class="sc-pr">${gzT(price)}</span>`;
-  return `<div class="sc r-${esc(x.rarity||'common')}${own?' owned':''}${worn?' worn':''}" style="--rc:${rc[1]}"><div class="sc-pv">${shPrev(x,p)}${sale?`<span class="sc-rb">خصم ${Math.round((1-price/iPrice(x))*100)}%</span>`:''}${tg.length?`<span class="sc-tg">${tg.slice(0,2).map(t=>`<i>${t}</i>`).join('')}</span>`:''}</div>
+  return `<div class="sc r-${esc(x.rarity||'common')}${x.se?' seitem':''}${own?' owned':''}${worn?' worn':''}" style="--rc:${rc[1]}"><div class="sc-pv">${shPrev(x,p)}${sale?`<span class="sc-rb">خصم ${Math.round((1-price/iPrice(x))*100)}%</span>`:''}${tg.length?`<span class="sc-tg">${tg.slice(0,2).map(t=>`<i>${t}</i>`).join('')}</span>`:''}</div>
     <div class="sc-in"><b class="sc-nm">${esc(x.name)}</b><span class="sc-mt">${TYN[x.type]||''} • <em>${rc[0]}${x.on===false?' • مخفي':''}</em></span>${info.length?`<div class="sc-if">${info.map(t=>`<span>${t}</span>`).join('')}</div>`:''}<div class="sc-ft">${pr}${btn}</div></div></div>`}
 function shSort(a){
   const f={pa:(x,y)=>shPrice(x)-shPrice(y),pd:(x,y)=>shPrice(y)-shPrice(x),new:(x,y)=>(+y.t||0)-(+x.t||0),rar:(x,y)=>(RAR_ORD[y.rarity]||0)-(RAR_ORD[x.rarity]||0)||shPrice(y)-shPrice(x)}[SHS];
@@ -2462,11 +2515,11 @@ function shGrid(){
   const p=S.profile,box=document.getElementById('shres');if(!p||!box)return;
   const inv=new Set(p.inv||[]),ownAv=new Set(shAvList(p));
   const isOwn=x=>inv.has(x.id)||(x.type==='avatar'&&!!x.file&&ownAv.has('img:sh/'+x.file));
-  const all=shItems().filter(x=>(x.on!==false&&!(x.type==='pack'&&!packAv(x).length))||S.admin);
+  const all=shItems().filter(x=>(x.on!==false&&!(x.type==='pack'&&!packAv(x).length)&&!(x.se&&shExpired(x)&&!isOwn(x)))||S.admin);
   if(SHF==='lv'){box.innerHTML=lvTab(p);return}
   if(!all.length){box.innerHTML=`<div class="card center"><p class="muted">المتجر لسه بيتجهز… ارجع بعد شوية 🛠️</p>${S.admin?'<button class="btn gold" data-a="shseed">📦 تهيئة المتجر بالعناصر الافتراضية</button>':''}</div>`;return}
   const q=SHQ.trim().toLowerCase();
-  let list=all.filter(x=>SHF==='all'||(SHF==='mine'?isOwn(x):SHF==='deal'?(shIsDeal(x)&&shAvail(x)):x.type===SHF));
+  let list=all.filter(x=>SHF==='all'||(SHF==='se'?!!x.se:SHF==='mine'?isOwn(x):SHF==='deal'?(shIsDeal(x)&&shAvail(x)):x.type===SHF));
   if(q)list=list.filter(x=>(x.name+' '+(x.pack&&SHOPC[x.pack]?SHOPC[x.pack].name:'')+' '+(TYN[x.type]||'')).toLowerCase().includes(q));
   if(SHO&&SHF!=='mine')list=list.filter(x=>!isOwn(x));
   list=shSort(list);
@@ -2476,7 +2529,7 @@ function shGrid(){
   const sec=(ic,t,a,k,lim)=>a.length?`<section class="shsec"><div class="shsh"><h3>${ic} ${t} <span class="chip">${a.length}</span></h3>${a.length>lim?`<button class="btn sm ghost" data-a="shcat" data-v="${k}">عرض الكل ›</button>`:''}</div>${grid(a.slice(0,lim))}</section>`:'';
   if(SHF==='all'&&!q&&SHS==='def'){
     const by=t=>list.filter(x=>x.type===t),deals=list.filter(x=>shIsDeal(x)&&shAvail(x));
-    box.innerHTML=sec('🔥','عروض وفرص محدودة',deals,'deal',4)+sec('📦','الحزم',by('pack'),'pack',4)+sec('🖼️','الإطارات',by('frame'),'frame',4)+sec('🎨','ألوان الأسماء',by('color'),'color',4)+sec('🏷️','الألقاب',by('title'),'title',4)+sec('🎭','الأفاتارات',by('avatar'),'avatar',6);return}
+    box.innerHTML=sec('⚡','حصري الموسم',list.filter(x=>x.se&&shAvail(x)&&x.type!=='avatar'),'se',4)+sec('🔥','عروض وفرص محدودة',deals.filter(x=>!x.se),'deal',4)+sec('📦','الحزم',by('pack'),'pack',4)+sec('🖼️','الإطارات',by('frame'),'frame',4)+sec('🎨','ألوان الأسماء',by('color'),'color',4)+sec('🏷️','الألقاب',by('title'),'title',4)+sec('🎭','الأفاتارات',by('avatar'),'avatar',6);return}
   if(SHF==='avatar'&&!q&&SHS==='def'){
     const gs={};list.forEach(x=>{(gs[x.pack||'']=gs[x.pack||'']||[]).push(x)});
     box.innerHTML=Object.entries(gs).sort((a,b)=>(a[0]===''?1:0)-(b[0]===''?1:0)).map(([k,a])=>`<section class="shsec"><div class="shsh"><h3>${k&&SHOPC[k]?esc(SHOPC[k].icon||'📦')+' '+esc(SHOPC[k].name):'🎭 أفاتارات منفردة'} <span class="chip">${a.length}</span></h3></div>${grid(a)}</section>`).join('');return}
@@ -2484,10 +2537,10 @@ function shGrid(){
 function drawShop(){
   const p=S.profile;if(!p||!view())return;
   const xp=Math.floor(bal(p)/GZ_RATE);
-  view().innerHTML=`<div class="sh-hero"><div class="sh-hl"><div class="sh-t">🛍️ متجر GZ</div><div class="muted sh-s">الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div></div><div class="sh-bal" title="رصيدك"><span>رصيدك</span><b>${gzBal(p)}</b>${GZI}</div></div>
+  view().innerHTML=`<div class="snslot" data-big="1">${snBar(1)}</div><div class="sh-hero"><div class="sh-hl"><div class="sh-t">🛍️ متجر GZ</div><div class="muted sh-s">الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div></div><div class="sh-bal" title="رصيدك"><span>رصيدك</span><b>${gzBal(p)}</b>${GZI}</div></div>
   ${clWrap('gzx','🔄 بدّل XP بعملات GZ',`<span class="chip">${xp} GZ متاح</span>`,`<div class="muted" style="margin:0 0 6px">كل ${GZ_RATE} XP = 1 ${GZI} • رصيدك ${bal(p)} XP • كسبت ${p.xp||0} XP وحوّلت ${p.spent||0}</div>
   <div class="row" style="justify-content:center"><input id="gzn" type="number" min="1" max="${xp}" value="${Math.min(10,xp)||''}" placeholder="عدد GZ" inputmode="numeric"><button class="btn sm ghost" data-a="shexq" data-v="1">+1</button><button class="btn sm ghost" data-a="shexq" data-v="10">+10</button><button class="btn sm ghost" data-a="shexq" data-v="50">+50</button><button class="btn sm ghost" data-a="shexq" data-v="max">أقصى</button><button class="btn sm gold" data-a="shex" ${bal(p)<GZ_RATE?'disabled':''}>🔄 بدّل</button></div>`,false)}
-  <div class="sh-bar"><div class="sh-tabs" id="shtabs">${SHCATS.map(([k,i,n])=>`<button class="${SHF===k?'on':''}" data-a="shcat" data-v="${k}"><span>${i}</span>${n}</button>`).join('')}</div>
+  <div class="sh-bar"><div class="sh-tabs" id="shtabs">${SHCATS.filter(c=>c[0]!=='se'||snOn()||S.admin).map(([k,i,n])=>`<button class="${SHF===k?'on':''}" data-a="shcat" data-v="${k}"><span>${i}</span>${n}</button>`).join('')}</div>
   <div class="sh-tools"><label class="sh-q"><span>🔎</span><input id="shq" data-in="shq" value="${esc(SHQ)}" placeholder="دوّر في المتجر…" autocomplete="off" enterkeyhint="search"></label>
   <select id="shsort" data-ch="shsort" aria-label="ترتيب"><option value="def">الترتيب: الافتراضي</option><option value="pa">السعر: الأقل</option><option value="pd">السعر: الأعلى</option><option value="new">الأحدث</option><option value="rar">الأندر</option></select>
   <button class="sh-own ${SHO?'on':''}" data-a="shown" title="إخفاء اللي معاك">🙈 اللي معاك</button></div><div class="muted sh-cn" id="shcnt"></div></div>
@@ -2700,7 +2753,7 @@ async function adminShop(box){
   <input id="sh-name" placeholder="الاسم (مثال: 🔥 أسطورة الساحة)" maxlength="30" value="${esc(v.name||'')}">
   <div class="row"><input id="sh-price" type="number" min="1" placeholder="السعر بالـ GZ" value="${iPrice(v)||''}"><select id="sh-rar">${o(Object.entries(RAR).map(([k,a])=>[k,a[0]]),v.rarity||'common')}</select></div>
   <div id="sh-g-col" class="row"><label class="muted">اللون 1 <input id="sh-c1" type="color" value="${cssC(v.c1)}"></label><label class="muted">اللون 2 <input id="sh-c2" type="color" value="${cssC(v.c2||v.c1)}"></label></div>
-  <div id="sh-g-fx"><label class="muted">شكل/حركة الإطار</label><select id="sh-fx">${o([['ink','🖌 حبر وفرشاة (فنّي)'],['royal','👑 ذهبي ملكي (فنّي)'],['soul','🔥 لهب أزرق وروح (فنّي)'],['bolt','⚡ صاعقة (فنّي)'],['heritage','🏯 تراثي ياباني/صيني (فنّي)'],['manga','⁉️ مانجا أبيض/أسود (فنّي)'],['thorn','🖤 الظل الشائك (فنّي)'],['rage','💢 الغضب القرمزي (فنّي)'],['frost','❄️ جليدي بلوري (فنّي)'],['sakura','🌸 ساكورا متوهّج (فنّي)'],['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح'],['dash','متقطّع دوّار'],['double','حلقة مزدوجة'],['orbit','كوكب بيدور'],['fire','نار'],['neon','نيون بيرمش'],['hue','طيف متحرّك'],['sq','مربع مدوّر'],['sqspin','مربع مدوّر دوّار'],['oct','مثمّن']],v.fx||'solid')}</select></div>
+  <div id="sh-g-fx"><label class="muted">شكل/حركة الإطار</label><select id="sh-fx">${o([['ink','🖌 حبر وفرشاة (فنّي)'],['royal','👑 ذهبي ملكي (فنّي)'],['soul','🔥 لهب أزرق وروح (فنّي)'],['bolt','⚡ صاعقة (فنّي)'],['heritage','🏯 تراثي ياباني/صيني (فنّي)'],['manga','⁉️ مانجا أبيض/أسود (فنّي)'],['thorn','🖤 الظل الشائك (فنّي)'],['rage','💢 الغضب القرمزي (فنّي)'],['frost','❄️ جليدي بلوري (فنّي)'],['sakura','🌸 ساكورا متوهّج (فنّي)'],['auraG','🔥 هالة ذهبية (فنّي)'],['auraB','💠 هالة زرقاء (فنّي)'],['auraR','♨️ هالة قرمزية (فنّي)'],['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح'],['dash','متقطّع دوّار'],['double','حلقة مزدوجة'],['orbit','كوكب بيدور'],['fire','نار'],['neon','نيون بيرمش'],['hue','طيف متحرّك'],['sq','مربع مدوّر'],['sqspin','مربع مدوّر دوّار'],['oct','مثمّن']],v.fx||'solid')}</select></div>
   <div id="sh-g-nfx"><label class="muted">حركة اسم اللاعب</label><select id="sh-nfx">${o([['solid','ثابت'],['flow','تدفّق'],['shimmer','لمعان'],['glow','توهّج'],['rainbow','قوس قزح'],['neon','نيون بيرمش'],['fire','نار']],v.fx||'solid')}</select></div>
   <div id="sh-g-file"><label class="muted">اسم ملف الأفاتار (مرفوع على الريبو في <span dir="ltr">assets/avatars/shop/</span>)</label><input id="sh-file" dir="ltr" placeholder="dragon.png" value="${esc(v.file||'')}"></div>
   <div class="pv" id="sh-pv"></div>
@@ -2802,6 +2855,24 @@ async function adminStats(box){
   <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`;
   await adminAppDl(box);await adminLanding(box);
 }
+async function adminSeason(box){await snLoad(true);const on=snOn(),c=SNC,[ic,nm]=SN_NM.aura;
+  const d=document.createElement('div');d.className='card';d.style.cssText='margin-bottom:14px;border-color:#ffb40066';
+  d.innerHTML=`<b>${ic} ${nm} — المواسم</b>
+  <p class="muted" style="margin:4px 0 8px">${on?`<b style="color:var(--gold)">شغّال دلوقتي</b> — بيخلص ${fmtD(c.end)} (باقي ${snLeft(c.end-Date.now())}).`:c&&c.end&&Date.now()>=c.end?'الموسم الأخير خلص، والأرينا رجعت لطبيعتها.':'مفيش موسم شغّال.'} الثيم وعناصر المتجر الحصرية بتتفعّل وتتقفل أوتوماتيك بالوقت.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end"><label class="muted" style="flex:1;min-width:110px">المدة بالأيام<input id="sn_d" type="number" min="1" max="60" value="10" inputmode="numeric"></label>
+  <button class="btn gold" data-a="snstart">${on?'🔁 إعادة تشغيل بمدة جديدة':'⚡ ابدأ الموسم الآن'}</button>${on?'<button class="btn ghost" data-a="snstop">⏹️ إنهاء الموسم الآن</button>':''}</div>
+  <p class="muted" style="margin:8px 0 0;font-size:12.5px">بدء الموسم بيضيف/بيحدّث 12 عنصر حصري في المتجر (3 إطارات + اسم + لقب + حزمة + 6 أفاتارات) وبيربطهم بوقت النهاية. اللي اشترى يحتفظ بيه بعد الموسم.</p>`;box.prepend(d)}
+ACT.snstart=async()=>{if(!needAdmin())return;const days=Math.min(60,Math.max(1,Math.floor(+$('#sn_d')?.value)||10));
+  if(!await gzConfirm('تبدأ موسم "محاربو الهالة" لمدة '+days+' يوم؟ الثيم هيتغيّر عند كل اللاعبين.',{icon:'⚡',ok:'ابدأ'}))return;
+  const SE=await import('/js/season.js'),start=Date.now(),end=start+days*864e5;
+  try{await warmShop(true);const b=writeBatch(db);b.set(doc(db,'config','season'),{id:'aura',start,end,on:true});
+    SE.itemsFor('aura',end).forEach(x=>{const {id,...d}=x;if(SHOPC[id]){delete d.sold;delete d.t;b.set(doc(db,'shop',id),d,{merge:true})}else b.set(doc(db,'shop',id),d)});
+    await b.commit();SNC={id:'aura',start,end,on:true};try{localStorage.setItem('gz_season',JSON.stringify(SNC))}catch{}
+    snApply();await warmShop(true);toast('⚡ الموسم اشتغل لمدة '+days+' يوم','ok');adminTab('sh')}catch(e){console.error(e);toast('مقدرتش أبدأ الموسم — راجع قواعد Firestore','bad')}};
+ACT.snstop=async()=>{if(!needAdmin())return;if(!await gzConfirm('تنهي الموسم دلوقتي؟ الثيم والعناصر الحصرية هيختفوا.',{icon:'⏹️',danger:true,ok:'أنهي'}))return;
+  const now=Date.now();try{const b=writeBatch(db);b.set(doc(db,'config','season'),{id:'aura',start:SNC?SNC.start:now,end:now,on:false});
+    Object.values(SHOPC).filter(x=>x.se).forEach(x=>b.update(doc(db,'shop',x.id),{until:now}));await b.commit();
+    SNC=null;try{localStorage.removeItem('gz_season')}catch{}snApply();await warmShop(true);toast('الموسم خلص','ok');adminTab('sh')}catch(e){console.error(e);toast('حصلت مشكلة','bad')}};
 async function adminLanding(box){let o=Object.assign({},LN_DEF);try{const d=await getDoc(doc(db,'config','landing'));if(d.exists())o=Object.assign(o,d.data())}catch{}
   const d=document.createElement('div');d.className='card';d.style.marginTop='14px';
   d.innerHTML=`<b>🌐 إحصائيات الصفحة الرئيسية (للزوّار)</b><p class="muted" style="margin:4px 0 8px">الأرقام اللي بتظهر بعلامة + وبعدّاد متحرك قبل تسجيل الدخول.</p>
@@ -2976,7 +3047,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='p'){const s=await getDocs(collection(db,'puzzles'));
     box.innerHTML=`<div class="card"><b>إضافة لغز "خمّن اللعبة"</b><input id="pa" placeholder="اسم اللعبة (الإجابة)"><input id="pal" placeholder="أسماء بديلة مفصولة بفاصلة (اختياري)"><input id="pi" dir="ltr" placeholder="رابط صورة مباشر (اختياري)"><input id="pe" placeholder="أو إيموجي بدل الصورة (اختياري)"><select id="pl"><option value="1">مستوى 1 (سهل)</option><option value="2">مستوى 2</option><option value="3">مستوى 3</option><option value="4">مستوى 4</option><option value="5">مستوى 5 (صعب)</option></select><button class="btn" data-a="addp">➕ إضافة</button></div>
     <div class="list">${s.docs.map(d=>{const x=d.data();return `<div class="item"><span style="font-size:24px">${esc(x.emoji||'🖼️')}</span><div class="g">${esc(x.answer)} <span class="tag">Lv ${x.level}</span></div><button class="btn sm ghost" data-a="del" data-c="puzzles" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">لسه مفيش ألغاز مضافة (فيه 10 افتراضية)</p>'}</div>`}
-  if(t==='sh'){await adminShop(box)}
+  if(t==='sh'){await adminShop(box);await adminSeason(box)}
   if(t==='nw'){await adminNews(box)}
   if(t==='nt'){await adminPush(box)}
   if(t==='st'){await adminStats(box)}

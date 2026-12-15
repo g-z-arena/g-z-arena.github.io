@@ -109,6 +109,21 @@ function sakura(){_s=83;
   <path d="${d}" fill="#7a2455" stroke="#3a0d2a" stroke-width=".8" stroke-linejoin="round"/><path d="M${bp.slice(2,N-4).map(q=>f(q[0])+' '+f(q[1])).join('L')}" fill="none" stroke="#ff7fb2" stroke-width=".7" opacity=".7"/>
   ${tw}${leaves}${bl}${pet}</svg>`}
 
-export const ART={ink,royal,soul,bolt,heritage,manga,thorn,rage,frost,sakura};
+
+/* 11-13) هالة المحاربين (موسم الهالة): حلقة طاقة + ألسنة هالة بتتراقص + شرر بيطلع. نفس الدالة بـ3 باليتات */
+function aura(id,c0,c1,c2,seed){_s=seed;let fl='',sp='';const N=22;
+  for(let k=0;k<N;k++){const a=k/N*Math.PI*2+rnd()*.08,h=14+rnd()*16+(k%4===0?9:0),w=.17+rnd()*.07,b1=P(a-w,55),b2=P(a+w,55),t=P(a+(rnd()-.5)*.25,55+h),m1=P(a-w*.5,55+h*.55),m2=P(a+w*.5,55+h*.5);
+    fl+=`<path class="fa-fl fa-fl${k%3}" d="M${f(b1[0])} ${f(b1[1])}Q${f(m1[0])} ${f(m1[1])} ${f(t[0])} ${f(t[1])}Q${f(m2[0])} ${f(m2[1])} ${f(b2[0])} ${f(b2[1])}Z" fill="url(#fa${id})"/>`}
+  for(let k=0;k<9;k++){const a=-2.6+k*.62+rnd()*.2,q=P(a,64+rnd()*8);sp+=`<circle class="fa-sp fa-sp${k%3}" cx="${f(q[0])}" cy="${f(q[1])}" r="${f(.9+rnd()*1.2)}" fill="${c0}"/>`}
+  const st=P(-.8,70),st2=P(2.4,68);
+  return `<svg class="frart fa-au" viewBox="-22 -22 144 144" style="filter:drop-shadow(0 0 6px ${c1}cc)"><defs><radialGradient id="fa${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c0}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="${c2}" stop-opacity=".25"/></radialGradient>
+  <linearGradient id="fr${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <g class="fa-spin2">${fl}</g>
+  <circle cx="50" cy="50" r="54.5" fill="none" stroke="#0a0c1f" stroke-width="8"/><circle cx="50" cy="50" r="54.5" fill="none" stroke="url(#fr${id})" stroke-width="5.2"/><circle cx="50" cy="50" r="58.4" fill="none" stroke="${c0}" stroke-width=".9" opacity=".8"/>
+  ${sp}
+  <g transform="translate(${f(st[0])} ${f(st[1])})"><g class="fa-tw"><path d="${star(0,0,11,2.6,4,-.6)}" fill="${c0}" stroke="${c2}" stroke-width=".8"/></g></g>
+  <g transform="translate(${f(st2[0])} ${f(st2[1])})"><g class="fa-tw2"><path d="${star(0,0,7,1.8,4,-.6)}" fill="${c0}"/></g></g></svg>`}
+const auraG=()=>aura('G','#fff6b0','#ffb400','#ff6a00',101),auraB=()=>aura('B','#e4fbff','#34c8ff','#2f4bff',103),auraR=()=>aura('R','#ffd0c8','#ff3b4a','#8a0010',107);
+export const ART={ink,royal,soul,bolt,heritage,manga,thorn,rage,frost,sakura,auraG,auraB,auraR};
 export const artCache={};
 export const artSvg=k=>ART[k]?(artCache[k]||(artCache[k]=ART[k]())):'';

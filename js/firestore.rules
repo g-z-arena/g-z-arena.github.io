@@ -369,7 +369,7 @@ service cloud.firestore {
 
     // إعدادات الموقع (قايمة الأفاتارات): الكل يقرأ، الأدمن بس يكتب
     match /config/{doc} {
-      allow read: if signed() || doc == 'landing'; // إحصائيات الصفحة الرئيسية للزوّار
+      allow read: if signed() || doc == 'landing' || doc == 'season'; // إحصائيات الرئيسية + حالة الموسم للزوّار
       allow write: if isAdmin();
     }
 
