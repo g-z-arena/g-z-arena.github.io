@@ -1,0 +1,92 @@
+diff --git a/README.md b/README.md
+index eac4c41..ddd0954 100644
+--- a/README.md
++++ b/README.md
+@@ -161,6 +161,26 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
+ <sub>A story-driven mystery: a narrator (a player or the automatic system) reads the case file, every player gets a secret character card (one is the culprit), then each round reveals a new clue, players defend themselves around a circular table and vote someone out. 8 full cases (hotel, museum, yacht, archive file, will, lab, theatre, corporate fraud) each with its own banner in <code>assets/detective/cases/</code> with 10 clues each. Case data lives in <code>assets/detective/cases.json</code>.</sub>
+ </td>
+ </tr>
++<tr>
++<td width="50%" valign="top" align="center">
++<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/run.webp" alt="Shadow Escape" width="100%"><br>
++<b>🏃 Shadow Escape (هروب الظل)</b> · <sub>Solo</sub><br>
++<sub>Side-scrolling parkour across 6 levels — auto-run, jump, slide, wall-run and ledge grab while a security squad chases you.</sub>
++</td>
++<td width="50%" valign="top" align="center">
++<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/race.webp" alt="Street Race" width="100%"><br>
++<b>🏎️ Street Race</b> · <sub>Solo</sub><br>
++<sub>Dodge traffic across 3 lanes, grab nitro and see how far you can drive.</sub>
++</td>
++</tr>
++<tr>
++<td width="50%" valign="top" align="center">
++<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/slice.webp" alt="Fruit Slice" width="100%"><br>
++<b>🍉 Fruit Slice</b> · <sub>Solo</sub><br>
++<sub>Swipe to slice the fruit, dodge the bombs and chase a high score.</sub>
++</td>
++<td width="50%"></td>
++</tr>
+ </table>
+ 
+ ---
+@@ -204,6 +224,7 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
+ - **Automatic notifications** (`worker/gz-push.js`): with a Cron Trigger (`* * * * *`) the Worker schedules Cairo-time campaigns — new daily quests, evening reminder, weekly-challenge start (Sat) / last day (Fri), optional weekend invite (Thu) — respecting quiet hours and a max of 2 automatic notifications per day, and sends them in batches (set `BATCH_SIZE` on a paid plan). Toggles and hours are managed from **Admin → Notifications**.
+   - Event-driven automatic notifications (toggle in Admin → Notifications): **new shop items** (adds are batched; one push after 10 quiet minutes, max 2/day), **overtaken in the top 5** (the client reports the overtake, the Worker re-verifies against Firestore `users` by XP and rate-limits to once per 6 h per player), **event starts in 1 hour** (cron queries `events.date`, once per event). Friend room invites already notify via the existing `invite` push.
+ - **Zen — the site assistant** (`js/zen.js`): a floating two-colour (purple + yellow) bot icon (drawn in SVG) on the right edge, level with the back-to-top arrow, opens a chat with *Zen*, GZ Arena's mascot. It starts with suggested questions and answers about the games, XP/GZ, shop, rooms, the app and the site owner from a built-in Arabic knowledge base, with fuzzy matching for free-typed questions. Hidden inside games/rooms. An optional AI endpoint can be plugged in later via `initZen({ai:url})` for questions outside the knowledge base.
++- **Seasons** (`js/season.js`): time-limited, site-wide themes with exclusive shop items, a countdown and an admin start/stop switch — see *Recent updates*.
+ - Bottom navigation on mobile with consistent icons and a per-icon animation (respects *reduced motion*).
+ - The admin link lives in the admin's own profile page instead of the public header.
+ - Profile page uses collapsible sections (titles, recent matches, achievements, edit profile), a friends avatar grid and a larger avatar picker, on both the website and the app.
+@@ -311,22 +332,34 @@ g-z-arena.github.io/
+ ├── sw.js                 # service worker (caches avatars, logo, game banners, impostor assets)
+ ├── 404.html              # SPA redirect for GitHub Pages
+ ├── robots.txt · sitemap.xml
+-├── Logo.png
++├── Logo.png · favicon.* · apple-touch-icon.png
++├── capacitor.config.json · package.json   # Android app (Capacitor) configuration
+ │
+ ├── js/
+ │   ├── icons.js          # in-code SVG icon set (auto-replaces <span class="ms">name</span>)
+ │   ├── daily.js          # daily quests + weekly challenge logic
++│   ├── season.js         # time-limited seasons: theme, embers FX, countdown, exclusive items
++│   ├── onboarding.js     # 5-step animated tour for new players
+ │   ├── zen.js            # Zen assistant (floating icon, chat UI, knowledge base)
+ │   ├── frames-art.js     # premium anime/action avatar frames (SVG generated in code)
+ │   ├── firestore.rules   # Firestore Security Rules (publish in Firebase Console)
+ │   └── games/            # guess, spy, memory, who, quiz, snake, g2048, xo, space, flap, race, slice, run, reaction, typing, zero, impostor, detective
+ │
+-└── assets/
+-    ├── banners/          # one banner per game (webp)
+-    ├── impostor/         # mansion map + ship/ (spaceship map, built by tools/gen_ship.py) + bunker/ (underground base, built by tools/gen_bunker.py), bots, data and sfx/ sound effects for The Best Impostor
+-    ├── avatars/
+-    ├── gz-coin.png       # GZ currency icon
+-    └── og-image.jpg      # social-sharing preview
++├── assets/
++│   ├── banners/          # one banner per game (webp)
++│   ├── impostor/         # mansion map + ship/ (spaceship map, built by tools/gen_ship.py) + bunker/ (underground base, built by tools/gen_bunker.py), bots, data and sfx/ sound effects for The Best Impostor
++│   ├── detective/        # cases.json — case files for The Detective
++│   ├── games/            # sprites used by solo games (fruits.png for Fruit Slice)
++│   ├── avatars/
++│   ├── gz-coin.png       # GZ currency icon
++│   └── og-image.jpg      # social-sharing preview
++│
++├── app/                  # Android app: build script, native bridge, push, local-network (LAN) mode
++├── worker/gz-push.js     # push-notification Worker (scheduled campaigns + event-driven pushes)
++├── tools/                # asset generators (banners, maps, avatars) and one-off patch scripts
++├── resources/            # app icon and splash source images
++├── patches/              # .patch files applied by the "Apply patch" workflow
++└── .github/workflows/    # android.yml, apply-patch.yml, apply-push-patch.yml
+ ```
+ 
+ The core of the frontend lives in `index.html`; each game is a lazy-loaded module under `js/games/` that plugs into the room system through a small `install(ctx)` contract.
+@@ -399,6 +432,10 @@ resources/ic_stat_icon.png    # Android notification small icon
+ .github/workflows/android.yml # automated APK build and GitHub Release publishing
+ ```
+ 
++### Applying patch files from GitHub
++
++The **Apply patch** workflow (`.github/workflows/apply-patch.yml`) applies a `.patch` file stored in the repository and commits the result to `main`, so no local git commands are needed: upload the file to `patches/`, open **Actions → Apply patch → Run workflow**, and keep or change the patch path (default `patches/gz-arena-updates.patch`). The patch file is deleted after it is applied. `apply-push-patch.yml` is an older one-off workflow that runs the scripts in `tools/apply-*-patch.mjs`.
++
+ > Add `localhost` to Firebase Authentication → Settings → Authorized domains (the app runs on `https://localhost`) and ensure the Firebase Web API key restrictions allow the app's localhost origin.
+ 
+ ---
