@@ -274,6 +274,23 @@ main:has(#rzb)+.gzf{display:none}
 .gc.play:hover .gi{transform:rotate(-6deg) scale(1.07);box-shadow:0 12px 26px #0007,0 0 22px #8b3dffaa}
 .gc.play .go{margin-top:auto}
 .gc.play .go-gap{flex:1;min-height:8px}
+.lst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.lst>div{position:relative;overflow:hidden;text-align:center;padding:16px 8px 12px;border-radius:20px;border:1px solid #ffffff1c;background:linear-gradient(160deg,#1b1f5a88,#0b0f33cc);box-shadow:0 8px 26px #0006}
+.lst>div::before{content:'';position:absolute;inset:-40% -20% auto;height:80%;background:radial-gradient(closest-side,#8b3dff44,transparent);pointer-events:none}
+.lst>div:nth-child(2)::before{background:radial-gradient(closest-side,#ffd24a33,transparent)}.lst>div:nth-child(3)::before{background:radial-gradient(closest-side,#2f7bff44,transparent)}
+.lsi{display:block;font-size:26px;margin-bottom:2px;filter:drop-shadow(0 4px 10px #8b3dff88)}
+.lst b{display:block;font:800 clamp(26px,7vw,40px)/1.1 Changa;background:linear-gradient(180deg,#fff,#ffd24a);-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;font-variant-numeric:tabular-nums}
+.lst em{font-style:normal;opacity:.9}.lst u{text-decoration:none}
+.lst small{display:block;color:var(--mut);font:700 clamp(11px,3vw,13px) Cairo;margin-top:4px}
+.lmq{overflow:hidden;margin:12px -4px 4px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);direction:ltr}
+.lmq>div{display:flex;gap:10px;width:max-content;animation:lmq 38s linear infinite}.lmq:hover>div{animation-play-state:paused}
+.lmq span{flex:none;padding:7px 14px;border-radius:99px;border:1px solid #ffffff1a;background:#ffffff0a;font:700 13px Cairo;color:#dfe5ff;white-space:nowrap}
+@keyframes lmq{to{transform:translateX(-50%)}}
+.lstp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s}
+.lstp>div{position:relative;padding:18px 16px 16px;border-radius:18px;background:#ffffff08;border:1px solid var(--line);text-align:center}
+.lstp i{position:absolute;top:10px;inset-inline-start:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Changa;font-style:normal;background:linear-gradient(135deg,#2f7bff,#8b3dff);color:#fff}
+.lstp span{font-size:34px;display:block;margin-bottom:4px}.lstp b{display:block;font:800 16px Changa}.lstp p{color:var(--mut);font-size:13px;margin-top:4px;line-height:1.7}
+@media(prefers-reduced-motion:reduce){.lmq>div{animation:none}}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .feat div{padding:18px;border-radius:18px;background:#ffffff08;border:1px solid var(--line)}
 .feat i{font-style:normal;font-size:32px;display:block;margin-bottom:6px}
@@ -1798,16 +1815,33 @@ function gameCards(guest,type){
 }
 const bannerImg=(lazy=false)=>`<img class="hb" src="assets/Banner2.webp" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="this.onerror=null;this.src='assets/Banner2.png'">`;
 const SPK=['18%|22%|0s','49%|14%|1.2s','60%|26%|2.1s','38%|30%|.6s','82%|34%|1.8s','10%|50%|2.6s','90%|16%|.9s'].map(x=>{const [px,py,d]=x.split('|');return `<i style="--x:${px};--y:${py};--d:${d}"></i>`}).join('');
+/* إحصائيات الصفحة الرئيسية للزوّار (بيعدّلها الأدمن من تبويب الإحصائيات) */
+const LN_DEF={hours:1000,rooms:500,games:8};let LNS=null;
+const LN_ITEMS=[['hours','⏱️','ساعة لعب'],['rooms','🏠','غرف اتفتحت'],['games','🆕','ألعاب جديدة']];
+const lnNum=n=>{n=Math.max(0,Math.floor(+n||0));return n>=1e6?+(n/1e6).toFixed(1)+'M':n>=1e4?+(n/1e3).toFixed(1)+'K':String(n)};
+function lnStatsHTML(o){return LN_ITEMS.map(([k,ic,t])=>`<div><span class="lsi">${ic}</span><b><em>+</em><u data-lc="${Math.max(0,Math.floor(+o[k]||0))}">0</u></b><small>${t}</small></div>`).join('')}
+function lnCount(){const el=document.getElementById('lst');if(!el)return;
+  const run=()=>el.querySelectorAll('[data-lc]').forEach((u,i)=>{const n=+u.dataset.lc||0;if(matchMedia('(prefers-reduced-motion:reduce)').matches||n<2){u.textContent=n>=1e4?lnNum(n):n.toLocaleString('en');return}
+    const D=Math.min(2200,1100+Math.sqrt(n)*18),t0=performance.now()+i*160;
+    const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=Math.round(n*(1-Math.pow(1-k,4)));u.textContent=v>=1e4?lnNum(v):v.toLocaleString('en');if(k<1)requestAnimationFrame(f);else u.textContent=n>=1e4?lnNum(n):n.toLocaleString('en')};requestAnimationFrame(f)});
+  if(!('IntersectionObserver' in window)){run();return}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run()}},{threshold:.35});io.observe(el)}
+async function lnLoad(){if(LNS)return;try{const d=await getDoc(doc(db,'config','landing'));LNS=Object.assign({},LN_DEF,d.exists()?d.data():{})}catch{LNS=Object.assign({},LN_DEF)}
+  const el=document.getElementById('lst');if(el&&(LNS.hours!==LN_DEF.hours||LNS.rooms!==LN_DEF.rooms||LNS.games!==LN_DEF.games)){el.innerHTML=lnStatsHTML(LNS);lnCount()}}
 function viewLanding(){
   view().innerHTML=`<section class="hx g"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
   <div class="hc c"><span class="hpill">🎮 ساحة الألعاب الجماعية</span><h1>GZ ARENA</h1>
   <p class="lead">أرينا الأصحاب… ألعاب جماعية مباشرة، تحديات، بطولات ولوحة متصدرين. سجّل وادخل الغرفة مع شلتك.</p>
   <div class="cta"><button class="btn lg gold shine" data-a="authopen" data-v="reg">🎮 ابدأ اللعب — حساب جديد</button><button class="btn lg ghost" data-a="authopen" data-v="login">عندي حساب</button></div></div></section>
+  <div class="lst" id="lst">${lnStatsHTML(LNS||LN_DEF)}</div>
+  <div class="lmq" aria-hidden="true"><div>${[0,1].map(()=>Object.keys(GN).slice(0,14).map(k=>`<span>${GI[k]||'🎮'} ${esc(GN[k])}</span>`).join('')).join('')}</div></div>
   <div class="sec"><h2>🎮 الألعاب</h2></div><div class="gg">${gameCards(true)}</div>
+  <div class="sec"><h2>🚀 ابدأ في 3 خطوات</h2></div>
+  <div class="lstp"><div><i>1</i><span>📝</span><b>سجّل حسابك</b><p>اسم وإيميل وخلاص — ثواني</p></div><div><i>2</i><span>🏠</span><b>ادخل أو افتح غرفة</b><p>كود الغرفة وصحابك يدخلوا معاك</p></div><div><i>3</i><span>🏆</span><b>العب واكسب</b><p>XP وعملات ومتجر ومتصدرين</p></div></div>
   <div class="sec"><h2>✨ ليه GZ Arena؟</h2></div>
   <div class="feat"><div><i>⚡</i><b>لعب مباشر</b><p>غرف بكود وبتلعبوا مع بعض في نفس اللحظة</p></div><div><i>🏅</i><b>لوحة المتصدرين</b><p>نافس صحابك على الصدارة في كل لعبة</p></div><div><i>🏆</i><b>بطولات وفعاليات</b><p>تحديات وبطولات بتتعلن بشكل دوري</p></div><div><i>🎖️</i><b>مستويات وشارات</b><p>كل لعبة بتزود XP وبتفتح إنجازات</p></div></div>
   <div class="cbanner">${bannerImg(true)}<h3>جاهز تدخل الأرينا؟</h3><p>الألعاب مفتوحة للأعضاء بس — التسجيل ثواني</p><button class="btn gold shine" data-a="authopen" data-v="reg">إنشاء حساب</button></div>`;
-  uiFx();
+  uiFx();lnCount();lnLoad();
 }
 
 /* ===== مهام اليوم + تحدي الأسبوع + الأخبار (الرئيسية) ===== */
@@ -2766,8 +2800,15 @@ async function adminStats(box){
   <div class="card"><b>🛍️ المتجر والاقتصاد</b><div class="skg">${kp(tot&&tot.xp,'⭐ إجمالي XP عند اللاعبين')}${kp(tot&&tot.sp,'💸 إجمالي XP اللي اتبدّل')}${kp(tot&&tot.gz,'🪙 إجمالي GZ اتصدّر')}${kp(tot&&tot.gs,'🛒 إجمالي GZ اتصرف')}</div><div class="muted">${tot&&tot.xp?'اللاعبين صرفوا '+Math.round(tot.sp/tot.xp*100)+'% من كل XP اتكسب':''}</div>
   ${sell.map((x,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span>${shMini(x)}<div class="g"><b>${esc(x.name)}</b><div class="muted">اتباع ${nf(x.sold)} مرة • ~${nf((+x.sold)*iPrice(x))} GZ</div></div></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه مفيش مبيعات</p>'}</div>
   <div class="card"><b>⭐ أعلى 5 لاعبين في XP</b>${top.map((u,i)=>`<div class="item"><span style="font-size:22px">${['🥇','🥈','🥉'][i]||i+1}</span><span class="fav">${AVH(u.avatar,u.eq&&u.eq.frame)}</span><div class="g"><b>${NM(u.name,u)}${VF(u)}</b><div class="muted">Lv ${lvl(u.xp)} • ${nf(u.xp)} XP • ${nf(u.played||0)} لعبة</div></div></div>`).join('')}</div>`;
-  await adminAppDl(box);
+  await adminAppDl(box);await adminLanding(box);
 }
+async function adminLanding(box){let o=Object.assign({},LN_DEF);try{const d=await getDoc(doc(db,'config','landing'));if(d.exists())o=Object.assign(o,d.data())}catch{}
+  const d=document.createElement('div');d.className='card';d.style.marginTop='14px';
+  d.innerHTML=`<b>🌐 إحصائيات الصفحة الرئيسية (للزوّار)</b><p class="muted" style="margin:4px 0 8px">الأرقام اللي بتظهر بعلامة + وبعدّاد متحرك قبل تسجيل الدخول.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${LN_ITEMS.map(([k,ic,t])=>`<label class="muted" style="flex:1;min-width:120px">${ic} ${t}<input type="number" min="0" max="9999999" id="ln_${k}" value="${+o[k]||0}" inputmode="numeric"></label>`).join('')}</div>
+  <button class="btn gold" data-a="lnsave" style="margin-top:8px">حفظ</button>`;box.append(d)}
+ACT.lnsave=async()=>{if(!needAdmin())return;const o={};for(const [k] of LN_ITEMS){const n=Math.floor(+document.getElementById('ln_'+k)?.value);if(!(n>=0)||n>9999999)return toast('اكتب أرقام صحيحة','bad');o[k]=n}
+  try{await setDoc(doc(db,'config','landing'),o);LNS=Object.assign({},LN_DEF,o);toast('اتحفظ ✅','ok')}catch(e){console.error(e);toast('مقدرتش أحفظ','bad')}};
 /* عدد تحميلات التطبيق (من عدّاد GitHub Releases — كل ضغطة على الزر بتنزّل الملف وبتتحسب) */
 async function adminAppDl(box){
   if(!box||!S.admin||AT!=="st")return;

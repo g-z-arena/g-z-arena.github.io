@@ -452,6 +452,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 
 ## 🆕 Recent updates
 
+- **Landing page (logged-out)**: stats strip (+1000 play hours, +500 rooms opened, +8 new games) with a smooth count-up when it scrolls into view, a scrolling games ticker, and a 3-step "how to start" section. The three numbers are editable from Admin → Stats (🌐 card) and stored in `config/landing` (publicly readable per `js/firestore.rules`).
 - **Permissions (Android)**: asked once, on the first launch (notifications, then the install-from-this-source permission for in-app updates). If the player refuses, they're only asked again when the feature needs it (daily reminder → notifications, update → install permission).
 - **Room chat**: redesigned (gradient header with player/message count, grouped bubbles, host crown, quick-reply chips, jump-to-latest button with new-message count, character counter, better empty state).
 - **Impostor**: third map 🕳️ Underground Bunker (`tools/gen_bunker.py`, 11 rooms, 22 tasks); mini-games made easier (e.g. the dial now has ➖/➕ buttons and finishes on the target); redesigned meeting screen (countdown ring, phase banner, vote progress, player cards) and result screen (ejection animation, vote tally with voter avatars).
