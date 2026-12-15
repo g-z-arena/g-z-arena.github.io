@@ -5,7 +5,7 @@ on:
     inputs:
       patch:
         description: "مسار ملف الباتش داخل الريبو"
-        default: "patches/gz-arena-updates.patch"
+        default: "patches/readme-update.patch"
         required: true
 
 permissions:
