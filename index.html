@@ -458,22 +458,37 @@ body.ac-copy .nocopy{-webkit-user-select:text;user-select:text;-webkit-touch-cal
 .chf{position:fixed;z-index:40;inset-inline-start:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(135deg,#2f7bff,#8b3dff);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px #0009,0 0 18px #8b3dff88;animation:chin .25s ease both}
 .chf .ms{font-size:26px}
 .chf b{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font:800 12px Changa;display:grid;place-items:center;border:2px solid var(--bg)}
-.chp{position:fixed;z-index:41;inset-inline:10px;bottom:calc(76px + env(safe-area-inset-bottom));height:min(58vh,440px);display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--line);background:#0a0f2afa;backdrop-filter:blur(14px);box-shadow:0 14px 40px #000a;overflow:hidden;animation:chin .2s ease both}
-.chh{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);font:800 15px Changa}
-.chh button{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px}
-.chl{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
-.cm{display:flex;gap:8px;align-items:flex-end;max-width:86%;align-self:flex-start}
-.cm.me{align-self:flex-end}
-.cav{font-size:22px;line-height:1;flex:none}.cav .aimg{width:30px;height:30px;vertical-align:top}
-.cb{padding:7px 11px;border-radius:14px;background:#1a2260;font-size:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
-.cm.me .cb{background:linear-gradient(135deg,#2f7bff,#6a3dff)}
-.cn{font:700 11px Cairo;color:var(--gold);margin:0 4px 2px}
-.ct{font-size:10px;color:var(--mut);margin:2px 4px 0}
-.chi{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
-.chi input{flex:1;margin:0;font-size:16px}
+.chp{position:fixed;z-index:41;inset-inline:10px;bottom:calc(76px + env(safe-area-inset-bottom));height:min(62vh,470px);height:min(62dvh,470px);display:flex;flex-direction:column;border-radius:22px;border:1px solid #3b4aa855;background:linear-gradient(180deg,#0e1440f5,#080c26fa);backdrop-filter:blur(16px);box-shadow:0 18px 50px #000b,0 0 0 1px #ffffff0a inset,0 0 30px #6a3dff33;overflow:hidden;animation:chin .22s ease both;position:fixed}
+.chp::before{content:'';position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,#2f7bff,#8b3dff,#ffd24a);z-index:2}
+.chh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px 12px;border-bottom:1px solid #ffffff12;background:linear-gradient(180deg,#ffffff08,transparent)}
+.chx{display:flex;align-items:center;gap:10px;min-width:0}.chx b{display:block;font:800 15px Changa}.chx small{display:block;color:var(--mut);font:600 11px Cairo}
+.chic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#2f7bff,#8b3dff);box-shadow:0 4px 14px #8b3dff66;flex:none}.chic .ms{font-size:19px;color:#fff}
+.chh button{background:#ffffff10;border:0;color:var(--mut);cursor:pointer;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;transition:.15s}.chh button:hover{background:#ffffff22;color:#fff}.chh button .ms{font-size:19px}
+.chl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain;scroll-behavior:auto}
+.cm{display:flex;gap:7px;align-items:flex-end;max-width:88%;align-self:flex-start;margin-top:7px;animation:cmin .2s ease both}
+.cm.sm{margin-top:0}.cm.me{align-self:flex-end}
+@keyframes cmin{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.cw{min-width:0;display:flex;flex-direction:column}.cm.me .cw{align-items:flex-end}
+.cav{font-size:22px;line-height:1;flex:none;width:30px;min-height:1px}.cav .aimg{width:30px;height:30px;vertical-align:top}
+.cb{padding:7px 12px;border-radius:16px 16px 16px 5px;background:#1b2468;border:1px solid #ffffff10;font-size:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap;box-shadow:0 2px 8px #0004}
+.cm.sm .cb{border-radius:16px 16px 16px 5px}.cm:not(.sm) .cb{border-top-left-radius:16px}
+.cm.me .cb{background:linear-gradient(135deg,#2f7bff,#6a3dff);border-color:#ffffff22;border-radius:16px 16px 5px 16px}
+.cn{font:700 11px Cairo;color:var(--gold);margin:0 6px 2px}.chh2{font-style:normal}
+.ct{font-size:10px;color:var(--mut);margin:2px 6px 0;opacity:.8}
+.che{margin:auto;text-align:center;display:grid;gap:4px;color:var(--mut)}.che span{font-size:38px;filter:drop-shadow(0 4px 12px #8b3dff88)}.che b{color:#fff;font:800 15px Changa}.che small{font-size:12px}
+.chj{position:absolute;inset-inline-end:12px;bottom:112px;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#2f2f8f;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px #0008;animation:chin .15s both;z-index:3}.chj[hidden]{display:none}
+.chj b{position:absolute;top:-7px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:99px;background:var(--bad);font:800 11px Changa;display:grid;place-items:center;padding:0 4px}.chj b:empty{display:none}
+.chq{display:flex;gap:6px;padding:6px 10px 2px;overflow-x:auto;scrollbar-width:none;flex:none}.chq::-webkit-scrollbar{display:none}
+.chq button{flex:none;border:1px solid #ffffff1c;background:#ffffff0d;color:#e8ecff;border-radius:99px;padding:5px 12px;font:700 13px Cairo;cursor:pointer;transition:.15s;white-space:nowrap}.chq button:active{transform:scale(.93);background:#6a3dff55}
+.chi{display:flex;gap:6px;padding:8px 10px 10px;align-items:center;position:relative}
+.chi input{flex:1;margin:0;font-size:16px;border-radius:99px;padding-inline:14px}
+.chc{position:absolute;inset-inline-end:62px;font:700 11px Changa;color:var(--mut);font-style:normal;pointer-events:none}.chc.w{color:var(--bad)}
+.chsb{width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;opacity:.55;transition:.2s;background:linear-gradient(135deg,#2f7bff,#8b3dff)}.chsb.on{opacity:1;box-shadow:0 4px 16px #8b3dffaa}.chsb:active{transform:scale(.9)}
+.chsb .ms{font-size:20px}[dir=rtl] .chsb .ms{transform:scaleX(-1)}
 @keyframes chin{from{opacity:0;transform:translateY(10px)}}
-@media(min-width:760px){.chf{bottom:20px;inset-inline-start:20px}.chp{inset-inline:auto;inset-inline-start:20px;bottom:20px;width:340px;height:450px}}
-@media(prefers-reduced-motion:reduce){.chf,.chp{animation:none}}
+@media(min-width:760px){.chf{bottom:20px;inset-inline-start:20px}.chp{inset-inline:auto;inset-inline-start:20px;bottom:20px;width:360px;height:490px}}
+@media(max-height:520px){.chp{height:calc(100dvh - 90px);bottom:70px}.chq{display:none}}
+@media(prefers-reduced-motion:reduce){.chf,.chp,.cm,.chj{animation:none}}
 .modal .am{width:min(420px,100%);max-height:88vh;overflow:auto;position:relative;text-align:start}
 .am h3{margin:0 0 6px}
 .am .avt{margin:14px 0 6px}
@@ -1520,6 +1535,7 @@ const unNorm=s=>String(s||'').trim().replace(/^@+/,'').toLowerCase();
 const unErr=u=>UN_RE.test(u)?'':'اليوزرنيم من 3 لـ 16 حرف إنجليزي صغير أو أرقام أو _ بس';
 const unTaken=async u=>(await getDoc(doc(db,'usernames',u))).exists();
 /* بيحوّل اللي بيتكتب في خانة اليوزرنيم لحروف صغيرة وبيشيل أي حرف مش مسموح */
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='chl')chatJump()},true);
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.aInput==='unfmt'){const v=t.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==t.value)t.value=v}});
 ACT.register=async()=>{const n=$('#nm').value.trim();if(n.length<2)return toast('اكتب اسمك','bad');
   const un=unNorm($('#un').value);if(!un)return toast('اكتب اليوزرنيم — إجباري','bad');const ue=unErr(un);if(ue)return toast(ue,'bad');
@@ -2023,6 +2039,7 @@ const rsPanel=(r,inner)=>`<div class="rs-panel"><div class="rs-hd"><span>⚙️ 
 ACT.setopt=el=>upd({[`opts.${el.dataset.k}`]:el.dataset.v});
 
 /* ---------- شات الغرفة ---------- */
+const CHQ=['👍','😂','🔥','GG','جاهز؟','استنوني ⏳','يلا بينا!'];
 const CHAT={rid:null,on:null,unsub:null,msgs:[],open:false,unread:0,ready:false,last:0};
 const chatOn=r=>opt(r,'chat','on')!=='off';
 function chatStop(){if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}Object.assign(CHAT,{rid:null,on:null,msgs:[],unread:0,ready:false});const e=document.getElementById('chat');if(e)e.remove()}
@@ -2037,27 +2054,34 @@ function chatSync(r){
       const arr=sn.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).reverse();
       const fresh=CHAT.ready?arr.filter(m=>m.u!==me()&&!CHAT.msgs.some(o=>o.id===m.id)):[];
       CHAT.msgs=arr;CHAT.ready=true;
-      if(fresh.length&&!CHAT.open){CHAT.unread+=fresh.length;if(SFX_ON)sfx('pop')}
+      CHAT.fr=fresh.length;if(fresh.length&&!CHAT.open){CHAT.unread+=fresh.length;if(SFX_ON)sfx('pop')}
       chatDraw();
     },e=>console.error('chat',e));
   }
   if(!document.getElementById('chat')||(CHAT.open?!document.querySelector('#chat .chp'):!document.querySelector('#chat .chf')))chatShell();chatLock();
 }
-function chatLock(){const i=document.getElementById('chm');if(!i)return;const cc=CR&&G[CR.game]&&G[CR.game].canChat,ok=!cc||cc(CR),b=i.nextElementSibling;
-  i.disabled=!ok;if(b&&b.tagName==='BUTTON')b.disabled=!ok;i.placeholder=ok?'اكتب رسالة…':'👻 الشبح مش بيقدر يكتب في الشات'}
+function chatJump(){const l=document.getElementById('chl'),b=document.getElementById('chj');if(!l||!b)return;const far=l.scrollHeight-l.scrollTop-l.clientHeight>140;b.hidden=!far;if(!far)CHAT.nw=0;const n=b.querySelector('b');if(n)n.textContent=CHAT.nw?(CHAT.nw>9?'9+':CHAT.nw):''}
+ACT.chjump=()=>{const l=document.getElementById('chl');if(l){l.scrollTo({top:l.scrollHeight,behavior:'smooth'});CHAT.nw=0}};
+ACT.chquick=el=>{const i=document.getElementById('chm');if(!i||i.disabled)return;i.value=el.dataset.t;ACT.chsend()};
+ACT.chcnt=()=>{const i=document.getElementById('chm'),c=document.getElementById('chc'),b=document.getElementById('chsb');if(!i)return;const n=i.value.length;if(c){c.textContent=n>140?(200-n):'';c.classList.toggle('w',n>180)}if(b)b.classList.toggle('on',n>0)};
+function chatLock(){const i=document.getElementById('chm');if(!i)return;const cc=CR&&G[CR.game]&&G[CR.game].canChat,ok=!cc||cc(CR),b=document.getElementById('chsb');
+  i.disabled=!ok;if(b)b.disabled=!ok;document.querySelectorAll('#chq button').forEach(x=>x.disabled=!ok);i.placeholder=ok?'اكتب رسالة…':'👻 الشبح مش بيقدر يكتب في الشات'}
 function chatShell(){
   let c=document.getElementById('chat');if(!c){c=document.createElement('div');c.id='chat';document.body.append(c)}
   if(!CHAT.open){c.innerHTML=`<button class="chf" data-a="chtoggle" aria-label="فتح الشات"><span class="ms">chat</span>${CHAT.unread?`<b>${CHAT.unread>9?'9+':CHAT.unread}</b>`:''}</button>`;return}
-  if(!c.querySelector('.chp'))c.innerHTML=`<div class="chp"><div class="chh"><span>💬 شات الغرفة</span><button data-a="chtoggle" aria-label="قفل الشات">✕</button></div><div class="chl" id="chl"></div><div class="chi"><input id="chm" placeholder="اكتب رسالة…" maxlength="200" autocomplete="off" data-enter="chsend"><button class="btn sm" data-a="chsend" aria-label="إرسال"><span class="ms">send</span></button></div></div>`;
+  if(!c.querySelector('.chp'))c.innerHTML=`<div class="chp"><div class="chh"><div class="chx"><span class="chic"><span class="ms">forum</span></span><div><b>شات الغرفة</b><small id="chs"></small></div></div><button data-a="chtoggle" aria-label="قفل الشات"><span class="ms">close</span></button></div><div class="chl" id="chl"></div><button class="chj" id="chj" data-a="chjump" hidden aria-label="آخر الرسائل"><span class="ms">keyboard_arrow_down</span><b></b></button><div class="chq" id="chq">${CHQ.map(x=>`<button data-a="chquick" data-t="${x}">${x}</button>`).join('')}</div><div class="chi"><input id="chm" placeholder="اكتب رسالة…" maxlength="200" autocomplete="off" data-enter="chsend" data-in="chcnt"><i class="chc" id="chc"></i><button class="btn sm chsb" id="chsb" data-a="chsend" aria-label="إرسال"><span class="ms">send</span></button></div></div>`;
   chatDraw();
 }
 function chatDraw(){
   const l=document.getElementById('chl');
   if(!CHAT.open||!l){if(document.getElementById('chat'))chatShell();return}
   const near=l.scrollHeight-l.scrollTop-l.clientHeight<90,first=!l.dataset.n,lastMine=CHAT.msgs.length&&CHAT.msgs[CHAT.msgs.length-1].u===me();
-  l.innerHTML=CHAT.msgs.length?CHAT.msgs.map(m=>{const mine=m.u===me(),d=m.t&&m.t.toDate?m.t.toDate():null,tm=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-    return `<div class="cm ${mine?'me':''}">${mine?'':`<span class="cav">${AVH(m.a,m.f)}</span>`}<div>${mine?'':`<div class="cn">${esc(m.n)}</div>`}<div class="cb">${esc(m.x)}</div><div class="ct">${tm}</div></div></div>`}).join(''):'<p class="muted center" style="margin:auto">ابدأ الكلام مع الفريق 👋</p>';
-  l.dataset.n=1;if(near||first||lastMine)l.scrollTop=l.scrollHeight;chatLock();
+  let pv=null,pd='';const hid=CR&&CR.host;
+  l.innerHTML=CHAT.msgs.length?CHAT.msgs.map(m=>{const mine=m.u===me(),d=m.t&&m.t.toDate?m.t.toDate():null,tm=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'',dk=d?d.toDateString():'';
+    const same=pv&&pv.u===m.u&&dk===pd&&d&&pv._d&&(d-pv._d)<120000;m._d=d;pv=m;pd=dk;
+    return `<div class="cm ${mine?'me':''}${same?' sm':''}">${mine?'':`<span class="cav">${same?'':AVH(m.a,m.f)}</span>`}<div class="cw">${(mine||same)?'':`<div class="cn">${esc(m.n)}${m.u===hid?' <i class="chh2" title="الهوست">👑</i>':''}</div>`}<div class="cb">${esc(m.x)}</div>${tm?`<div class="ct">${tm}</div>`:''}</div></div>`}).join(''):'<div class="che"><span>💬</span><b>الشات فاضي</b><small>ابدأ الكلام مع الفريق أو دوس على رد سريع</small></div>';
+  const st=document.getElementById('chs');if(st&&CR){const n=CR.playerIds?CR.playerIds.filter(u=>CR.players[u]).length:0;st.textContent=n+' لاعبين • '+CHAT.msgs.length+' رسالة'}
+  l.dataset.n=1;if(near||first||lastMine){l.scrollTop=l.scrollHeight;CHAT.nw=0}else CHAT.nw=(CHAT.nw||0)+(CHAT.fr||0);CHAT.fr=0;chatJump();chatLock();
 }
 ACT.chtoggle=()=>{CHAT.open=!CHAT.open;try{localStorage.setItem('gz_chat_open',CHAT.open?'1':'0')}catch{}
   if(CHAT.open)CHAT.unread=0;const c=document.getElementById('chat');if(c)c.innerHTML='';chatShell();
@@ -2066,7 +2090,7 @@ ACT.chsend=async()=>{
   const i=document.getElementById('chm');if(!i||!CR||!chatOn(CR))return;
   {const cc=G[CR.game]&&G[CR.game].canChat;if(cc&&!cc(CR)){toast('👻 الشبح مش بيقدر يكتب في الشات','bad');return}}
   const x=i.value.replace(/\s+/g,' ').trim().slice(0,200),me_=CR.players[me()];if(!x||!me_)return;
-  const now=Date.now();if(now-CHAT.last<1200)return toast('براحة شوية 😅');CHAT.last=now;i.value='';
+  const now=Date.now();if(now-CHAT.last<1200)return toast('براحة شوية 😅');CHAT.last=now;i.value='';ACT.chcnt&&ACT.chcnt();
   const rid=CR.id;
   for(let n=0;n<5;n++){
     if(!CR||CR.id!==rid||!chatOn(CR))return;

@@ -41,8 +41,8 @@ export function initPush(GZN) {
         window.dispatchEvent(new CustomEvent('gz-open', {detail: u}));
       }
     });
-    let p = await PushNotifications.checkPermissions();
-    if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') p = await PushNotifications.requestPermissions();
+    /* مفيش طلب صلاحية هنا: الطلب بيحصل أول فتح بس (native.js)، ولو اللاعب رفض بنسجّل بس لو الإذن موجود */
+    const p = await PushNotifications.checkPermissions();
     if (p.receive === 'granted') await PushNotifications.register();
   };
 

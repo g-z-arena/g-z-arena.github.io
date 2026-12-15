@@ -452,6 +452,8 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 
 ## 🆕 Recent updates
 
+- **Permissions (Android)**: asked once, on the first launch (notifications, then the install-from-this-source permission for in-app updates). If the player refuses, they're only asked again when the feature needs it (daily reminder → notifications, update → install permission).
+- **Room chat**: redesigned (gradient header with player/message count, grouped bubbles, host crown, quick-reply chips, jump-to-latest button with new-message count, character counter, better empty state).
 - **Impostor**: third map 🕳️ Underground Bunker (`tools/gen_bunker.py`, 11 rooms, 22 tasks); mini-games made easier (e.g. the dial now has ➖/➕ buttons and finishes on the target); redesigned meeting screen (countdown ring, phase banner, vote progress, player cards) and result screen (ejection animation, vote tally with voter avatars).
 - **zen chat**: redesigned (avatar on replies, status dot, category grid, menu/restart buttons, faster replies). Free-text input is locked until the AI endpoint is wired (`initZen({ai})` re-enables it automatically); only the suggested questions work for now. Fixed the chat closing by itself on mobile after tapping a suggestion.
 - **Onboarding**: new players (account < 3 days old, no games/XP yet) get a 5-step animated tour (`js/onboarding.js`: welcome from zen, games coverflow, XP ring + coins, live frame showcase, daily quests/friends). Shown once per account (`localStorage gz_onb1_<uid>`), can be replayed by asking zen for a tour or opening `/?onb=1`; reduced-motion aware, swipe/keyboard navigation, tuned for short/landscape screens. Room lobbies now compact on short screens.

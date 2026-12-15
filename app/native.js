@@ -13,15 +13,28 @@ import {PushNotifications} from '@capacitor/push-notifications';
 const safe = f => { try { const r = f(); if (r && r.catch) r.catch(() => {}); } catch {} };
 let hidden = false;
 const hideSplash = () => { if (hidden) return; hidden = true; safe(() => SplashScreen.hide({ fadeOutDuration: 350 })); };
-/* الصلاحيات بتتطلب أول ما التطبيق يفتح (والسبلاتش لسه ظاهر) — مش بعد ما الصفحة تحمّل.
-   بنسأل بس عن اللي لسه ماتسألش عنه، فمفيش إزعاج في المرات الجاية. */
-const permsP = (async () => {
-  if (!Capacitor.isNativePlatform()) return;
+/* الصلاحيات بتتطلب مرة واحدة بس: أول فتح للتطبيق (والسبلاتش لسه ظاهر).
+   لو اللاعب رفض حاجة منها، مش بنسأل تاني من نفسنا — بتتطلب عند الحاجة بس
+   (التذكير اليومي بيطلب الإشعارات، والتحديث بيطلب إذن التثبيت). */
+const P_K = 'gz_perm1';
+const firstRun = (() => { try { return localStorage.getItem(P_K) === null; } catch { return false; } })();
+const askNotif = async () => {
   try {
     const p = await PushNotifications.checkPermissions();
-    if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') await PushNotifications.requestPermissions();
-  } catch {}
+    if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') return (await PushNotifications.requestPermissions()).receive === 'granted';
+    return p.receive === 'granted';
+  } catch { return false; }
+};
+const permsP = (async () => {
+  if (!Capacitor.isNativePlatform() || !firstRun) return;
+  try { localStorage.setItem(P_K, '1'); } catch {}
+  await askNotif();
 })();
+/* إذن التثبيت (للتحديث من جوّه التطبيق): أول فتح بس، بعد ما السبلاتش يختفي */
+const askInstallFirst = async () => {
+  if (!Capacitor.isNativePlatform() || !firstRun) return;
+  try { await permsP; if (!(await AppUpd.canInstall()).ok) await new Promise(r => setTimeout(r, 1500)).then(() => AppUpd.openSettings()); } catch {}
+};
 const withPerms = fn => () => Promise.race([permsP, new Promise(r => setTimeout(r, 25000))]).then(fn, fn);
 
 /* إعدادات التطبيق (بتتحفظ على الجهاز) */
@@ -36,6 +49,7 @@ async function scheduleReminder() {
     if (!cfg.rem) return true;
     const perm = await LocalNotifications.requestPermissions();
     if (perm.display !== 'granted') return false;
+    safe(() => PushNotifications.register()); /* الإذن اتمنح دلوقتي: سجّل الجهاز للإشعارات اللي كانت متوقفة */
     const [h, m] = String(cfg.remT || '20:00').split(':').map(n => +n || 0);
     await LocalNotifications.schedule({notifications: [{
       id: 7, title: 'GZ Arena', body: REM_MSGS[Math.floor(Math.random() * REM_MSGS.length)],
@@ -93,7 +107,8 @@ window.GZN = {
     if (Capacitor.isNativePlatform()) safe(() => (cfg.imm && inGame(p)) ? StatusBar.hide() : StatusBar.show());
   },
   Network, Share, App,
-  ready: withPerms(hideSplash),
+  ready: withPerms(() => { hideSplash(); askInstallFirst(); }),
+  askNotif,
   /* هزّات الأصوات: فوز/خسارة/ضغطة */
   sfxH(k) {
     if (!cfg.hap) return;
