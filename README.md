@@ -452,6 +452,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 
 ## 🆕 Recent updates
 
+- **Impostor**: third map 🕳️ Underground Bunker (`tools/gen_bunker.py`, 11 rooms, 22 tasks); mini-games made easier (e.g. the dial now has ➖/➕ buttons and finishes on the target); redesigned meeting screen (countdown ring, phase banner, vote progress, player cards) and result screen (ejection animation, vote tally with voter avatars).
 - **zen chat**: redesigned (avatar on replies, status dot, category grid, menu/restart buttons, faster replies). Free-text input is locked until the AI endpoint is wired (`initZen({ai})` re-enables it automatically); only the suggested questions work for now. Fixed the chat closing by itself on mobile after tapping a suggestion.
 - **Onboarding**: new players (account < 3 days old, no games/XP yet) get a 5-step animated tour (`js/onboarding.js`: welcome from zen, games coverflow, XP ring + coins, live frame showcase, daily quests/friends). Shown once per account (`localStorage gz_onb1_<uid>`), can be replayed by asking zen for a tour or opening `/?onb=1`; reduced-motion aware, swipe/keyboard navigation, tuned for short/landscape screens. Room lobbies now compact on short screens.
 - **Frames**: two new art frames, ❄️ Crystal Frost (5400 GZ) and 🌸 Glowing Sakura (5800 GZ), drawn in code in `js/frames-art.js`. Badges that sit on top of avatars (level diamond, podium rank, crown) now render above art frames instead of behind them, and art frames are no longer clipped inside list avatars.

@@ -95,6 +95,30 @@ html.imfs,html.imfs body,html.imfit,html.imfit body{overflow:hidden;overscroll-b
 .im .tg button.on{background:#12402f;border-color:#2ee59d}.im .tsw{display:flex;gap:8px;justify-content:center;margin:12px 0}.im .tsw button{width:52px;height:90px;font-size:14px}.im .tsw button.on{background:#2ee59d;color:#052;border-color:#fff}
 .im .hold{width:100%;padding:22px 0;font:800 20px Changa;border-radius:14px;border:2px solid #7a5cff;background:#1b1450;color:#fff;touch-action:none;position:relative;overflow:hidden}.im .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2ee59d66}.im .hold span{position:relative}
 .im .pg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;text-align:start}
+.im .cd.mv{max-width:540px;width:100%;max-height:100%;overflow:auto;position:relative;padding:10px 12px 12px;border:1px solid #4a3a8a;background:linear-gradient(180deg,#1a1245,#0b0822)}
+.im .mvl{position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(135deg,#e8203a 0 10px,#2a0a14 10px 20px);background-size:28px 4px;animation:mvst 1s linear infinite;border-radius:4px 4px 0 0}@keyframes mvst{to{background-position:28px 0}}
+.im .mvh{display:flex;align-items:center;gap:10px;margin:6px 0 4px;text-align:start}.im .mvi{font-size:30px;animation:mvbl 1s ease-in-out infinite}@keyframes mvbl{50%{transform:scale(1.18) rotate(-6deg)}}
+.im .mvt{flex:1;min-width:0}.im .mvt small{display:block;color:#b9b0e8;font:600 12px Cairo}.im .mvt h3{margin:0;font:800 clamp(16px,4.4vw,21px) Changa}
+.im .mvr{position:relative;flex:none;width:52px;height:52px}.im .mvr svg{width:100%;height:100%;transform:rotate(-90deg)}.im .mvr circle{fill:none;stroke-width:3.4}.im .mvr .t{stroke:#ffffff1c}.im .mvr .f{stroke:#ffb400;stroke-linecap:round;stroke-dasharray:97.4;transition:stroke-dashoffset .9s linear,stroke .3s}.im .mvr.u .f{stroke:#ff3b5c}
+.im .mvr b{position:absolute;inset:0;display:grid;place-items:center;font:900 18px Changa}.im .mvr.u b{color:#ff6b86;animation:mvbl .5s infinite}
+.im .mvp{margin:6px 0;padding:6px 10px;border-radius:10px;font:700 13px Cairo;background:#ffffff0f;color:#d6d0ff}.im .mvp.v{background:#2a1f6b;color:#fff}.im .mvp.d{color:#ffd45e}
+.im .mvb{position:relative;height:18px;border-radius:9px;background:#0b0822;border:1px solid #3a2a5a;overflow:hidden;margin-bottom:8px}.im .mvb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2ee59d,#18a874);transition:width .5s}.im .mvb span{position:relative;font:800 11px Cairo;line-height:18px;color:#fff;text-shadow:0 1px 2px #000}
+.im .pg.sm{gap:6px}.im .pg.sm .pc{padding:4px 6px}.im .pg.sm .pc .rb{transform:scale(.85)}
+.im .pc{position:relative;padding:7px 8px;border-radius:14px;background:linear-gradient(160deg,#150f3a,#0b0822);transition:transform .15s,border-color .15s,box-shadow .15s}.im .pc:not(:disabled):hover{transform:translateY(-2px);border-color:#7a5cff}
+.im .pc .pn{flex:1;min-width:0;display:flex;flex-direction:column;text-align:start}.im .pc .pn b{flex:none}.im .pc .pn small{color:#9f94d8;font:600 10px Cairo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im .pc.sel{border-color:#ffb400;box-shadow:0 0 0 2px #ffb40044,0 6px 18px #ffb40033;background:linear-gradient(160deg,#3a2a08,#1a1204)}.im .pc.vd{border-color:#2a6a55}
+.im .pc .vt{font-style:normal;color:#2ee59d;font-weight:900}.im .pc .mine{position:absolute;top:-8px;inset-inline-end:8px;font:800 10px Cairo;background:#ffb400;color:#2a1a00;padding:1px 8px;border-radius:8px;font-style:normal}
+.im .pc.dead{filter:grayscale(.8)}.im .mvs{width:100%;margin-top:2px}.im .mvs.sel{border-color:#ffb400;color:#ffd45e}
+.im .cd.rs{max-width:460px;width:100%;max-height:100%;overflow:auto;padding:12px 14px;text-align:center}
+.im .rse{position:relative;height:96px;display:grid;place-items:center;overflow:hidden}.im .rsav{animation:rsej 2s .3s cubic-bezier(.5,0,.9,.6) forwards}@keyframes rsej{0%{transform:translateX(0) rotate(0) scale(1);opacity:1}80%{opacity:1}100%{transform:translateX(-170px) rotate(540deg) scale(.25);opacity:0}}
+.im .rsst{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#9fe7ff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 25%,#ffd45e,transparent),radial-gradient(1px 1px at 10% 70%,#fff,transparent);animation:rsstr 2s linear infinite}@keyframes rsstr{to{transform:translateX(40px)}}
+.im .rsn{opacity:0;animation:rsfd .5s 1.9s forwards;margin:2px 0}.im .rsr{opacity:0;animation:rsfd .6s 2.3s forwards;font:800 18px Changa;margin:2px 0 8px}.im .rsr.g{color:#2ee59d}.im .rsr.b{color:#ff6b86}.im .rsr.n{color:#c9c2f5}@keyframes rsfd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.im .rsq{font-size:54px;margin:10px 0 0;animation:mvbl 1.4s ease-in-out infinite}.im .rsq~.rsn,.im .rsq~.rsr{animation-delay:.3s}
+.im .rst{display:grid;gap:7px;text-align:start}.im .rsv{opacity:0;animation:rsfd .45s var(--d) forwards;background:#0b0822;border:1px solid #3a2a5a;border-radius:12px;padding:6px 8px}
+.im .rsh{display:flex;align-items:center;gap:8px;font:700 13px Cairo}.im .rsh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.im .rsh em{font:900 15px Changa;color:#ffd45e;font-style:normal}.im .rsk{width:26px;text-align:center}
+.im .rsbar{height:6px;border-radius:4px;background:#ffffff14;margin:5px 0;overflow:hidden}.im .rsbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb400,#ff7a00);border-radius:4px}.im .rsw{display:flex;gap:3px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.im .mvl,.im .mvi,.im .rsst,.im .rsq{animation:none}.im .rsav{animation-duration:.01s}.im .rsn,.im .rsr,.im .rsv{animation-delay:0s}}
+
 .im .pc{display:flex;gap:8px;align-items:center;background:#0b0822;border:2px solid #3a2a5a;border-radius:12px;padding:6px 8px;color:#fff;font:700 14px Cairo;cursor:pointer;min-width:0}
 .im .pc:disabled{cursor:default}.im .pc.dead{opacity:.45}.im .pc.sel{border-color:#ffb400}.im .pc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.im .pc .tag{font-size:12px}
 @keyframes rvsl{to{transform:translateX(28px)}}
@@ -440,17 +464,28 @@ function syncOverlays(r,st){
   if(now<bEnd(st)){if(ROLESND!==st.v){ROLESND=st.v;snd(meImp?'imp':'crew')}ovSet(roleHTML(r,st),'brief'+st.v);return}
   ovSet('','')}
 function meetUI(r,st){
-  const m=st.meet||{},now=NOW(),meDead=isDead(r,st,me()),myv=(m.vote||{})[me()],canVote=!meDead&&now>m.t0+VOTE_AT&&!myv,left=Math.min(MEET/1000,Math.max(0,Math.ceil((m.t0+MEET-now)/1000)));
-  const vk=JSON.stringify([Object.keys(m.vote||{}).sort(),!!myv,canVote,parts(st).map(u=>isDead(r,st,u)?1:0)]);
-  const o=ovSet(`<div class="cd" style="max-width:520px"><div class="muted">${m.b?'📢 '+esc(nameOf(r,m.by))+' لقى جثة '+esc(nameOf(r,m.b)):'🚨 '+esc(nameOf(r,m.by))+' دوس زرار الطوارئ'}</div><h3>اجتماع — مين المخادع؟</h3>
-    <div class="tm" id="imtm">${left}</div><div class="muted small">اتكلموا في الشات 💬 وبعدين صوّتوا${canVote||myv||meDead?'':' (التصويت يبدأ بعد لحظات)'}</div>
-    <div class="pg">${parts(st).filter(u=>r.players[u]).map(u=>{const d=isDead(r,st,u),vt=(m.vote||{})[u];return `<button class="pc${d?' dead':''}${myv===u?' sel':''}" data-a="imvote" data-u="${u}" ${(!canVote||d)?'disabled':''}>${rb(st.col[u],34,0,d)}<b>${esc(nameOf(r,u))}${u===me()?' (إنت)':''}</b><span class="tag">${d?'💀':vt?'✔':''}${isImp(st,me())&&isImp(st,u)?'🔴':''}</span></button>`}).join('')}</div>
-    <button class="btn ghost" data-a="imvote" data-u="skip" ${canVote?'':'disabled'}>⏭ تخطّي ${myv==='skip'?'✔':''}</button>${meDead?'<p class="muted">👻 إنت شبح — بتتفرج بس</p>':myv?'<p class="muted">✔ صوّتّ — مستني الباقي</p>':''}</div>`,'meet'+vk);
-  const tm=$('#imtm');if(tm)tm.textContent=left;
+  const m=st.meet||{},now=NOW(),meDead=isDead(r,st,me()),V=m.vote||{},myv=V[me()],canVote=!meDead&&now>m.t0+VOTE_AT&&!myv,left=Math.min(MEET/1000,Math.max(0,Math.ceil((m.t0+MEET-now)/1000))),disc=now<=m.t0+VOTE_AT;
+  const vk=JSON.stringify([Object.keys(V).sort(),!!myv,canVote,parts(st).map(u=>isDead(r,st,u)?1:0)]);
+  const list=parts(st).filter(u=>r.players[u]),alive=list.filter(u=>!isDead(r,st,u)),voted=alive.filter(u=>V[u]).length,body=!!m.b;
+  const card=u=>{const d=isDead(r,st,u),vt=V[u],mate=isImp(st,me())&&isImp(st,u);
+    const sub=[u===me()?'إنت':'',m.by===u?'📢 المبلّغ':'',m.b===u?'💀 الجثة':''].filter(Boolean).join(' • ');
+    return `<button class="pc${d?' dead':''}${myv===u?' sel':''}${vt&&!d?' vd':''}" data-a="imvote" data-u="${u}" ${(!canVote||d)?'disabled':''}>${rb(st.col[u],42,0,d)}<span class="pn"><b>${esc(nameOf(r,u))}</b>${sub?`<small>${sub}</small>`:''}</span><span class="tag">${d?'💀':vt?'<i class="vt">✔</i>':''}${mate?'🔴':''}</span>${myv===u?'<em class="mine">صوتك</em>':''}</button>`};
+  const phase=meDead?'👻 إنت شبح — بتتفرج بس':myv?'✔ صوّتّ — مستني الباقي':disc?'💬 مرحلة النقاش… التصويت يبدأ بعد لحظات':'🗳️ اختار مين المخادع (أو تخطّى)';
+  const o=ovSet(`<div class="cd mv"><div class="mvl"></div>
+    <div class="mvh"><span class="mvi">${body?'📢':'🚨'}</span><div class="mvt"><small>${m.b?esc(nameOf(r,m.by))+' لقى جثة '+esc(nameOf(r,m.b)):esc(nameOf(r,m.by))+' دوس زرار الطوارئ'}</small><h3>اجتماع — مين المخادع؟</h3></div>
+      <div class="mvr${left<=10?' u':''}" id="imrg"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.5"/><circle class="f" cx="18" cy="18" r="15.5" style="stroke-dashoffset:${(97.4*(1-left/(MEET/1000))).toFixed(1)}"/></svg><b id="imtm">${left}</b></div></div>
+    <div class="mvp ${disc?'d':'v'}">${phase}</div>
+    <div class="mvb"><i style="width:${alive.length?Math.round(voted/alive.length*100):0}%"></i><span>${voted}/${alive.length} صوّتوا</span></div>
+    <div class="pg${list.length>6?' sm':''}">${list.map(card).join('')}</div>
+    <button class="btn ghost mvs${myv==='skip'?' sel':''}" data-a="imvote" data-u="skip" ${canVote?'':'disabled'}>⏭ تخطّي ${myv==='skip'?'✔':''}</button></div>`,'meet'+vk);
+  const tm=$('#imtm');if(tm){tm.textContent=left;const g=$('#imrg');if(g){g.classList.toggle('u',left<=10);const f=g.querySelector('.f');if(f)f.style.strokeDashoffset=(97.4*(1-left/(MEET/1000))).toFixed(1)}}
   if(canVote&&o&&!o.dataset.t){o.dataset.t=1}}
 function resUI(r,st){const L=st.last||{};const ek=st.v+'_'+(st.mv||0);if(ELIMSEEN!==ek){ELIMSEEN=ek;snd('elim')}
-  ovSet(`<div class="cd"><div class="muted">نتيجة التصويت</div>${L.ej?`${rb(st.col[L.ej],80,0)}<h3>${esc(nameOf(r,L.ej))} اتطرد</h3><p style="font:800 18px Changa;color:${L.imp?'#2ee59d':'#ff6b86'}">${L.imp?'✅ كان مخادع!':'❌ كان بريء…'}</p>`:`<h3>محدش اتطرد</h3><p class="muted">${L.tie?'تعادل':'الأغلبية تخطّي'}</p>`}
-    <div class="muted small" style="text-align:start">${Object.entries(L.votes||{}).map(([u,t])=>`${esc(nameOf(r,u))} ← ${t==='skip'?'تخطّي':esc(nameOf(r,t))}`).join('<br>')}</div></div>`,'res'+st.v+(st.mv||0))}
+  const V=L.votes||{},g={};Object.entries(V).forEach(([u,t])=>{if(r.players[u])(g[t]=g[t]||[]).push(u)});
+  const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length),mx=rows.length?rows[0][1].length:1;
+  const tally=rows.map(([t,vs],k)=>`<div class="rsv" style="--d:${(2.6+k*.35).toFixed(2)}s"><div class="rsh">${t==='skip'?'<span class="rsk">⏭</span>':rb(st.col[t]!=null?st.col[t]:0,26,0)}<b>${t==='skip'?'تخطّي':esc(nameOf(r,t))}</b><em>${vs.length}</em></div><div class="rsbar"><i style="width:${Math.round(vs.length/mx*100)}%"></i></div><div class="rsw">${vs.map(u=>`<span title="${esc(nameOf(r,u))}">${rb(st.col[u]!=null?st.col[u]:0,22,0)}</span>`).join('')}</div></div>`).join('');
+  const top=L.ej?`<div class="rse"><i class="rsst"></i><div class="rsav">${rb(st.col[L.ej],76,0)}</div></div><h3 class="rsn">${esc(nameOf(r,L.ej))} اتطرد</h3><p class="rsr ${L.imp?'g':'b'}">${L.imp?'✅ كان مخادع!':'❌ كان بريء…'}</p>`:`<div class="rsq">🤷</div><h3 class="rsn">محدش اتطرد</h3><p class="rsr n">${L.tie?'تعادل في الأصوات':'الأغلبية اختارت تخطّي'}</p>`;
+  ovSet(`<div class="cd rs"><div class="muted">نتيجة التصويت</div>${top}<div class="rst">${tally||'<p class="muted small">محدش صوّت</p>'}</div></div>`,'res'+st.v+(st.mv||0))}
 
 /* ---------- المهام الصغيرة ---------- */
 const pk=a=>a[Math.floor(Math.random()*a.length)];
