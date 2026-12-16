@@ -25,6 +25,8 @@ public class LanHub {
     private final ConcurrentHashMap<String, Client> clients = new ConcurrentHashMap<>();
     private volatile String hostId = null;
     private volatile String ipsJson = "[]";
+    /* ملخّص الغرف المفتوحة (JSON array) بينشره الهوست لنفسه من صفحته — بيظهر للاعبين على الشبكة في "الغرف الحصرية" */
+    private volatile String roomsJson = "[]";
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private Runnable onStop;
 
@@ -57,6 +59,7 @@ public class LanHub {
         for (Client c : clients.values()) c.close();
         clients.clear();
         hostId = null;
+        roomsJson = "[]";
         pool.shutdownNow();
     }
 
@@ -95,8 +98,18 @@ public class LanHub {
 
             if ("websocket".equalsIgnoreCase(h.get("upgrade")) && path.equals("/ws")) { s.setSoTimeout(0); websocket(s, in, out, h, query); return; }
             if (path.equals("/__lan")) {
-                String body = "{\"lan\":1,\"ips\":" + ipsJson + ",\"port\":" + port + ",\"n\":" + clients.size() + "}";
+                String body = "{\"lan\":1,\"ips\":" + ipsJson + ",\"port\":" + port + ",\"n\":" + clients.size() + ",\"rooms\":" + roomsJson + "}";
                 respond(out, 200, "application/json; charset=utf-8", body.getBytes("UTF-8"), "GET".equals(method)); s.close(); return;
+            }
+            if (path.equals("/__pub") && "POST".equals(method)) {
+                /* من نفس الجهاز بس (صفحة الهوست)، وحجم صغير. بنقبل JSON array فقط */
+                boolean local = s.getInetAddress().isLoopbackAddress();
+                int len = 0; try { len = Integer.parseInt(h.get("content-length")); } catch (Exception ignored) {}
+                if (!local || len <= 0 || len > 16384) { respond(out, local ? 400 : 403, "text/plain", "no".getBytes("UTF-8"), true); s.close(); return; }
+                byte[] b = new byte[len]; readFully(in, b, len);
+                String js = new String(b, "UTF-8").trim();
+                if (js.startsWith("[") && js.endsWith("]")) roomsJson = js;
+                respond(out, 200, "text/plain", "ok".getBytes("UTF-8"), true); s.close(); return;
             }
             if (path.equals("/__stop")) {
                 boolean local = s.getInetAddress().isLoopbackAddress();

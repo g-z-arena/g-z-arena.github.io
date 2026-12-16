@@ -80,6 +80,8 @@ async function checkUpdate() {
 
 /* سيرفر الشبكة المحلية (LanHost) — plugin أندرويد اتكتب جوّه المشروع (app/lan/android) */
 const LanHost = Capacitor.isNativePlatform() ? registerPlugin('LanHost') : null;
+/* أول ما التطبيق العادي يفتح: نفك أي ربط بشبكة الواي فاي الخاصة بالهوتسبوت (كان بيتعمل وقت دخول غرفة محلية) */
+if (LanHost) { try { LanHost.release().catch(() => {}) } catch (e) {} }
 
 /* تحديث من جوّه التطبيق (AppUpdate plugin) */
 const AppUpd = Capacitor.isNativePlatform() ? registerPlugin('AppUpdate') : null;
@@ -93,7 +95,9 @@ window.GZN = {
     cancel: () => AppUpd.cancel(),
     onProgress: fn => AppUpd.addListener('progress', fn),
   },
-  lan: LanHost && {start: port => LanHost.start({port: port || 8080}), stop: () => LanHost.stop(), status: () => LanHost.status()},
+  lan: LanHost && {start: port => LanHost.start({port: port || 8080}), stop: () => LanHost.stop(), status: () => LanHost.status(),
+    /* اللاعب: يدوّر على هوست على نفس الشبكة، ويدخله جوّه التطبيق (من غير إنترنت) */
+    discover: () => LanHost.discover({port: 8080}), go: (ip, port, path) => LanHost.go({ip, port: port || 8080, path: path || '/games'}), release: () => LanHost.release()},
   native: Capacitor.isNativePlatform(),
   cfg,
   cfgFresh,

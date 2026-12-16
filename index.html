@@ -237,6 +237,14 @@ main{padding-bottom:18px}main:has(#rzb){padding-bottom:96px}@media(min-width:760
 .gzf .fb.sp .fbi{animation:spheart 2.8s ease-in-out infinite;font-size:19px}
 @keyframes spheart{0%,100%{transform:scale(1)}8%{transform:scale(1.18)}16%{transform:scale(1)}}
 .gzapp .appdl{display:none!important}
+.lanx{margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid #2fe0a066;background:linear-gradient(135deg,#06231cdd,#0a1a3acc);position:relative;overflow:hidden}
+.lanx:before{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;border:2px solid #2fe0a033;box-shadow:0 0 0 14px #2fe0a00d,0 0 0 30px #2fe0a008;animation:lanpulse 2.6s ease-out infinite;pointer-events:none}
+@keyframes lanpulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.lanx h3{margin:0;font:800 16px Changa;display:flex;align-items:center;gap:8px}.lanx .lh{display:flex;align-items:center;justify-content:space-between;gap:8px}.lanx small.m{color:#9fd8c4;display:block;margin-top:2px;font-size:12px}
+.lanx .lr{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #ffffff14;border-radius:14px;padding:9px 11px;margin-top:8px}.lanx .lr .g{flex:1;min-width:0}.lanx .lr b{display:block;font-size:14px}.lanx .lr .muted{font-size:12px}
+.lanx .lhost{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:#7dffd0}.lanx .dotl{width:9px;height:9px;border-radius:50%;background:#2fe0a0;box-shadow:0 0 10px #2fe0a0;animation:lanblink 1.4s infinite}@keyframes lanblink{50%{opacity:.35}}
+.lanx .scan{display:flex;align-items:center;gap:10px;color:#9fd8c4;font-size:13px;margin-top:8px}.lanx .scan i{width:16px;height:16px;border-radius:50%;border:2px solid #2fe0a055;border-top-color:#2fe0a0;animation:spin .8s linear infinite}
+@media(prefers-reduced-motion:reduce){.lanx:before,.lanx .dotl,.lanx .scan i{animation:none}}
 .lanbtn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid #4be3a866;background:linear-gradient(120deg,#0b2a22,#0a1a3a);color:#fff;text-align:start;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s}.lanbtn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px #4be3a8}.lanbtn .lani{font-size:26px;flex:0 0 auto}.lanbtn b{display:block;font-size:15px}.lanbtn small{display:block;font-size:12px;color:#9fd6c0;line-height:1.5;margin-top:2px}
 .lanm ol{margin:8px 0 12px;padding-inline-start:20px;line-height:2;font-size:14px}.lanm code{display:block;direction:ltr;text-align:left;margin:4px 0;padding:8px 10px;border-radius:10px;background:#0b2a20;color:#7dffc8;user-select:all;font-size:14px}.lanm .warn{padding:8px 10px;border-radius:10px;background:#3a1a1f;color:#ffb4b4;font-size:13px;margin:8px 0}
 
@@ -1440,13 +1448,38 @@ async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appclr">🧹 مسح الكاش</button><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
 const lanModal=(body)=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card lanm" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>🛜 لعب محلي بدون إنترنت</h2>${body}</div></div>`};
 ACT.lanhost=()=>lanModal(`<p class="muted" style="font-size:13px;line-height:1.8">الألعاب الجماعية بتشتغل على موبايلك مباشرة، واللاعبين بيتصلوا بيك من غير إنترنت — فمفيش لاج السيرفر.</p>
-  <ol><li>شغّل <b>نقطة الاتصال (الهوتسبوت)</b> من إعدادات الموبايل — مش لازم تكون فيها إنترنت.</li><li>خلّي صحابك يتصلوا بشبكة الواي فاي بتاعتك (لو الموبايل سأل "تفضل متصل من غير إنترنت؟" يوافقوا).</li><li>اضغط <b>ابدأ</b> وابعتلهم العنوان اللي هيظهر لتفتحوه في أي متصفح.</li></ol>
+  <ol><li>شغّل <b>نقطة الاتصال (الهوتسبوت)</b> من إعدادات الموبايل — مش لازم تكون فيها إنترنت.</li><li>خلّي صحابك يتصلوا بشبكة الواي فاي بتاعتك (لو الموبايل سأل "تفضل متصل من غير إنترنت؟" يوافقوا).</li><li>اضغط <b>ابدأ</b> وافتح غرفة. صحابك يفتحوا التطبيق وهتظهرلهم غرفتك لوحدها في <b>«🛜 الغرف الحصرية»</b> من غير كود — أو يفتحوا العنوان اللي هيظهر لك في أي متصفح.</li></ol>
   <button class="btn" style="width:100%" data-a="lango">▶ ابدأ وضع الشبكة المحلية</button>
   <p class="muted" style="font-size:12px;margin-top:10px">ملحوظة: النقاط والـXP مش بتتسجّل على حسابك في الوضع ده.</p>`);
 ACT.lango=async()=>{try{const r=await GZN.lan.start(8080),urls=(r.ips||[]).map(ip=>'http://'+ip+':'+r.port);
   lanModal(urls.length?`<p style="font-size:14px">السيرفر اشتغل ✅ اللاعبين يفتحوا في المتصفح:</p>${urls.map(u=>`<code>${u}</code>`).join('')}<button class="btn" style="width:100%;margin-top:6px" data-a="lanenter" data-v="${r.port}">دخول وإنشاء غرفة ▶</button>`
   :`<div class="warn">مش لاقي عنوان شبكة. شغّل نقطة الاتصال (الهوتسبوت) الأول وبعدها جرّب تاني.</div><button class="btn" style="width:100%" data-a="lango">🔄 جرّب تاني</button><button class="btn ghost" style="width:100%;margin-top:8px" data-a="lanenter" data-v="${r.port}">دخول على أي حال</button>`)}
   catch(e){lanModal(`<div class="warn">تعذّر تشغيل السيرفر المحلي: ${esc((e&&e.message)||'')}</div>`)}};
+/* ===== الغرف الحصرية: لاعب على نفس الشبكة (هوتسبوت الهوست) بيشوف غرف الهوست من غير كود ===== */
+const LANX={hosts:[],t:0,busy:false,tried:false,wifi:true,timer:0};
+const lanCan=()=>!!(window.GZN&&GZN.lan&&GZN.lan.discover&&!window.__GZLAN);
+function lanxHTML(){
+  const hs=LANX.hosts;let body;
+  if(!LANX.tried)body='<div class="scan"><i></i>بندوّر على هوست قريب منك…</div>';
+  else if(!hs.length)body=`<p class="muted" style="margin:8px 0 0;font-size:13px;line-height:1.7">${LANX.wifi?'مفيش هوست على الشبكة دلوقتي.':'أنت مش متصل بواي فاي.'} اتصل بنقطة اتصال صاحبك وبعدين هنلاقيه لوحدنا — ومش لازم فيها إنترنت.</p>`;
+  else body=hs.map(h=>{const rooms=(h.rooms||[]).filter(x=>G[x.g]);
+    return `<div class="lhost"><span class="dotl"></span>هوست متصل${h.n?` • ${h.n} جهاز`:''} <span class="muted" style="font-weight:400;direction:ltr">${esc(h.ip)}</span></div>`+
+    (rooms.map(x=>`<div class="lr"><span style="font-size:24px">${G[x.g].icon}</span><div class="g"><b>${G[x.g].name}</b><span class="muted">الهوست: ${esc(x.h||'—')} • ${x.n}/${G[x.g].max}</span></div><button class="btn sm gold" data-a="lanjoin" data-ip="${esc(h.ip)}" data-port="${+h.port||8080}" data-v="${esc(x.id)}">ادخل</button></div>`).join('')||'<p class="muted" style="margin:8px 0 4px;font-size:13px">الهوست لسه ما فتحش غرفة — ادخل الشبكة وانتظر أو افتح غرفة بنفسك.</p>')+
+    `<button class="btn sm ghost" style="margin-top:8px;width:100%" data-a="lanjoin" data-ip="${esc(h.ip)}" data-port="${+h.port||8080}" data-v="">🛜 دخول الشبكة المحلية</button>`}).join('');
+  return `<div class="lh"><div><h3>🛜 الغرف الحصرية</h3><small class="m">للمتصلين بنفس الشبكة فقط — من غير إنترنت</small></div><button class="btn sm ghost" data-a="lanscan" title="بحث">🔄</button></div>${body}`}
+function lanxPaint(){document.querySelectorAll('.lanx').forEach(e=>{e.innerHTML=lanxHTML()})}
+async function lanxScan(){if(!lanCan()||LANX.busy)return;LANX.busy=true;
+  try{const r=await GZN.lan.discover();LANX.hosts=(r&&r.hosts||[]).map(h=>({ip:String(h.ip||''),port:+h.port||8080,n:+h.n||0,rooms:Array.isArray(h.rooms)?h.rooms.map(x=>({id:String(x.id||''),g:String(x.g||''),h:String(x.h||''),n:+x.n||0})):[]}));LANX.wifi=r?r.wifi!==false:true}catch(e){LANX.hosts=[];console.error('lanscan',e)}
+  LANX.tried=true;LANX.t=Date.now();LANX.busy=false;lanxPaint()}
+function lanxBox(){if(!lanCan())return '';
+  if(!LANX.timer)LANX.timer=setInterval(()=>{if(!document.querySelector('.lanx')){clearInterval(LANX.timer);LANX.timer=0;return}if(!document.hidden)lanxScan()},5000);
+  setTimeout(lanxScan,50);
+  return `<div class="lanx">${lanxHTML()}</div>`}
+ACT.lanscan=()=>{LANX.tried=false;lanxPaint();lanxScan()};
+ACT.lanjoin=async el=>{const ip=el.dataset.ip,port=+el.dataset.port||8080,id=el.dataset.v;if(!lanCan())return;el.disabled=true;
+  let nm='';try{nm=(S.profile&&S.profile.name)||''}catch{}
+  const q=nm?'?ln='+encodeURIComponent(nm):'';
+  try{await GZN.lan.go(ip,port,(id?'/room/'+encodeURIComponent(id):'/games')+q)}catch(e){toast('تعذّر الدخول للشبكة المحلية','bad');el.disabled=false}};
 ACT.lanenter=el=>{location.href='http://127.0.0.1:'+(+el.dataset.v||8080)+'/games?lanhost=1'};
 ACT.appset=async()=>{if(!window.GZN)return;$('#modal').innerHTML=await appSetHTML()};
 function cfgSync(){try{if(!S.user||S.guest||!NET.on||!window.GZN)return;const c=GZN.cfg;updateDoc(doc(db,'users',S.user.uid),{ac:{hap:!!c.hap,rem:!!c.rem,remT:String(c.remT||'20:00'),awake:!!c.awake,imm:!!c.imm,sfx:c.sfx!==false,rm:!!c.rm,zen:c.zen!==false,fs:String(c.fs||'m'),ac:String(c.ac||'p')}}).catch(()=>{})}catch{}}
@@ -1458,7 +1491,7 @@ function startTour(force){
   import('/js/onboarding.js').then(m=>m.startOnb({name:S.profile&&!S.profile.guest?S.profile.name:'',avatar:()=>{try{return AVH(S.profile.avatar,S.profile.fr)}catch{return ''}},
     done:a=>{try{localStorage.setItem(K,'1')}catch{}if(a==='play'&&!force)go('/play/'+['g2048','slice','snake'][Math.floor(Math.random()*3)]);else if(a==='play')go('/games')}})).catch(()=>{});
 }
-function maybeOnb(){try{
+function maybeOnb(){try{if(window.__GZLAN)return;
   const P=S.profile;if(!P||P.guest||!S.user)return;const K='gz_onb1_'+S.user.uid;
   if(/[?&]onb=1/.test(location.search)){startTour(true);return}
   if(localStorage.getItem(K))return;
@@ -2073,7 +2106,7 @@ function viewHome(){
   <div class="sec"><h2>🔥 مميز النهارده</h2><a class="more" href="/games">كل الألعاب ←</a></div>${homeFeatured()}
   <div id="hdeals"></div>
   <div class="sec" id="games"><h2><span class="ms c-gold">ps_pad</span> العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
-  <div class="cols"><div><div class="sec"><h2>🔴 غرف مفتوحة</h2></div><div id="rooms" class="list"></div>
+  <div class="cols"><div>${lanxBox()}<div class="sec"><h2>${window.__GZLAN?'🛜 الغرف الحصرية':'🔴 غرف مفتوحة'}</h2></div><div id="rooms" class="list"></div>
   <div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div>
   <div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div></div>
   <div id="hnews"></div><div id="hmore"></div>`;
@@ -2115,6 +2148,7 @@ function viewGames(){warmGames();warmAv();
   const nm=Object.values(G).filter(g=>!g.mix).length,nx=Object.values(G).filter(g=>g.mix).length,ns=SOLO.length;
   view().innerHTML=`<section class="pgh"><div class="pb">${pgBanner()}</div>
   <div class="pstats"><div class="ps"><b>${nm}</b><span>ألعاب جماعية</span></div><div class="ps"><b>${ns}</b><span>تحديات فردية</span></div><div class="ps"><b class="live" id="rcnt">0</b><span>🔴 غرف مفتوحة</span></div></div></section>
+  ${lanxBox()}
   ${window.GZN&&GZN.lan&&!window.__GZLAN?`<button class="lanbtn" data-a="lanhost"><span class="lani">🛜</span><span><b>لعب محلي بدون إنترنت</b><small>افتح هوتسبوت وخلّي صحابك يلعبوا معاك على نفس الشبكة — من غير لاج</small></span></button>`:''}
   <div class="tabs gfil"><button class="btn ghost sm on" data-a="gfil" data-v="all">🎮 الكل</button><button class="btn ghost sm" data-a="gfil" data-v="mp">🌐 جماعي مباشر</button>${nx?'<button class="btn ghost sm" data-a="gfil" data-v="mix">♟️ فردي + جماعي</button>':''}<button class="btn ghost sm" data-a="gfil" data-v="solo">🧠 فردي</button></div>
   <div class="gl"><div class="gmain">

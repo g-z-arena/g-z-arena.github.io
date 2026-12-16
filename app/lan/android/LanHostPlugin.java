@@ -17,6 +17,12 @@ import java.util.List;
 import android.os.PowerManager;
 import android.net.wifi.WifiManager;
 import android.view.WindowManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.DhcpInfo;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 /** جسر Capacitor لسيرفر الشبكة المحلية (LanHub). الأسماء على JS: window.Capacitor.Plugins.LanHost */
 @CapacitorPlugin(name = "LanHost")
@@ -97,6 +103,82 @@ public class LanHostPlugin extends Plugin {
         boolean on = hub != null && hub.isRunning();
         if (on) hub.setIps(localIps());
         call.resolve(info(on));
+    }
+
+    /* ---------- اللاعب: اكتشاف هوست على الشبكة ---------- */
+    private Network wifiNet() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return null;
+            for (Network n : cm.getAllNetworks()) {
+                NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return n;
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+    private static String ipStr(int a) { return (a & 0xff) + "." + ((a >> 8) & 0xff) + "." + ((a >> 16) & 0xff) + "." + ((a >> 24) & 0xff); }
+    private List<String> candidates() {
+        List<String> c = new ArrayList<>();
+        try {
+            WifiManager wm = (WifiManager) getContext().getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE);
+            DhcpInfo d = wm != null ? wm.getDhcpInfo() : null;
+            if (d != null) {
+                if (d.gateway != 0) c.add(ipStr(d.gateway));
+                if (d.serverAddress != 0) c.add(ipStr(d.serverAddress));
+                if (d.ipAddress != 0) { String me = ipStr(d.ipAddress); c.add(me.substring(0, me.lastIndexOf('.')) + ".1"); }
+            }
+        } catch (Exception ignored) {}
+        for (String x : new String[]{"192.168.43.1", "172.20.10.1", "192.168.137.1", "192.168.49.1", "192.168.1.1"}) c.add(x);
+        List<String> out = new ArrayList<>();
+        for (String x : c) if (!out.contains(x) && LanScan.isPrivateIpv4(x)) out.add(x);
+        return out;
+    }
+
+    @PluginMethod
+    public void discover(final PluginCall call) {
+        final int port = call.getInt("port", 8080);
+        final Network wn = wifiNet();
+        new Thread(new Runnable() { public void run() {
+            try {
+                List<LanScan.Found> found = LanScan.discover(candidates(), port, 650, new LanScan.ConnFactory() {
+                    public HttpURLConnection open(URL u) throws java.io.IOException { return (HttpURLConnection) (wn != null ? wn.openConnection(u) : u.openConnection()); }
+                });
+                JSArray arr = new JSArray();
+                for (LanScan.Found f : found) {
+                    try { JSObject o = new JSObject(f.raw); o.put("ip", f.ip); o.put("port", f.port); arr.put(o); } catch (Exception ignored) {}
+                }
+                JSObject r = new JSObject(); r.put("hosts", arr); r.put("wifi", wn != null);
+                call.resolve(r);
+            } catch (Exception e) { call.reject("تعذّر البحث: " + e.getMessage()); }
+        } }, "lan-discover").start();
+    }
+
+    /** يفتح صفحة الهوست جوّه نفس الـWebView (من غير ما Capacitor يحوّلها للمتصفح الخارجي) بعد ما نربط العملية بشبكة الواي فاي */
+    @PluginMethod
+    public void go(final PluginCall call) {
+        final String ip = call.getString("ip", ""), path = call.getString("path", "/games");
+        final int port = call.getInt("port", 8080);
+        if (!LanScan.isPrivateIpv4(ip) || port < 1024 || port > 65535 || !path.startsWith("/") || path.startsWith("//") || path.length() > 120) { call.reject("عنوان مش مسموح"); return; }
+        try {
+            Network wn = wifiNet();
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (wn != null && cm != null) cm.bindProcessToNetwork(wn);
+        } catch (Exception ignored) {}
+        final String url = "http://" + ip + ":" + port + path;
+        getActivity().runOnUiThread(new Runnable() { public void run() {
+            try { getBridge().getWebView().loadUrl(url); call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); }
+        } });
+    }
+
+    /** يفك ربط العملية بالواي فاي (بيتنادى لما نرجع للتطبيق العادي) */
+    @PluginMethod
+    public void release(PluginCall call) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm != null) cm.bindProcessToNetwork(null);
+        } catch (Exception ignored) {}
+        call.resolve();
     }
 
     @PluginMethod

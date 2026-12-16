@@ -172,6 +172,20 @@ onOpen(() => { if (!IS_HOST) mySubs.forEach((s, id) => send('H', {sub: id, spec:
 /* اشتراك ماجاش له رد (الهوست كان لسه مش متصل): نعيد المحاولة كل 2 ثانية لحد ما يرد */
 if (!IS_HOST) setInterval(() => mySubs.forEach((s, id) => { if (!s.got) send('H', {sub: id, spec: s.spec}) }), 2000); /* إعادة الاشتراك بعد انقطاع */
 
+/* الهوست: ينشر ملخّص الغرف العامة المفتوحة للسيرفر (/__pub) عشان اللاعبين على الشبكة يشوفوها في "الغرف الحصرية" من غير كود */
+if (IS_HOST) {
+  let lastPub = '';
+  const publish = () => {
+    try {
+      const rows = hostStore.list('rooms', []).filter(d => d.data && d.data.status === 'lobby' && !d.data.pv).slice(0, 12)
+        .map(d => { const x = d.data; return {id: String(d.id || ''), c: String(x.code || ''), g: String(x.game || ''), h: String(x.hostName || '').slice(0, 24), n: (x.playerIds || []).length, m: +x.max || 0, t: +x.createdAt || 0} });
+      const j = JSON.stringify(rows);
+      if (j === lastPub) return; lastPub = j;
+      fetch('/__pub', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: j, cache: 'no-store'}).catch(() => { lastPub = '' });
+    } catch (e) { console.error(e) }
+  };
+  setInterval(publish, 1500); setTimeout(publish, 500);
+}
 const B = {
   async get(path) { return shared(path) && !IS_HOST ? rpc('get', {path}) : (shared(path) ? hostStore : local).get(path) },
   async list(path, cons) { return shared(path) && !IS_HOST ? rpc('list', {path, cons}) : (shared(path) ? hostStore : local).list(path, cons) },
@@ -286,6 +300,7 @@ export function onSnapshot(ref, a, b, c) {
 export const initializeApp = () => ({__lan: 1});
 class User {
   constructor() {
+    try { const ln = new URLSearchParams(location.search).get('ln'); if (ln) { const nm = String(ln).replace(/[<>&"'`\\]/g, '').trim().slice(0, 20); if (nm) LSX.set('gzlan_name', nm) } } catch {}
     this.uid = UID; this.displayName = LSX.get('gzlan_name', 'لاعب' + (1000 + (Math.random() * 9000 | 0))); LSX.set('gzlan_name', this.displayName);
     this.email = 'player@lan.local'; this.emailVerified = true; this.isAnonymous = false; this.photoURL = null;
   }

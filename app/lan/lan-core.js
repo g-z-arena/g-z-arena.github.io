@@ -88,5 +88,5 @@ export async function leave() {
   closedByUs = true; try { ws && ws.close() } catch {}
   SS.removeItem('gzlan_host'); SS.removeItem('gzlan_cid');
   if (IS_HOST) { try { await fetch('/__stop', {cache: 'no-store'}) } catch {} location.href = 'https://localhost/' }
-  else location.href = 'about:blank';
+  else location.href = /wv|Android.*Version\/\d/.test(navigator.userAgent) && /Android/.test(navigator.userAgent) ? 'https://localhost/' : 'about:blank'; /* داخل التطبيق: نرجع للتطبيق العادي */
 }
