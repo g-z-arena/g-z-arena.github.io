@@ -6,7 +6,7 @@ export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,paint,view,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
 /* ---------- ثوابت ---------- */
-const A='/assets/impostor/',AV=3;
+const A='/assets/impostor/',AV=4;
 /* ساعة موحّدة: ساعات الأجهزة ممكن تكون غلط (أيام/ساعات) فكانت العدّادات بتطلع أرقام ضخمة. بناخد الوقت الحقيقي من هيدر Date بتاع سيرفر الموقع ونصحّح بيه */
 let SKEW=0;const NOW=()=>Date.now()+SKEW;
 const syncClock=async()=>{try{const t0=Date.now(),r=await fetch(location.origin+'/?_t='+t0,{method:'HEAD',cache:'no-store'}),d=r.headers.get('date'),t1=Date.now();if(d){const sv=new Date(d).getTime();if(sv>0)SKEW=sv+(t1-t0)/2-t1}}catch{}};
@@ -16,7 +16,7 @@ const VIS={crew:100,imp:135,cDark:42,iDark:105};
 /* إعدادات الهوست (بتتثبّت في state.cfg أول الجولة) */
 const CFGD={tk:6,kcd:22000,spd:64,vis:1};
 const cf=st=>({...CFGD,...((st&&st.cfg)||{})});
-const OPTS={immap:{l:'🗺 الخريطة',d:'mansion',a:[['mansion','🏚️ القصر المسكون'],['ship','🚀 السفينة الفضائية'],['bunker','🕳️ القاعدة تحت الأرض'],['rnd','🎲 عشوائي']]},
+const OPTS={immap:{l:'🗺 الخريطة',d:'mansion',a:[['mansion','🏚️ القصر المسكون'],['ship','🚀 السفينة الفضائية'],['bunker','🕳️ القاعدة تحت الأرض'],['alley','🏘️ الحارة المصرية'],['rnd','🎲 عشوائي']]},
  imtk:{l:'🛠 عدد المهمات',d:'mid',a:[['few','قليل (4)',4],['mid','متوسط (6)',6],['many','كتير (9)',9]]},
  imic:{l:'🔪 عدد المخادعين',d:'auto',a:[['auto','تلقائي'],['1','واحد'],['2','اتنين (6+ لاعبين)']]},
  imkc:{l:'⏱ كولداون القتل',d:'mid',a:[['short','قصير',15000],['mid','عادي',22000],['long','طويل',35000]]},
@@ -30,7 +30,7 @@ const TASKN={hold:'اضغط وامسك',seq:'رتّب الأرقام',sw:'شغّ
 
 /* ---------- تحميل الأصول ---------- */
 let D=null,MAP=null,ROB=null,PRP=null,LOADING=null,MASK=null,CURMAP='',MD={};
-const MAPS={mansion:A,ship:A+'ship/',bunker:A+'bunker/'};
+const MAPS={mansion:A,ship:A+'ship/',bunker:A+'bunker/',alley:A+'alley/'};
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const loadMap=async id=>{const b=MAPS[id],[d,m,pr]=await Promise.all([fetch(b+'data.json?v='+AV).then(r=>r.json()),img(b+'map.png?v='+AV),img(b+'props.png?v='+AV)]);MD[id]={D:d,MAP:m,PRP:pr}};
 const load=()=>LOADING||(fetchSfx(),LOADING=Promise.all([img(A+'robots.png?v='+AV),...Object.keys(MAPS).map(loadMap)]).then(([r])=>{ROB=r;useMap(CURMAP||'mansion')}).catch(e=>{LOADING=null;throw e}));
