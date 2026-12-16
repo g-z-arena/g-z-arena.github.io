@@ -68,6 +68,7 @@ main{max-width:900px;margin:auto;padding:14px 14px 96px}
 .btn.gold{background:linear-gradient(135deg,#ffb400,#ff7a00);color:#2a1700;box-shadow:0 0 16px #ffb40055}
 .btn.sm{padding:6px 12px;font-size:13px}
 .btn:disabled{opacity:.4;pointer-events:none}
+input[type=checkbox],input[type=radio]{width:auto;margin:0 0 0 8px;vertical-align:middle;accent-color:var(--gold,#ffc21a)}
 input,select,textarea{width:100%;font:600 15px Cairo;color:var(--text);background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;margin:4px 0}
 input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f7bff33}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -85,7 +86,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--purple),var(--gold));border-radius:9px}
 .list>*{margin:6px 0}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.item .g{flex:1}
+.item .g{flex:1;min-width:0}
+.xpr{flex-wrap:nowrap;justify-content:flex-start}.xpr input{width:auto!important;flex:1 1 0;min-width:56px;max-width:92px;margin:0;padding:8px 6px}.xpr span{flex:none;font-size:13px}
 .rk{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#0a0f2a;margin:5px 0;text-align:right}
 .rk span:nth-child(2){flex:1}
 .rk.me{border:1px solid var(--gold)}
@@ -199,6 +201,10 @@ header img{box-shadow:0 0 0 1px #ffffff22,0 4px 16px #2f7bff66}
 .links a.on{color:#fff;background:#ffffff12}
 .links a.on::after{content:'';position:absolute;inset:auto 14px 2px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2f7bff,var(--gold))}
 #hd a.chip{background:linear-gradient(135deg,#2f7bff33,#8b3dff33);border-color:#4c5bd6;padding:4px 12px;font-weight:700;transition:filter .2s}#hd a.chip:hover{filter:brightness(1.2)}
+.hdn{display:inline-block;max-width:min(150px,36vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#hd .btn{white-space:nowrap;flex:none}#hd{display:flex;align-items:center;gap:6px}
+@media(max-width:759px){#hd{max-width:calc(100vw - 100px)}#hd a.chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}#hd a.chip .av,#hd a.chip>*{flex:none}#hd a.chip .hdn{flex:0 1 auto;min-width:0}}
+@media(min-width:760px){.hdn{max-width:180px}}
 @media(max-width:759px){header{padding:8px 12px}}
 /* ===== الهيدر على الشاشات الكبيرة (تابلت / لابتوب / ديسكتوب): responsive ===== */
 @media(min-width:760px){header{direction:rtl;gap:12px;padding-block:9px;padding-inline:max(16px,calc((100vw - 1080px)/2 + 14px))}header>a:first-child{flex:0 0 auto}header img{width:40px;height:40px}header .links{direction:rtl;flex:0 1 auto;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;justify-content:center;scrollbar-width:none;margin-inline-start:8px}header .links::-webkit-scrollbar{display:none}header .sp{display:block;flex:1 1 auto;min-width:12px}#hd{direction:rtl;display:flex;flex:0 1 auto;align-items:center;gap:6px;min-width:0;max-width:30%}#hd a.chip{max-width:min(280px,30vw);overflow:hidden;text-overflow:ellipsis}}
@@ -1050,6 +1056,10 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!importan
 .qz{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px;transition:background .2s}.qz+.qz{border-top:1px solid #ffffff12}.qz.ok{background:#ffc21a14}.qz.cl{opacity:.6}
 .qi{font-size:24px;width:34px;text-align:center}.qb{flex:1;min-width:0}.qb b{display:block;font:700 14px Changa,Cairo}.qb small{color:var(--mut);font-size:11.5px}
 .qbar{height:7px;border-radius:6px;background:#ffffff1c;overflow:hidden;margin:4px 0 2px}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ffc21a);border-radius:6px;transition:width .4s}.qz .btn{min-width:78px;padding:7px 10px}.qz .btn:disabled{opacity:.45;cursor:default;box-shadow:none}.qd{font-size:20px;min-width:78px;text-align:center}
+.nwi{display:block;width:calc(100% + 28px);max-width:none;margin:-14px -14px 10px;aspect-ratio:16/9;object-fit:cover;border-radius:18px 18px 0 0;background:#0b1233;cursor:zoom-in}a.nw .nwi{cursor:pointer}
+.nw.wi{overflow:hidden}.nw b{display:block;margin:6px 0 3px}.nw p{margin:0 0 6px;color:var(--mut,#aab3d6);line-height:1.6}
+.nwz{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;background:#000d;backdrop-filter:blur(6px);animation:nwzin .2s ease}.nwz img{max-width:94vw;max-height:84vh;border-radius:14px;box-shadow:0 20px 60px #000}.nwz b{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:16px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#ffffff22;color:#fff;font-size:20px;cursor:pointer}@keyframes nwzin{from{opacity:0}}
+.nwth{width:56px;height:36px;border-radius:8px;object-fit:cover;flex:none;background:#0b1233}.nwpv{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin:6px 0}
 .nws{display:grid;gap:10px}@media(min-width:760px){.nws{grid-template-columns:1fr 1fr}}
 .nw{display:block;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none;transition:transform .2s,border-color .2s}a.nw:hover{transform:translateY(-3px);border-color:var(--gold)}
 .nw b{display:block;font:800 16px Changa,Cairo;margin:6px 0 4px}.nw p{margin:0 0 8px;color:#c9d3f5;font-size:13.5px;line-height:1.7}.nw small{color:var(--mut);font-size:12px}
@@ -1720,7 +1730,7 @@ function buildShell(){
   const tt=$('#totop');if(tt&&!window.__tt){window.__tt=1;let on=0;const chk=()=>{const v=scrollY>420&&!document.documentElement.classList.contains('imfit')&&!document.documentElement.classList.contains('imfs');if(v!==on){on=v;const b=$('#totop');if(b)b.classList.toggle('show',v)}};addEventListener('scroll',chk,{passive:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#totop'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
 }
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
-  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} ${NM(p.name,p)}${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
+  h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} <span class="hdn">${NM(p.name,p)}</span>${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
 const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
@@ -1956,21 +1966,38 @@ const NTAG={update:'تحديث',event:'فعالية',tip:'نصيحة',news:'إع
 async function homeNews(){const el=$('#hnews');if(!el)return;
   try{if(!NEWS){const sn=await getDocs(query(collection(db,'news'),orderBy('t','desc'),limit(6)));NEWS=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t).slice(0,4)}}catch{NEWS=[]}
   const e2=$('#hnews');if(!e2||!NEWS.length)return;
-  e2.innerHTML=`<div class="sec"><h2>📰 آخر الأخبار</h2></div><div class="nws">${NEWS.map(n=>{const tg=NTAG[n.tag]||n.tag||'إعلان',inner=`<span class="ntg t-${esc(n.tag||'news')}">${n.pin?'📌 ':''}${esc(tg)}</span><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p><small>${new Date(n.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</small>`;
-    return /^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?`<a class="nw" href="${esc(n.url)}">${inner}</a>`:`<div class="nw">${inner}</div>`}).join('')}</div>`}
+  e2.innerHTML=`<div class="sec"><h2>📰 آخر الأخبار</h2></div><div class="nws">${NEWS.map(n=>{const tg=NTAG[n.tag]||n.tag||'إعلان',inner=`${n.img&&/^data:image\//.test(n.img)?`<img class="nwi" loading="lazy" decoding="async" alt="" src="${esc(n.img)}" ${/^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?'':'data-a="nwzoom"'}>`:''}<span class="ntg t-${esc(n.tag||'news')}">${n.pin?'📌 ':''}${esc(tg)}</span><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p><small>${new Date(n.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</small>`;
+    return /^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?`<a class="nw${n.img?' wi':''}" href="${esc(n.url)}">${inner}</a>`:`<div class="nw${n.img?' wi':''}">${inner}</div>`}).join('')}</div>`}
 async function bcastAll(title,body,url,st){let sent=0,failed=0,cur=null;
   do{const j=await pushAdmin('/broadcast',{title,body,url,cursor:cur});sent+=+j.sent||0;failed+=+j.failed||0;cur=j.next||null;if(st)st.textContent='⏳ اتبعت لـ '+sent+' جهاز…'}while(cur);return {sent,failed}}
 /* أدمن: الأخبار + تحدي الأسبوع */
+let NWE=null,NWI='',NWL={};
+const NWU=[['','من غير رابط'],['/games','الألعاب 🎮'],['/shop','المتجر 🛍️'],['/events','الفعاليات 📅'],['/leaderboard','المتصدرين 🏆'],['/profile','البروفايل 👤']];
+function imgToNews(file){return new Promise((res,rej)=>{
+  if(!file||!file.type.startsWith('image/'))return rej(new Error('اختار ملف صورة'));
+  const fr=new FileReader();fr.onerror=()=>rej(new Error('تعذر قراءة الصورة'));
+  fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('الصورة مش مدعومة'));
+    im.onload=()=>{const iw=im.naturalWidth||960,ih=im.naturalHeight||540;
+      for(const [M,q] of [[960,.8],[960,.64],[720,.6],[560,.5]]){const k=Math.min(1,M/Math.max(iw,ih)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(iw*k));c.height=Math.max(1,Math.round(ih*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        let u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',q);if(u.length<=170000)return res(u)}
+      rej(new Error('الصورة كبيرة قوي، جرّب صورة أصغر'))};
+    im.src=fr.result};
+  fr.readAsDataURL(file)})}
 async function adminNews(box){const sn=await getDocs(query(collection(db,'news'),orderBy('t','desc'),limit(30)));const w=wkNow(),ov=WKOV&&+WKOV.wk===DQ.weekKey();
+  NWL={};sn.docs.forEach(d=>NWL[d.id]={id:d.id,...d.data()});const E=NWE&&NWL[NWE]?NWL[NWE]:null;if(!E)NWE=null;else if(NWI===''&&E.img&&!box.dataset.nwk)NWI=E.img;
   const GO=Object.entries(GN).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-  box.innerHTML=`<div class="card"><b>📰 إضافة خبر</b>
-    <input id="nwt" maxlength="70" placeholder="عنوان الخبر"><textarea id="nwb" rows="3" maxlength="220" placeholder="نص الخبر (سطرين كفاية)"></textarea>
-    <select id="nwg"><option value="update">🆕 تحديث</option><option value="event">🎉 فعالية</option><option value="tip">💡 نصيحة</option><option value="news">📢 إعلان</option></select>
-    <select id="nwu"><option value="">من غير رابط</option><option value="/games">الألعاب 🎮</option><option value="/shop">المتجر 🛍️</option><option value="/events">الفعاليات 📅</option><option value="/leaderboard">المتصدرين 🏆</option><option value="/profile">البروفايل 👤</option></select>
-    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="nwp"> 📌 تثبيت في الأول</label>
-    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="nwn"> 🔔 ابعت إشعار بالخبر ده لكل اللاعبين</label>
-    <button class="btn gold" data-a="nwadd">نشر الخبر</button><div id="nws" class="muted" style="margin-top:8px"></div></div>
-  <div class="list">${sn.docs.map(d=>{const x=d.data();return `<div class="item"><div class="g"><span class="tag">${esc(NTAG[x.tag]||x.tag||'خبر')}</span> ${x.pin?'📌 ':''}<b>${esc(x.title)}</b><div class="muted">${esc(x.body||'')} • ${fmtD(x.t)}</div></div><button class="btn sm ghost" data-a="nwdel" data-v="${d.id}">🗑</button></div>`}).join('')||'<p class="muted">مفيش أخبار لسه.</p>'}</div>
+  const tg=E?E.tag||'news':'update',ul=E?E.url||'':'',uo=NWU.slice();if(ul&&!uo.some(o=>o[0]===ul))uo.push([ul,ul]);
+  box.innerHTML=`<div class="card"><b>${E?'✏️ تعديل الخبر':'📰 إضافة خبر'}</b>
+    <input id="nwt" maxlength="70" placeholder="عنوان الخبر" value="${E?esc(E.title||''):''}"><textarea id="nwb" rows="3" maxlength="220" placeholder="نص الخبر (سطرين كفاية)">${E?esc(E.body||''):''}</textarea>
+    <select id="nwg">${[['update','🆕 تحديث'],['event','🎉 فعالية'],['tip','💡 نصيحة'],['news','📢 إعلان']].map(o=>`<option value="${o[0]}"${o[0]===tg?' selected':''}>${o[1]}</option>`).join('')}</select>
+    <select id="nwu">${uo.map(o=>`<option value="${esc(o[0])}"${o[0]===ul?' selected':''}>${esc(o[1])}</option>`).join('')}</select>
+    <div class="muted" style="margin:8px 0 2px">🖼️ صورة الخبر (اختياري — بتتصغّر تلقائيًا)</div>
+    ${NWI?`<img class="nwpv" src="${esc(NWI)}" alt="">`:''}
+    <div class="row"><label class="btn sm ghost" style="cursor:pointer">📂 ${NWI?'تغيير الصورة':'اختار صورة'}<input type="file" accept="image/*" hidden data-ch="nwimg"></label>${NWI?'<button class="btn sm ghost" data-a="nwimgdel">إزالة الصورة</button>':''}</div>
+    <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="nwp"${E&&E.pin?' checked':''}> 📌 تثبيت في الأول</label>
+    ${E?'':'<label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="nwn"> 🔔 ابعت إشعار بالخبر ده لكل اللاعبين</label>'}
+    <div class="row"><button class="btn gold" data-a="nwadd">${E?'حفظ التعديل':'نشر الخبر'}</button>${E?'<button class="btn ghost" data-a="nwcancel">إلغاء</button>':''}</div><div id="nws" class="muted" style="margin-top:8px"></div></div>
+  <div class="list">${sn.docs.map(d=>{const x=d.data();return `<div class="item"${d.id===NWE?' style="outline:1px solid var(--gold)"':''}>${x.img&&/^data:image\//.test(x.img)?`<img class="nwth" src="${esc(x.img)}" alt="">`:''}<div class="g"><span class="tag">${esc(NTAG[x.tag]||x.tag||'خبر')}</span> ${x.pin?'📌 ':''}<b>${esc(x.title)}</b><div class="muted">${esc(x.body||'')} • ${fmtD(x.t)}${x.edited?' • معدّل':''}</div></div><button class="btn sm ghost" data-a="nwedit" data-v="${d.id}" title="تعديل">✏️</button><button class="btn sm ghost" data-a="nwdel" data-v="${d.id}" title="حذف">🗑</button></div>`}).join('')||'<p class="muted">مفيش أخبار لسه.</p>'}</div>
   <div class="card" style="margin-top:14px"><b>🏆 تحدي الأسبوع الحالي</b>
     <p class="muted">${ov?'<b>مخصّص:</b> ':'تلقائي (بيتغيّر كل أسبوع): '}${esc(w.ic)} ${esc(w.t)} — ${w.n} • مكافأة ${w.xp} XP. تقدر تعمل تحدي مخصّص للأسبوع ده (بيتلغي تلقائيًا بعده).</p>
     <input id="wkt" maxlength="50" placeholder="اسم التحدي (مثال: اكسب 5 جولات في المحقق)"><input id="wkd" maxlength="90" placeholder="وصف قصير (اختياري)">
@@ -1979,12 +2006,22 @@ async function adminNews(box){const sn=await getDocs(query(collection(db,'news')
     <input id="wkn" type="number" min="1" max="500" placeholder="الهدف (رقم)"><input id="wkx" type="number" min="10" max="500" placeholder="مكافأة XP (لحد 500)">
     <div class="row"><button class="btn gold" data-a="wkset">حفظ التحدي</button>${ov?'<button class="btn ghost" data-a="wkclr">رجوع للتلقائي</button>':''}</div></div>`}
 ACT.nwadd=async el=>{if(!needAdmin())return;const title=($('#nwt')?.value||'').trim(),body=($('#nwb')?.value||'').trim(),st=$('#nws');if(!title||!body)return toast('اكتب العنوان والنص','bad');
-  const url=$('#nwu')?.value||'',tag=$('#nwg')?.value||'news',pin=!!$('#nwp')?.checked,ntf=!!$('#nwn')?.checked;
+  const url=$('#nwu')?.value||'',tag=$('#nwg')?.value||'news',pin=!!$('#nwp')?.checked,ntf=!!$('#nwn')?.checked,E=NWE&&NWL[NWE];
   if(ntf&&!await gzConfirm('هتنشر الخبر وتبعت إشعار لكل اللاعبين. متأكد؟',{icon:'🔔',ok:'انشر وابعت'}))return;
-  el.disabled=true;try{await addDoc(collection(db,'news'),{title:title.slice(0,70),body:body.slice(0,220),tag,url,pin,t:Date.now()});NEWS=null;
+  el.disabled=true;try{const o={title:title.slice(0,70),body:body.slice(0,220),tag,url,pin,img:NWI||''};
+    if(E){await setDoc(doc(db,'news',E.id),{...o,t:E.t,edited:Date.now()});NEWS=null;NWE=null;NWI='';toast('اتحفظ التعديل ✅','ok');return adminTab('nw')}
+    await addDoc(collection(db,'news'),{...o,t:Date.now()});NEWS=null;NWI='';
     if(ntf){const r=await bcastAll(title.slice(0,60),body.slice(0,180),url||'/',st);toast('اتنشر واتبعت لـ '+r.sent+' جهاز ✅','ok')}else toast('اتنشر ✅','ok');adminTab('nw')}
   catch(e){toast('فشل: '+(e.message||''),'bad');el.disabled=false}};
-ACT.nwdel=async el=>{if(!needAdmin())return;if(!await gzConfirm('تمسح الخبر ده؟',{icon:'🗑️',danger:true,ok:'امسح'}))return;await deleteDoc(doc(db,'news',el.dataset.v));NEWS=null;adminTab('nw')};
+const nwKeep=()=>{const t=$('#nwt'),b=$('#nwb');return{t:t?t.value:'',b:b?b.value:'',g:$('#nwg')?.value,u:$('#nwu')?.value,p:!!$('#nwp')?.checked}};
+const nwBack=k=>{if(!k)return;const set=(i,v)=>{const e=$(i);if(e&&v!=null)e.value=v};set('#nwt',k.t);set('#nwb',k.b);set('#nwg',k.g);set('#nwu',k.u);const p=$('#nwp');if(p)p.checked=k.p};
+ACT.nwimg=async(el)=>{const f=el.files&&el.files[0];if(!f)return;const k=nwKeep();try{NWI=await imgToNews(f)}catch(e){toast(e.message,'bad');return}
+  document.querySelector('#at').dataset.nwk='1';await adminTab('nw');nwBack(k)};
+ACT.nwimgdel=async()=>{const k=nwKeep();NWI='';document.querySelector('#at').dataset.nwk='1';await adminTab('nw');nwBack(k)};
+ACT.nwedit=async el=>{if(!needAdmin())return;NWE=el.dataset.v;NWI='';const b=document.querySelector('#at');if(b)delete b.dataset.nwk;await adminTab('nw');try{window.scrollTo({top:0,behavior:'smooth'})}catch{}};
+ACT.nwcancel=async()=>{NWE=null;NWI='';const b=document.querySelector('#at');if(b)delete b.dataset.nwk;adminTab('nw')};
+ACT.nwzoom=el=>{const z=document.createElement('div');z.className='nwz';z.innerHTML=`<img src="${esc(el.getAttribute('src')||'')}" alt=""><b>✕</b>`;z.onclick=()=>z.remove();document.body.appendChild(z)};
+ACT.nwdel=async el=>{if(!needAdmin())return;if(!await gzConfirm('تمسح الخبر ده؟',{icon:'🗑️',danger:true,ok:'امسح'}))return;await deleteDoc(doc(db,'news',el.dataset.v));NEWS=null;if(NWE===el.dataset.v){NWE=null;NWI=''}adminTab('nw')};
 ACT.wkset=async()=>{if(!needAdmin())return;const t=($('#wkt')?.value||'').trim(),n=+$('#wkn')?.value,x=+$('#wkx')?.value;if(!t||!(n>0)||!(x>=10))return toast('اكتب الاسم والهدف والمكافأة','bad');
   const o={wk:DQ.weekKey(),t:t.slice(0,50),d:($('#wkd')?.value||'').trim().slice(0,90),m:$('#wkm').value,g:$('#wkg').value,n:Math.min(500,n|0),xp:Math.min(500,x|0)};
   await setDoc(doc(db,'config','weekly'),o);WKOV=o;toast('اتحفظ ✅','ok');adminTab('nw')};
@@ -2955,7 +2992,7 @@ async function adminXp(box){
   box.innerHTML=`<div class="card"><b>⭐ مكافآت XP لكل لعبة</b><p class="muted" style="margin:6px 0 0">المدى ده هو الـXP اللي اللاعب بياخده من أضعف نتيجة لأحسن نتيجة معتادة في اللعبة. غيّر الرقمين (أعلى أو أقل من الافتراضي) ودوس حفظ — اللي بيخلّص لعبة بعد الحفظ بياخد القيمة الجديدة. النتايج الأعلى من المعتاد بتتزوّد بنفس النسبة، وأقصى حد للعبة الواحدة 1500 XP.</p></div>
   <div class="list">${Object.keys(GN).map(g=>{const [a,b]=xpRange(g),d=XPB[g],mod=a!==d[0]||b!==d[1];
     return `<div class="item"><span style="font-size:26px">${GI[g]}</span><div class="g"><b>${GN[g]}</b><div class="muted">الافتراضي: من ${d[0]} إلى ${d[1]} XP${mod?' • <span style="color:var(--gold)">معدّل</span>':''}</div>
-    <div class="row" style="margin-top:6px;gap:6px;align-items:center"><span>من</span>${xpIn(g,'min',a)}<span>إلى</span>${xpIn(g,'max',b)}<span>XP</span></div></div><button class="btn sm ghost" data-a="xpreset" data-v="${g}" title="رجوع للافتراضي">↩</button></div>`}).join('')}</div>
+    <div class="row xpr" style="margin-top:6px;gap:6px;align-items:center"><span>من</span>${xpIn(g,'min',a)}<span>إلى</span>${xpIn(g,'max',b)}<span>XP</span></div></div><button class="btn sm ghost" data-a="xpreset" data-v="${g}" title="رجوع للافتراضي">↩</button></div>`}).join('')}</div>
   <p class="muted">ملحوظة: المدى المعتاد في ألعاب النقاط (خمّن اللعبة، دبل الذاكرة، الثعبان) تقريبي لأن الـXP فيها بيتحسب من النقاط.</p>
   <div class="row"><button class="btn gold" data-a="xpsave">💾 حفظ المكافآت</button><button class="btn ghost" data-a="xpresetall">↩ الكل للافتراضي</button></div>`}
 const xpSet=(g,a,b)=>{const q=k=>document.querySelector('[data-xg="'+g+'"][data-xk="'+k+'"]');if(q('min'))q('min').value=a;if(q('max'))q('max').value=b};
