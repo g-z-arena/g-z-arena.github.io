@@ -1060,6 +1060,10 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!importan
 @media(prefers-reduced-motion:reduce){.hqt,.fc,.hpc,.fcar.sh .dl{transition:none}}
 .hqz{display:grid;gap:12px;margin-top:14px}@media(min-width:760px){.hqz{grid-template-columns:3fr 2fr}}
 .qcard{padding:14px;border-radius:20px;background:linear-gradient(160deg,#101a52,#0a0f30);border:1px solid #2f3bb0}.qcard.wk{border-color:#a8791a;background:linear-gradient(160deg,#2a2208,#0a0f30)}
+.stkc{padding:14px;border-radius:20px;background:linear-gradient(160deg,#2b1206,#120a22);border:1px solid #c2561f;margin-bottom:10px}.stkc.risk{animation:stkr 1.6s ease-in-out infinite}@keyframes stkr{50%{box-shadow:0 0 18px #ff5a1f66}}
+.stkc .stf{display:flex;gap:6px;justify-content:space-between;margin:8px 0}.stkc .stf .ms{font-size:clamp(16px,5vw,22px)}.stkc .stf i{flex:1;aspect-ratio:1;max-width:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff0d;font-style:normal;font-size:clamp(14px,4.4vw,20px);filter:grayscale(1);opacity:.45}.stkc .stf i.on{filter:none;opacity:1;background:#ff7a1a30}.stkc .stf i.big{outline:2px solid #ffc21a}
+.stkc .stb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.stkc small{color:var(--mut);font-size:12px}
+.frt{position:relative}.pdot{position:absolute;inset-inline-end:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#3ddc84;border:2px solid #0a0f30;box-shadow:0 0 8px #3ddc84aa}.pst{display:block;font-size:11.5px;color:#3ddc84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pjn{margin-top:4px;padding:3px 10px;font-size:12px}.prv{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--mut)}.prv input{width:auto}
 .qh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.qh b{font:800 16px Changa,Cairo}.qh small{color:var(--mut);font-size:12px}.qh .cnt{background:#ffc21a;color:#1a1200;border-radius:99px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
 .qz{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px;transition:background .2s}.qz+.qz{border-top:1px solid #ffffff12}.qz.ok{background:#ffc21a14}.qz.cl{opacity:.6}
 .qi{font-size:24px;width:34px;text-align:center}.qb{flex:1;min-width:0}.qb b{display:block;font:700 14px Changa,Cairo}.qb small{color:var(--mut);font-size:11.5px}
@@ -1688,12 +1692,37 @@ function clWrap(id,title,sum,body,open=false,card=true){
   const st=clState(),o=id in st?st[id]:open;
   return `<details class="cl${card?' card':''}" data-cl="${id}" ${o?'open':''}><summary><span class="clt">${title}</span><span class="cls">${sum||''}</span><i class="clc" aria-hidden="true"></i></summary><div class="clb">${body}</div></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cl){const st=clState();st[d.dataset.cl]=d.open;try{localStorage.setItem(CLK,JSON.stringify(st))}catch{}}},true);
+/* ---------- حالة الأصحاب: أونلاين / بيلعب إيه / انضم ---------- */
+const PRK='gz_pres',PR={m:{},t:0,hb:0,key:''};
+const presOn=()=>{try{return localStorage.getItem(PRK)!=='0'}catch{return true}};
+const prLive=x=>x&&Date.now()-(+x.t||0)<200000;
+const prDot=id=>prLive(PR.m[id])?'<i class="pdot" title="أونلاين"></i>':'';
+function prTxt(id){const x=PR.m[id];if(!prLive(x))return'';
+  const g=GN[x.g]||'',pl=x.s==='lobby'?'في غرفة '+g:x.s==='playing'?'بيلعب '+g:x.g?'بيلعب '+g:'أونلاين';
+  return `<span class="pst">🟢 ${esc(pl)}</span>${x.r&&x.s==='lobby'?`<a class="btn sm pjn" href="/room/${esc(x.r)}">انضم 🎮</a>`:''}`}
+function prState(){const seg=location.pathname.split('/').filter(Boolean),pg=seg[0]||'home';
+  if(pg==='room'&&CR&&CR.id===seg[1])return{g:String(CR.game||'').slice(0,20),r:CR.status==='lobby'&&!CR.private?String(CR.id).slice(0,40):'',s:CR.status==='lobby'?'lobby':'playing'};
+  if(pg==='play'&&seg[1])return{g:seg[1].slice(0,20),r:'',s:'playing'};
+  if(pg==='quiz')return{g:'quiz',r:'',s:'playing'};
+  return{g:'',r:'',s:'idle'}}
+async function prBeat(force){if(!S.user||S.guest||S.off||!NET.on||document.hidden||!presOn())return;
+  const st=prState(),key=st.g+'|'+st.r+'|'+st.s;if(!force&&key===PR.key&&Date.now()-PR.hb<90000)return;
+  PR.key=key;PR.hb=Date.now();try{await setDoc(doc(db,'presence',me()),{t:Date.now(),...st})}catch{}}
+async function prLoad(){if(!S.user||S.guest||!NET.on||Date.now()-PR.t<40000||!FR.fr.size)return;PR.t=Date.now();
+  const ids=[...FR.fr].slice(0,40);
+  await Promise.all(ids.map(async id=>{try{const d=await getDoc(doc(db,'presence',id));PR.m[id]=d.exists()?d.data():null}catch{}}));frDraw()}
+ACT.prtog=async el=>{try{localStorage.setItem(PRK,el.checked?'1':'0')}catch{}
+  if(el.checked)prBeat(true);else{try{await deleteDoc(doc(db,'presence',me()))}catch{}}toast(el.checked?'أصحابك هيشوفوا حالتك':'حالتك مخفية عن أصحابك','ok')};
+setInterval(()=>{prBeat();if(document.getElementById('frc')||document.getElementById('frb'))prLoad()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)prBeat(true)});
+window.addEventListener('popstate',()=>setTimeout(prBeat,800));
 function frHTML(){const p=S.profile,has=!!p.username;
   const lst=[...FR.fr].map(id=>({id,...(FR.users[id]||{name:'لاعب'})})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
   const body=`  ${has?`<div class="unin" style="margin-top:8px"><span>@</span><input id="fru" placeholder="يوزرنيم صاحبك" dir="ltr" maxlength="17" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="addfr"><button class="btn sm" data-a="addfr">➕ أضف</button></div>`:`<div class="unw" style="margin-top:8px">⚠️ حط اليوزرنيم بتاعك فوق الأول عشان تضيف أصحاب أو حد يضيفك</div>`}
   ${FR.inc.length?`<div class="avt">📩 طلبات صداقة (${FR.inc.length})</div>`+FR.inc.map(r=>`<div class="item"><span class="fav">${frAv({avatar:r.fa})}</span><div class="g"><b>${esc(r.fn)}</b><div class="muted" dir="ltr">@${esc(r.fu)}</div></div><button class="btn sm gold" data-a="accfr" data-f="${esc(r.from)}">✅ قبول</button><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">❌</button></div>`).join(''):''}
   ${FR.out.length?`<div class="avt">⏳ طلبات مستنية رد</div>`+FR.out.map(r=>`<div class="item"><div class="g"><b dir="ltr">@${esc(r.tu||'')}</b></div><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">إلغاء</button></div>`).join(''):''}
-  ${`<div class="frg">${lst.map(x=>`<div class="frt"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><a class="frn" href="/profile/${esc(x.id)}">${esc(x.name)}</a><small>${x.xp!=null?'Lv '+lvl(x.xp):''}</small><button class="x" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة" aria-label="إزالة">✕</button></div>`).join('')||'<p class="muted" style="margin-top:8px;grid-column:1/-1">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`}
+  <label class="prv"><input type="checkbox" data-a="prtog" ${presOn()?'checked':''}> أظهر حالتي (أونلاين / بلعب إيه) لأصحابي</label>
+  ${`<div class="frg">${lst.map(x=>`<div class="frt">${prDot(x.id)}<a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><a class="frn" href="/profile/${esc(x.id)}">${esc(x.name)}</a><small>${x.xp!=null?'Lv '+lvl(x.xp):''}</small>${prTxt(x.id)}<button class="x" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة" aria-label="إزالة">✕</button></div>`).join('')||'<p class="muted" style="margin-top:8px;grid-column:1/-1">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`}
   <div class="frl" hidden>${lst.map(x=>`<div class="item"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><div class="g"><a href="/profile/${esc(x.id)}" style="text-decoration:none"><b>${esc(x.name)}</b></a><div class="muted"><span dir="ltr">${x.username?'@'+esc(x.username):''}</span>${x.xp!=null?' • Lv '+lvl(x.xp):''}</div></div><button class="btn sm ghost" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة">🗑</button></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`;
   const stk=lst.slice(0,4).map(x=>`<span class="fav">${frAv(x)}</span>`).join('');
   const sum=`<span class="stk">${stk}</span><span class="chip">${FR.fr.size}</span>${FR.inc.length?`<span class="chip hot">📩 ${FR.inc.length}</span>`:''}`;
@@ -1706,7 +1735,7 @@ function frbHTML(){const id=CARD.id,p=CARD.p||{},m=S.profile;
   if(FR.inc.some(r=>r.from===id))return `<button class="btn gold" data-a="accfr" data-f="${esc(id)}">✅ اقبل طلب الصداقة</button>`;
   if(FR.out.some(r=>r.to===id))return '<span class="muted">⏳ طلب الصداقة اتبعت — مستني الرد</span>';
   return `<button class="btn" data-a="addfrto">➕ أضف صديق</button>`}
-function frDraw(){const a=document.getElementById('frc');if(a&&S.profile)a.innerHTML=frHTML();const b=document.getElementById('frb');if(b&&S.profile&&CARD.p)b.innerHTML=frbHTML()}
+function frDraw(){prLoad();const a=document.getElementById('frc');if(a&&S.profile)a.innerHTML=frHTML();const b=document.getElementById('frb');if(b&&S.profile&&CARD.p)b.innerHTML=frbHTML()}
 async function sendReq(to,tu){const p=S.profile;if(!p.username)return toast('حط اليوزرنيم بتاعك الأول','bad');
   if(FR.fr.has(to))return toast('أصحاب بالفعل ✅','ok');
   if(FR.inc.some(r=>r.from===to))return acceptFr(to);
@@ -1983,8 +2012,19 @@ function renderQuests(){const el=$('#hqz');if(!el||!S.user||!S.profile)return;
   const row=(q,key,p,v)=>{const cur=Math.min(q.n,DQ.val(p,q.m)),ok=cur>=q.n,cl=!!qc[key];
     return `<div class="qz ${cl?'cl':ok?'ok':''}"><span class="qi">${q.ic}</span><div class="qb"><b>${esc(q.t)}</b><div class="qbar"><i style="width:${Math.round(cur/q.n*100)}%"></i></div><small>${cur}/${q.n}</small></div>${cl?'<span class="qd">✅</span>':`<button class="btn sm ${ok?'gold shine':'ghost'}" data-a="qclaim" data-v="${v}" ${ok?'':'disabled'}>+${q.xp} XP</button>`}</div>`};
   const dn=qs.filter(q=>qc['d'+dk+'_'+q.idx]).length;
-  el.innerHTML=`<div class="qcard"><div class="qh"><b>🎯 مهام اليوم <span class="cnt">${dn}/3</span></b><small>تتجدد بعد ${DQ.left(DQ.dayEnd(now)-now)}</small></div>${qs.map(q=>row(q,'d'+dk+'_'+q.idx,s.d.p,q.idx)).join('')}</div>
+  el.innerHTML=stkHtml(dk,now)+`<div class="qcard"><div class="qh"><b>🎯 مهام اليوم <span class="cnt">${dn}/3</span></b><small>تتجدد بعد ${DQ.left(DQ.dayEnd(now)-now)}</small></div>${qs.map(q=>row(q,'d'+dk+'_'+q.idx,s.d.p,q.idx)).join('')}</div>
   <div class="qcard wk"><div class="qh"><b>🏆 تحدي الأسبوع</b><small>ينتهي بعد ${DQ.left(DQ.weekEnd(now)-now)}</small></div>${row(w,'w'+wk,s.w.p,'w')}<p class="muted" style="margin:6px 2px 0;font-size:12.5px">${esc(w.d||'')}${w.g&&GN[w.g]?' — في '+esc(GN[w.g]):''}</p></div>`}
+const STK={rew:n=>10+5*Math.min(n,7)+(n%7===0?100:0)};
+function stkState(dk){const st=(S.profile&&S.profile.st)||{},y=DQ.dayKey(Date.now()-864e5);
+  const done=st.l===dk,alive=done||st.l===y,cur=alive?(+st.n||0):0;return {st,done,cur,next:done?cur:cur+1}}
+function stkHtml(dk,now){const {st,done,cur,next}=stkState(dk),left=DQ.dayEnd(now)-now,risk=!done&&cur>0&&left<4*36e5,pos=cur%7||(cur>0?7:0);
+  const dots=[1,2,3,4,5,6,7].map(i=>`<i class="${i<=pos&&cur>0?'on':''}${i===7?' big':''}">${i===7?'🎁':'🔥'}</i>`).join('');
+  const rw=STK.rew(next);
+  return `<div class="stkc${risk?' risk':''}"><div class="qh"><b>🔥 سلسلة الأيام <span class="cnt">${cur}</span></b><small>${done?'اتستلمت النهارده ✅':'بتتجدد بعد '+DQ.left(left)}</small></div><div class="stf">${dots}</div><div class="stb"><small>${st.b?'أطول سلسلة: '+st.b+' يوم · ':''}${risk?'⚠️ السلسلة هتتقطع — استلم دلوقتي!':next%7===0&&!done?'🎁 النهارده يوم الجائزة الكبيرة!':done?'بكرة: +'+STK.rew(cur+1)+' XP'+((cur+1)%7===0?' 🎁':''):'مكافأة النهارده +'+rw+' XP'}</small>${done?'':`<button class="btn sm" data-a="stclaim">استلم +${rw} XP</button>`}</div></div>`}
+ACT.stclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
+  const dk=DQ.dayKey(),{done,next,st}=stkState(dk);if(done)return;el.disabled=true;const xp=STK.rew(next),ns={n:next,l:dk,b:Math.max(+st.b||0,next)};
+  try{await updateDoc(doc(db,'users',S.user.uid),{xp:increment(xp),st:ns});S.profile.st=ns;S.profile.xp=(S.profile.xp||0)+xp;LBC={};toast('🔥 +'+xp+' XP — سلسلة '+next+' يوم','ok');if(next%7===0)confetti(120);renderQuests()}
+  catch(e){console.error(e);toast('معرفتش أسلّم المكافأة — جرّب تاني','bad');el.disabled=false}};
 ACT.qclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
   const v=el.dataset.v,dk=DQ.dayKey(),wk=DQ.weekKey(),qc=qcOf(),s=DQ.load(S.user.uid);let key,xp,ok;
   if(v==='w'){const w=wkNow();key='w'+wk;xp=w.xp;ok=DQ.val(s.w.p,w.m)>=w.n}
@@ -2060,7 +2100,7 @@ ACT.wkset=async()=>{if(!needAdmin())return;const t=($('#wkt')?.value||'').trim()
   await setDoc(doc(db,'config','weekly'),o);WKOV=o;toast('اتحفظ ✅','ok');adminTab('nw')};
 ACT.wkclr=async()=>{if(!needAdmin())return;await deleteDoc(doc(db,'config','weekly'));WKOV={};toast('رجع تلقائي ✅','ok');adminTab('nw')};
 /* أدمن: الإشعارات التلقائية (بيحفظها الـWorker في D1 وبيشغّلها بالـcron) */
-const AUTOS=[['quests','🎯 مهام اليوم الجديدة'],['evening','🔥 تذكير المساء'],['weekStart','🏆 بداية تحدي الأسبوع (السبت)'],['weekEnd','⏳ آخر يوم في التحدي (الجمعة)'],['weekend','🎉 دعوة ويك إند (الخميس)'],['shop','🛍️ عناصر جديدة في المتجر','ev'],['overtake','😮 تخطّي لاعب من أعلى 5','ev'],['event1h','📅 فعالية هتبدأ بعد ساعة','ev']];
+const AUTOS=[['quests','🎯 مهام اليوم الجديدة'],['evening','🔥 تذكير المساء'],['weekStart','🏆 بداية تحدي الأسبوع (السبت)'],['weekEnd','⏳ آخر يوم في التحدي (الجمعة)'],['weekend','🎉 دعوة ويك إند (الخميس)'],['shop','🛍️ عناصر جديدة في المتجر','ev'],['overtake','😮 تخطّي لاعب من أعلى 5','ev'],['event1h','📅 فعالية هتبدأ بعد ساعة','ev'],['comeback','👋 وحشتنا (غايب 3–14 يوم)']];
 const hrOpts=(v)=>Array.from({length:24},(_,h)=>`<option value="${h}" ${h===+v?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
 async function adminAuto(){const el=$('#aut');if(!el)return;
   try{const j=await pushAdmin('/auto',{});const c=j.cfg;

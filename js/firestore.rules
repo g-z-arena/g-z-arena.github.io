@@ -56,7 +56,9 @@ service cloud.firestore {
         // اليوزرنيم: بيتحط مرة واحدة بس (لما يكون فاضي) ولازم يتسجّل في usernames لنفس اللاعب
         && usernameOk()
         // مهام اليوم وتحدي الأسبوع: ختم الاستلام (qc) — استلام واحد بس في التحديث، بمفتاح اليوم/الأسبوع الحالي، والـXP ليه سقف
-        && qcOk();
+        && qcOk()
+        // سلسلة الأيام (st): مرة واحدة في اليوم، بتزيد 1 لو امبارح اتستلم وإلا بترجع 1، والـXP ليه سقف
+        && stOk();
     }
 
     // مفاتيح الاستلام: d<YYYYMMDD UTC>_0..2 لمهام اليوم، و w<رقم الأسبوع> لتحدي الأسبوع (الأسبوع بيبدأ السبت 00:00 UTC).
@@ -82,6 +84,25 @@ service cloud.firestore {
             && ((ks[0] in a && !(ks[0] in b) ? 1 : 0) + (ks[1] in a && !(ks[1] in b) ? 1 : 0)
                 + (ks[2] in a && !(ks[2] in b) ? 1 : 0) + (ks[3] in a && !(ks[3] in b) ? 1 : 0)) <= 1
             && dx <= 500);
+    }
+
+    // سلسلة الأيام: users/{uid}.st = {n: الحالية, l: آخر يوم استلم (UTC YYYYMMDD), b: أطول سلسلة}
+    function stOk() {
+      let a = request.resource.data.get('st', {});
+      let b = resource.data.get('st', {});
+      let t = request.time;
+      let y = t - duration.value(1, 'd');
+      let today = t.year() * 10000 + t.month() * 100 + t.day();
+      let yd = y.year() * 10000 + y.month() * 100 + y.day();
+      let dx = request.resource.data.get('xp', 0) - resource.data.get('xp', 0);
+      let bn = b.get('n', 0);
+      let bl = b.get('l', 0);
+      return a == b
+        || (a is map && a.keys().hasOnly(['n', 'l', 'b'])
+            && a.l == today && bl != today
+            && a.n == (bl == yd ? bn + 1 : 1)
+            && a.b == (a.n > b.get('b', 0) ? a.n : b.get('b', 0))
+            && dx >= 0 && dx <= 10 + 5 * (a.n > 7 ? 7 : a.n) + (a.n % 7 == 0 ? 100 : 0));
     }
 
     function unameRe(u) { return u is string && u.matches('^[a-z0-9_]{3,16}$'); }
@@ -196,13 +217,28 @@ service cloud.firestore {
       return request.resource.data.get('monthly', {}).diff(resource.data.get('monthly', {})).affectedKeys().hasOnly([mk]);
     }
 
+    // حالة الأصحاب (أونلاين / بيلعب إيه): presence/{uid} — صاحبها وأصحابه بس يقروه. t = آخر نبضة، g = اللعبة، r = كود الغرفة، s = lobby|playing|idle
+    match /presence/{uid} {
+      allow read: if signed() && (request.auth.uid == uid
+        || exists(/databases/$(database)/documents/users/$(uid)/friends/$(request.auth.uid)));
+      allow create, update: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['t', 'g', 'r', 's'])
+        && request.resource.data.t is int
+        && request.resource.data.t > request.time.toMillis() - 600000
+        && request.resource.data.t < request.time.toMillis() + 600000
+        && request.resource.data.get('g', '') is string && request.resource.data.get('g', '').size() <= 20
+        && request.resource.data.get('r', '') is string && request.resource.data.get('r', '').size() <= 40
+        && request.resource.data.get('s', '') is string && request.resource.data.get('s', '').size() <= 10;
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+
     match /users/{uid} {
       allow read: if signed();
       allow create: if signed() && request.auth.uid == uid
         && request.resource.data.get('xp', 0) == 0
         && request.resource.data.get('wins', 0) == 0
         && request.resource.data.get('played', 0) == 0
-        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'lvc', 'eq'])
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'lvc', 'eq', 'st'])
         // لو الحساب الجديد فيه username لازم يكون صحيح ومتسجّل لنفس اللاعب في نفس الـ batch
         && (!('username' in request.resource.data)
             || (unameRe(request.resource.data.username)

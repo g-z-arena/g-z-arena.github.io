@@ -145,6 +145,7 @@ const AUTO_DEF = {
   shop: {on: true, h: 0},            /* عناصر جديدة في المتجر (بيتجمّع 10 دقايق) */
   overtake: {on: true, h: 0},        /* لاعب من أعلى 5 XP اتخطّى */
   event1h: {on: true, h: 0},         /* فعالية/بطولة هتبدأ بعد ساعة */
+  comeback: {on: true, h: 19},       /* وحشتنا: لاعب غايب 3–14 يوم (رسالة شخصية، مرة كل 7 أيام) */
 };
 const AUTO_MSG = {
   quests: {url: '/', list: [
@@ -154,7 +155,8 @@ const AUTO_MSG = {
   evening: {url: '/', list: [
     ['🔥 لسه عندك مهام النهارده', 'استلم XP قبل ما تتجدد'],
     ['🎮 وقت اللعب', 'ادخل غرفة مع صحابك أو خلّص مهامك'],
-    ['🏆 دقايق بس', 'كمّل مهامك وتحدي الأسبوع النهارده']]},
+    ['🏆 دقايق بس', 'كمّل مهامك وتحدي الأسبوع النهارده'],
+    ['🔥 سلسلة الأيام', 'استلم مكافأة النهارده قبل ما سلسلتك تتقطع']]},
   weekStart: {url: '/', list: [['🏆 تحدي الأسبوع الجديد بدأ', 'افتح الرئيسية وشوف التحدي ومكافأته']]},
   weekEnd: {url: '/', list: [['⏳ آخر يوم في تحدي الأسبوع', 'كمّل تحديك واستلم المكافأة قبل ما يتجدد']]},
   weekend: {url: '/games', list: [['🎉 ويك إند الألعاب', 'ادخل غرفة مع صحابك دلوقتي']]},
@@ -162,6 +164,7 @@ const AUTO_MSG = {
   shop: {url: '/shop', list: [['🛍️ جديد في المتجر', 'عناصر جديدة اتضافت — الحق قبل ما تخلص']]},
   overtake: {url: '/leaderboard', list: [['😮 اتخطّيت في المتصدرين', 'لاعب عدّاك في أعلى 5 — رجّع مكانك']]},
   event1h: {url: '/events', list: [['📅 فعالية هتبدأ بعد ساعة', 'جهّز نفسك وادخل مع الناس']]},
+  comeback: {url: '/', list: [['🎮 وحشتنا في GZ Arena', 'فيه مهام يومية مستنياك — ادخل خد XP بسهولة']]},
 };
 const mergeAuto = o => {
   const c = JSON.parse(JSON.stringify(AUTO_DEF)), hr = v => Math.max(0, Math.min(23, v | 0));
@@ -235,6 +238,24 @@ async function processEvents(env, cfg, t) {
     await startCamp(env, '📅 ' + clean(e.title, 40) + ' هتبدأ بعد ساعة', e.prize ? 'الجايزة: ' + clean(e.prize, 50) + ' — ادخل وشارك' : 'جهّز نفسك وشارك مع الناس', '/events');
   }
 }
+/* وحشتنا: أجهزة اللاعب ما فتحتش من 3–14 يوم → رسالة شخصية (مرة كل 7 أيام). آخر نشاط = أحدث tokens.updated للاعب (التطبيق بيسجّل نفسه كل فتحة) */
+const CB_MSG = [
+  [3, '🎮 وحشتنا في GZ Arena', 'فيه 3 مهام يومية مستنياك — ادخل خد XP بسهولة'],
+  [7, '🔥 رجّع سلسلتك', 'فاتك كام يوم — ابدأ سلسلة جديدة وخد مكافأة كل يوم'],
+  [11, '👋 لسه فاكرينك', 'مواسم وألعاب جديدة اتضافت — تعالى شوفها']];
+async function processComeback(env, cfg, t) {
+  if (!cfg.comeback.on || inQuiet(t.h, cfg.quiet) || t.h !== cfg.comeback.h) return;
+  const now = Date.now();
+  const rows = (await env.DB.prepare("SELECT uid, MAX(updated) AS u FROM tokens GROUP BY uid HAVING u < ?1 AND u > ?2 AND uid NOT IN (SELECT substr(k,4) FROM notif_log WHERE k LIKE 'cb:%' AND t > ?3) LIMIT 12")
+    .bind(now - 3 * 864e5, now - 14 * 864e5, now - 7 * 864e5).all()).results || [];
+  for (const r of rows) {
+    const ins = await env.DB.prepare('INSERT INTO notif_log(k,t) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET t=?2 WHERE t<?3').bind('cb:' + r.uid, now, now - 7 * 864e5).run();
+    if (!ins.meta.changes) continue;
+    const days = Math.floor((now - r.u) / 864e5), m = [...CB_MSG].reverse().find(x => days >= x[0]) || CB_MSG[0];
+    const toks = (await env.DB.prepare('SELECT token FROM tokens WHERE uid=?1 ORDER BY updated DESC LIMIT 3').bind(r.uid).all()).results || [];
+    await Promise.all(toks.map(k => sendFcm(env, k.token, {type: 'auto', title: m[1], body: m[2], url: '/', tag: 'cb'})));
+  }
+}
 /* بيبعت دفعة من أقدم حملة شغّالة */
 async function runCampaign(env) {
   const c = await env.DB.prepare("SELECT * FROM camp WHERE status='run' ORDER BY id LIMIT 1").first();
@@ -288,6 +309,7 @@ export default {
         const cfg = await getAuto(env), t = cairoNow();
         await processShop(env, cfg, t);
         try { await processEvents(env, cfg, t); } catch (e) { console.log('events error', e && e.message); }
+        try { await processComeback(env, cfg, t); } catch (e) { console.log('comeback error', e && e.message); }
         await runCampaign(env);
       }
       catch (e) { console.log('cron error', e && e.message); }
