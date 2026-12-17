@@ -1440,11 +1440,11 @@ function offBar(){let b=document.getElementById('offb');
   document.documentElement.classList.toggle('offline',!NET.on);
   if(NET.on){b&&b.remove();return}
   if(!b){b=document.createElement('div');b.id='offb';document.body.prepend(b)}
-  b.innerHTML='<span class="ms">cloud_off</span> أنت أوفلاين — متاح: الألعاب الفردية والشطرنج على نفس الجهاز'}
+  b.innerHTML='<span class="ms">cloud_off</span> أنت أوفلاين — متاح: الألعاب الفردية والشطرنج على نفس الجهاز — والجماعي بالهوتسبوت بس'}
 function netChange(on){if(window.__GZLAN||NET.on===on)return;NET.on=on;offBar();
   if(on){toast('🌐 رجع النت','ok');syncOffQ();
     if(S.guest||S.off){RELOAD_NEXT=true;const pg=location.pathname.split('/')[1]||'';if(!['play','quiz'].includes(pg))location.reload()}}
-  else toast('📴 النت قطع — اللعب الفردي لسه شغال','bad')}
+  else{toast('📴 النت قطع — اللعب الفردي لسه شغال، والجماعي بالهوتسبوت بس','bad');if(['games','home'].includes(location.pathname.split('/')[1]||'home'))try{route()}catch{}}}
 addEventListener('online',()=>netChange(true));addEventListener('offline',()=>netChange(false));
 if(window.GZN&&GZN.Network){GZN.Network.getStatus().then(s=>netChange(!!s.connected)).catch(()=>{});GZN.Network.addListener('networkStatusChange',s=>netChange(!!s.connected))}
 document.addEventListener('DOMContentLoaded',offBar);if(document.readyState!=='loading')offBar();
@@ -1494,6 +1494,13 @@ async function appSetHTML(){const g=window.GZN,c=g.cfg,i=await g.info();
   ${up?(g.updater&&up.apk?`<button class="btn" style="margin-top:10px;width:100%" data-a="updgo">⬇ حدّث الآن (${esc(up.tag||'')})</button>`:`<a class="btn" style="margin-top:10px;width:100%;text-decoration:none" href="${esc(up.url)}" target="_blank" rel="noopener">⬇ نزّل الإصدار الجديد (${esc(up.tag||'')})</a>`):''}
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost sm" style="flex:1" data-a="appclr">🧹 مسح الكاش</button><button class="btn ghost sm" style="flex:1" data-a="appupd">🔄 فحص التحديثات</button><button class="btn ghost sm" style="flex:1" data-a="appshare">📤 شارك التطبيق</button></div></div></div>`}
 const lanModal=(body)=>{$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card lanm" style="max-width:420px;max-height:88vh;overflow:auto;text-align:start"><button class="x" data-a="closeauth">✕</button><h2>🛜 لعب محلي بدون إنترنت</h2>${body}</div></div>`};
+const offMP=()=>!NET.on&&!window.__GZLAN; /* أوفلاين وبرّا شبكة الهوست: الجماعي ممنوع غير بالهوتسبوت */
+function lanNeed(){lanModal(`<p style="font-size:14px;line-height:1.9">📴 أنت أوفلاين — اللعب الجماعي دلوقتي <b>بالهوتسبوت بس</b>. مينفعش تعمل غرفة أو تدخل بكود أو غرفة عامة غير لما تكون متصل بشبكة الهوست اللي فاتح الغرفة.</p>
+  ${window.GZN&&GZN.lan?`<div class="mkc"><button class="btn lg gold" data-a="lanscan2"><b>🛜 دوّر على هوست قريب</b><small>اتصل بهوتسبوت صاحبك وهنلاقي غرفته لوحدنا</small></button>
+  <button class="btn lg" data-a="lanhost"><b>📡 أنا الهوست</b><small>افتح هوتسبوتك وخلّي صحابك يدخلوا عليك</small></button></div>`:'<p class="muted" style="font-size:13px">اللعب بالهوتسبوت متاح في تطبيق الأندرويد بس.</p>'}
+  <p class="muted" style="font-size:12px;margin-top:10px">متاح أوفلاين من غير هوتسبوت: الألعاب الفردية والشطرنج ضد البوت أو على نفس الجهاز.</p>`)}
+ACT.lannd=()=>lanNeed();
+ACT.lanscan2=()=>{$('#modal').innerHTML='';LANX.tried=false;if(location.pathname.split('/')[1]!=='games')return go('/games');lanxPaint();lanxScan();const b=document.querySelector('.lanx');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})};
 ACT.lanhost=()=>lanModal(`<p class="muted" style="font-size:13px;line-height:1.8">الألعاب الجماعية بتشتغل على موبايلك مباشرة، واللاعبين بيتصلوا بيك من غير إنترنت — فمفيش لاج السيرفر.</p>
   <ol><li>شغّل <b>نقطة الاتصال (الهوتسبوت)</b> من إعدادات الموبايل — مش لازم تكون فيها إنترنت.</li><li>خلّي صحابك يتصلوا بشبكة الواي فاي بتاعتك (لو الموبايل سأل "تفضل متصل من غير إنترنت؟" يوافقوا).</li><li>اضغط <b>ابدأ</b> وافتح غرفة. صحابك يفتحوا التطبيق وهتظهرلهم غرفتك لوحدها في <b>«🛜 الغرف الحصرية»</b> من غير كود — أو يفتحوا العنوان اللي هيظهر لك في أي متصفح.</li></ol>
   <button class="btn" style="width:100%" data-a="lango">▶ ابدأ وضع الشبكة المحلية</button>
@@ -2239,14 +2246,14 @@ function viewHome(){
 }
 
 /* ---------- الغرف ---------- */
-function roomsLive(el){
+function roomsLive(el){if(!el)return;
   listen(onSnapshot(query(collection(db,'rooms'),where('status','==','lobby'),where('pv','==',false),limit(15)),s=>{
     const a=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!r.pv&&r.createdAt>Date.now()-6*3600e3&&G[r.game]);
     const rc=$('#rcnt');if(rc)rc.textContent=a.length;
     el.innerHTML=a.map(r=>`<div class="item"><span style="font-size:26px">${G[r.game].icon}</span><div class="g"><b>${G[r.game].name}</b><div class="muted">الهوست: ${esc(r.hostName)} • ${r.playerIds.length}/${G[r.game].max}</div></div><button class="btn sm" data-a="join" data-v="${r.id}">ادخل</button></div>`).join('')||'<p class="muted">مفيش غرف مفتوحة — اعمل غرفتك من صفحة الألعاب</p>'}));
 }
 const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,fr:(S.profile.eq&&S.profile.eq.frame)||'',score:0});
-ACT.mk=el=>{if(!NET.on)return toast('📴 الغرف محتاجة إنترنت','bad');const k=el.dataset.v;if(!G[k])return;
+ACT.mk=el=>{if(offMP())return lanNeed();const k=el.dataset.v;if(!G[k])return;
   amodal(`<h3 style="margin:0 0 4px;font:800 22px Changa">${G[k].icon} إنشاء غرفة — ${G[k].name}</h3><p class="muted" style="margin:0 0 12px">اختار نوع الغرفة</p>
   <div class="mkc"><button class="btn lg gold" data-a="mkgo" data-v="${k}" data-p="0"><b>🌐 غرفة عامة</b><small>بتظهر لكل اللاعبين في «غرف مفتوحة»</small></button>
   <button class="btn lg" data-a="mkgo" data-v="${k}" data-p="1"><b>🔒 غرفة خاصة</b><small>مش بتظهر في القايمة — بالكود أو اللينك بس</small></button></div>`)};
@@ -2260,8 +2267,8 @@ ACT.mkgo=async el=>{if(MKBUSY)return;MKBUSY=true;try{const k=el.dataset.v,pv=el.
     if(!id)return toast('حاول تاني','bad')}
   else id=(await addDoc(collection(db,'rooms'),{...base,code:String(1000+Math.random()*9000|0)})).id;
   $('#modal').innerHTML='';go('/room/'+id)}finally{MKBUSY=false}};
-ACT.join=el=>{go('/room/'+el.dataset.v)};
-ACT.joinCode=async()=>{if(!NET.on)return toast('📴 الغرف محتاجة إنترنت','bad');const c=$('#jc').value.trim().toUpperCase();if(!c)return;
+ACT.join=el=>{if(offMP())return lanNeed();go('/room/'+el.dataset.v)};
+ACT.joinCode=async()=>{if(offMP())return lanNeed();const c=$('#jc').value.trim().toUpperCase();if(!c)return;
   /* غرفة خاصة: الكود (8 حروف/أرقام) هو رقم الغرفة نفسه */
   if(/^[A-Z2-9]{8}$/.test(c)){try{const x=await getDoc(doc(db,'rooms',c));if(x.exists())return go('/room/'+c)}catch(e){console.error(e)}return toast('الكود ده مش صح','bad')}
   const s=await getDocs(query(collection(db,'rooms'),where('code','==',c),where('pv','==',false),limit(5)));const d=s.docs.find(x=>x.data().status==='lobby'||x.data().playerIds.includes(S.user.uid)||x.data().status==='playing');if(!d)return toast('الكود ده مش صح','bad');go('/room/'+d.id)};
@@ -2278,8 +2285,8 @@ function viewGames(){warmGames();warmAv();
     ${nx?`<div class="sec" data-k="mix"><h2>♟️ فردي وجماعي<span class="cnt">${nx}</span></h2></div><div class="gg" data-k="mix">${gameCards(false,'mix')}</div>`:''}
     <div class="sec" data-k="solo"><h2>🧠 تحديات فردية<span class="cnt">${ns}</span></h2></div><div class="gg" data-k="solo">${gameCards(false,'solo')}</div>
   </div>
-  <aside class="gside"><div class="card jn"><b>🔑 ادخل بكود غرفة</b><div class="row"><input id="jc" placeholder="كود الغرفة (4 أرقام أو 8 للخاصة)" maxlength="8" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
-  <div class="card rm"><b>🔴 الغرف المفتوحة</b><div id="rooms" class="list"></div></div></aside></div>`;
+  <aside class="gside">${offMP()?`<div class="card jn"><b>📴 أنت أوفلاين</b><p class="muted" style="margin:6px 0 10px;font-size:13px;line-height:1.7">الكود والغرف العامة محتاجين إنترنت. للعب مع صحابك من غير نت: اتصل بهوتسبوت الهوست أو افتح هوتسبوتك.</p><button class="btn" style="width:100%" data-a="lannd">🛜 العب بالهوتسبوت</button></div>`:`<div class="card jn"><b>🔑 ادخل بكود غرفة</b><div class="row"><input id="jc" placeholder="كود الغرفة (4 أرقام أو 8 للخاصة)" maxlength="8" data-enter="joinCode"><button class="btn" data-a="joinCode">دخول</button></div></div>
+  <div class="card rm"><b>🔴 الغرف المفتوحة</b><div id="rooms" class="list"></div></div>`}</aside></div>`;
   roomsLive($('#rooms'));
   uiFx();
 }
