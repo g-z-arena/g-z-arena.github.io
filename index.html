@@ -87,7 +87,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 .list>*{margin:6px 0}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .item .g{flex:1;min-width:0}
-.xpr{flex-wrap:nowrap;justify-content:flex-start}.xpr input{width:auto!important;flex:1 1 0;min-width:56px;max-width:92px;margin:0;padding:8px 6px}.xpr span{flex:none;font-size:13px}
+.xpr{flex-wrap:nowrap;justify-content:flex-start}.xpr input{width:auto!important;flex:1 1 0;min-width:38px;max-width:92px;margin:0;padding:8px 4px;text-align:center}.xpr span{flex:none;font-size:12.5px}@media(max-width:400px){.xpr{gap:4px!important;flex-wrap:wrap}.xpr span{font-size:11.5px}}
 .rk{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#0a0f2a;margin:5px 0;text-align:right}
 .rk span:nth-child(2){flex:1}
 .rk.me{border:1px solid var(--gold)}
@@ -1540,6 +1540,17 @@ function applyUi(){try{const c=window.GZN&&GZN.cfg;if(!c)return;const b=document
   const a=ACCS[c.ac]||ACCS.p;r.style.setProperty('--purple',a[0]);r.style.setProperty('--purple2',a[1]);
   if(c.sfx===false&&SFX_ON){SFX_ON=false;try{localStorage.setItem('gz_sfx','0')}catch{}}else if(c.sfx!==false&&!SFX_ON&&c.sfxSet){SFX_ON=true;try{localStorage.setItem('gz_sfx','1')}catch{}}}catch{}}
 ACT.appsel=el=>{const k=el.dataset.k,v=el.dataset.v;if(!/^(fs|ac)$/.test(k))return;GZN.setCfg(k,v);applyUi();cfgSync();ACT.appset()};
+/* تحديث إجباري (للأدمن): بيمسح الـService Worker والكاش وبيجبر المتصفح يعيد تحميل الصفحة وملفاتها من السيرفر */
+try{if(/[?&]_r=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch{}
+ACT.hardrf=async el=>{if(el&&el.disabled)return;if(el)el.disabled=true;const old=el&&el.textContent;if(el)el.textContent='⏳ بيتحدّث…';
+  try{
+    if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.unregister().catch(()=>0)))}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+    if(NET.on){const u=new Set([location.pathname||'/','/index.html']);performance.getEntriesByType('resource').forEach(e=>{try{const x=new URL(e.name);if(x.origin===location.origin&&/\.(js|mjs|css|json|webmanifest)$/.test(x.pathname))u.add(x.pathname)}catch{}});
+      await Promise.all([...u].slice(0,120).map(x=>fetch(x,{cache:'reload'}).catch(()=>0)))}
+    toast('🔄 اتحدّثت — بيعيد التحميل','ok');
+  }catch(e){console.error('hardrf',e)}
+  setTimeout(()=>{const q=location.search?location.search+'&_r=':'?_r=';location.replace(location.pathname+q+Date.now()+location.hash)},500)};
 ACT.appclr=async()=>{try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}toast('🧹 اتمسح الكاش — هيتحمّل تاني من الأول','ok');setTimeout(()=>location.reload(),900)}catch{toast('تعذّر مسح الكاش','bad')}};
 ACT.appcfg=async el=>{const g=GZN,k=el.dataset.v;if(!/^(hap|rem|awake|imm|sfx|rm|zen)$/.test(k))return;const v=!(k==='sfx'||k==='zen'?g.cfg[k]!==false:g.cfg[k]);if(k==='sfx')g.cfg.sfxSet=1;const ok=await g.setCfg(k,v);applyUi();if(k==='rem'&&v&&ok===false){g.cfg.rem=false;localStorage.setItem('gz_app',JSON.stringify(g.cfg));toast('فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف','bad')}cfgSync();ACT.appset()};
 ACT.appremt=el=>{if(/^\d\d:\d\d$/.test(el.value)){GZN.setCfg('remT',el.value);toast('⏰ اتحدّد التذكير '+el.value,'ok');cfgSync()}};
@@ -3234,7 +3245,7 @@ function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
   const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش']]]];
-  view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
+  view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><button class="btn sm ghost adrf" data-a="hardrf" title="بيمسح الكاش والـService Worker ويجبر المتصفح يحمّل أحدث نسخة من الموقع">🔄 تحديث إجباري</button><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
   admCount();adminTab(AT)}
 /* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
 function admCount(){const box=$('#at');if(!box||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
