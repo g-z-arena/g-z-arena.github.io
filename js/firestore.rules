@@ -274,6 +274,18 @@ service cloud.firestore {
       }
 
       // دعوات اللعب: users/{المدعو}/invites/{الداعي} — الداعي لازم يكون في أصحاب المدعو
+      // نكز صديق: نكزة واحدة كل 5 دقايق من نفس الصاحب، والمستلم بيشوفها ويمسحها
+      match /pokes/{fid} {
+        allow read, delete: if signed() && request.auth.uid == uid;
+        allow create, update: if signed() && request.auth.uid == fid
+          && exists(/databases/$(database)/documents/users/$(uid)/friends/$(fid))
+          && request.resource.data.keys().hasOnly(['fn', 't'])
+          && request.resource.data.fn == myUser().get('name', '')
+          && request.resource.data.t is int
+          && request.resource.data.t > request.time.toMillis() - 600000
+          && request.resource.data.t < request.time.toMillis() + 600000
+          && (resource == null || request.resource.data.t >= resource.data.t + 290000);
+      }
       match /invites/{fid} {
         allow read, delete: if signed() && request.auth.uid == uid;
         allow create, update: if signed() && request.auth.uid == fid

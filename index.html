@@ -1091,6 +1091,11 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!importan
 .mo2{display:flex;align-items:flex-end;gap:8px;height:128px;margin-top:10px}.mo2>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font-size:11px;color:var(--mut)}.mo2 u{text-decoration:none;font-size:10.5px;font-weight:800;color:var(--text);min-height:13px}.mo2 i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--blue),var(--purple));transition:height .5s cubic-bezier(.2,.8,.2,1)}.mo2 .cur i{background:linear-gradient(180deg,var(--gold),#ff7a00)}
 .bagc{max-width:460px!important}.bag-t{margin:8px 0}.bag-t .btn{white-space:nowrap}.bag-t small{opacity:.7}
 .bag-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:6px}.bag-i{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:16px;background:#0a0f2a;border:1px solid color-mix(in srgb,var(--rc,#4c5bd6) 50%,var(--line));text-align:center}.bag-i.on{box-shadow:0 0 0 2px var(--gold)}.bag-i b{font-size:13px;line-height:1.3}.bag-i small{color:var(--rc);font-weight:700}.bag-pv{min-height:64px;width:100%;display:grid;place-items:center}.bag-pv .shp{transform:scale(.9)}.bag-i .btn{width:100%}
+
+.frt{cursor:pointer;-webkit-tap-highlight-color:transparent}.frt:active{transform:scale(.96)}.frt:hover{border-color:var(--blue)}
+.fsh{max-width:380px!important;text-align:center}.fsh-hd{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:10px}.fsh-hd .fav{width:84px;height:84px;font-size:46px}.fsh-hd b{font-size:18px}.fsh-hd small{color:var(--mut)}.fsh-st{font-size:12.5px;color:var(--mut);background:#ffffff0d;border-radius:999px;padding:2px 12px}.fsh-st.on{color:#3ddc84;background:#3ddc8418}
+.fsh-cmp{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:#ffffff08;border:1px solid var(--line);font-size:13px;margin-bottom:10px}.fsh-cmp b{color:var(--gold)}
+.fsh-g{display:grid;gap:8px}.fsh-g .btn{width:100%;text-align:center;text-decoration:none}.btn.danger{color:#ff6b6b;border-color:#ff6b6b55}
 .qh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.qh b{font:800 16px Changa,Cairo}.qh small{color:var(--mut);font-size:12px}.qh .cnt{background:#ffc21a;color:#1a1200;border-radius:99px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
 .qz{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px;transition:background .2s}.qz+.qz{border-top:1px solid #ffffff12}.qz.ok{background:#ffc21a14}.qz.cl{opacity:.6}
 .qi{font-size:24px;width:34px;text-align:center}.qb{flex:1;min-width:0}.qb b{display:block;font:700 14px Changa,Cairo}.qb small{color:var(--mut);font-size:11.5px}
@@ -1731,6 +1736,9 @@ function startSocial(){stopSocial();const u=me(),er=n=>e=>console.error(n,e);
     FR.ready.inc=1;FR.inc=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('req-in')));
   FR.un.push(onSnapshot(query(collection(db,'requests'),where('from','==',u)),s=>{FR.out=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('req-out')));
   FR.un.push(onSnapshot(collection(db,'users',u,'invites'),s=>{FR.inv=s.docs.map(d=>({id:d.id,...d.data()}));socialUI()},er('invites')));
+  FR.un.push(onSnapshot(collection(db,'users',u,'pokes'),s=>{s.docChanges().forEach(c=>{if(c.type==='removed')return;const d=c.doc,x=d.data(),fresh=Date.now()-(+x.t||0)<12e4;
+    if(fresh&&FR.fr.has(d.id)){toast('👋 '+(x.fn||'صاحبك')+' نكزك!','ok');try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch{}}
+    deleteDoc(d.ref).catch(()=>{})})},er('pokes')));
 }
 function socialUI(){updateHeader();frDraw();invDraw()}
 const frAv=x=>AVH(x&&x.avatar||'😎',x&&x.eq&&x.eq.frame);
@@ -1771,8 +1779,8 @@ function frHTML(){const p=S.profile,has=!!p.username;
   ${FR.inc.length?`<div class="avt">📩 طلبات صداقة (${FR.inc.length})</div>`+FR.inc.map(r=>`<div class="item"><span class="fav">${frAv({avatar:r.fa})}</span><div class="g"><b>${esc(r.fn)}</b><div class="muted" dir="ltr">@${esc(r.fu)}</div></div><button class="btn sm gold" data-a="accfr" data-f="${esc(r.from)}">✅ قبول</button><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">❌</button></div>`).join(''):''}
   ${FR.out.length?`<div class="avt">⏳ طلبات مستنية رد</div>`+FR.out.map(r=>`<div class="item"><div class="g"><b dir="ltr">@${esc(r.tu||'')}</b></div><button class="btn sm ghost" data-a="decfr" data-v="${esc(r.id)}">إلغاء</button></div>`).join(''):''}
   <label class="prv"><input type="checkbox" data-a="prtog" ${presOn()?'checked':''}> أظهر حالتي (أونلاين / بلعب إيه) لأصحابي</label>
-  ${`<div class="frg">${lst.map(x=>`<div class="frt">${prDot(x.id)}<a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><a class="frn" href="/profile/${esc(x.id)}">${esc(x.name)}</a><small>${x.xp!=null?'Lv '+lvl(x.xp):''}</small>${prTxt(x.id)}<button class="x" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة" aria-label="إزالة">✕</button></div>`).join('')||'<p class="muted" style="margin-top:8px;grid-column:1/-1">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`}
-  <div class="frl" hidden>${lst.map(x=>`<div class="item"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><div class="g"><a href="/profile/${esc(x.id)}" style="text-decoration:none"><b>${esc(x.name)}</b></a><div class="muted"><span dir="ltr">${x.username?'@'+esc(x.username):''}</span>${x.xp!=null?' • Lv '+lvl(x.xp):''}</div></div><button class="btn sm ghost" data-a="rmfr" data-v="${esc(x.id)}" title="إزالة">🗑</button></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`;
+  ${`<div class="frg">${lst.map(x=>`<div class="frt" role="button" tabindex="0" data-a="frsheet" data-v="${esc(x.id)}" aria-label="إعدادات ${esc(x.name)}">${prDot(x.id)}<span class="fav">${frAv(x)}</span><span class="frn">${esc(x.name)}</span><small>${x.xp!=null?'Lv '+lvl(x.xp):''}</small>${prTxt(x.id)}</div>`).join('')||'<p class="muted" style="margin-top:8px;grid-column:1/-1">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`}
+  <div class="frl" hidden>${lst.map(x=>`<div class="item"><a class="fav" href="/profile/${esc(x.id)}">${frAv(x)}</a><div class="g"><a href="/profile/${esc(x.id)}" style="text-decoration:none"><b>${esc(x.name)}</b></a><div class="muted"><span dir="ltr">${x.username?'@'+esc(x.username):''}</span>${x.xp!=null?' • Lv '+lvl(x.xp):''}</div></div><button class="btn sm ghost" data-a="frsheet" data-v="${esc(x.id)}" title="إعدادات الصديق" aria-label="إعدادات الصديق">⚙️</button></div>`).join('')||'<p class="muted" style="margin-top:8px">لسه معندكش أصحاب — ضيف صاحبك بالـ @username بتاعه 👆</p>'}</div>`;
   const stk=lst.slice(0,4).map(x=>`<span class="fav">${frAv(x)}</span>`).join('');
   const sum=`<span class="stk">${stk}</span><span class="chip">${FR.fr.size}</span>${FR.inc.length?`<span class="chip hot">📩 ${FR.inc.length}</span>`:''}`;
   return clWrap('fr','👥 الأصحاب',sum,body,FR.inc.length>0,false)}
@@ -1801,6 +1809,31 @@ async function acceptFr(from){const u=me(),b=writeBatch(db),t=Date.now();
   try{await deleteDoc(doc(db,'requests',from+'_'+u))}catch{}pushNotify('friend_accept',from);toast('بقيتوا أصحاب 🎉','ok')}
 ACT.accfr=el=>acceptFr(el.dataset.f);
 ACT.decfr=el=>deleteDoc(doc(db,'requests',el.dataset.v));
+/* ---------- إعدادات الصديق (بتفتح لما تدوس على بطاقته) ---------- */
+const PKK=id=>'gz_pk_'+me()+'_'+id,PKMS=3e5;
+const pkLeft=id=>{try{return Math.max(0,PKMS-(Date.now()-(+localStorage.getItem(PKK(id))||0)))}catch{return 0}};
+function frSheetHTML(id){const x=FR.users[id]||{name:'لاعب'},pr=PR.m[id],live=prLive(pr),mx=(S.profile&&S.profile.xp)||0,fx=x.xp!=null?+x.xp:null,d=fx==null?null:mx-fx,pk=pkLeft(id);
+  const room=live&&pr.r&&pr.s==='lobby'?pr.r:'',canInv=CR&&CR.id&&!(CR.players&&CR.players[id])&&FR.fr.has(id);
+  const st=live?'🟢 '+(pr.s==='lobby'?'في غرفة '+(GN[pr.g]||''):pr.s==='playing'?'بيلعب '+(GN[pr.g]||''):'أونلاين'):'⚪ مش متصل دلوقتي';
+  return `<button class="x" data-a="closeauth">✕</button>
+  <div class="fsh-hd"><span class="fav">${frAv(x)}</span><b>${esc(x.name)}</b><small>${x.username?'@'+esc(x.username)+' • ':''}${fx!=null?'Lv '+lvl(fx):''}</small><span class="fsh-st${live?' on':''}">${st}</span></div>
+  ${d==null?'':`<div class="fsh-cmp"><span>⭐ ${fmtN(fx)} XP</span><b>${d>0?'إنت قدامه بـ '+fmtN(d)+' XP':d<0?'هو قدامك بـ '+fmtN(-d)+' XP':'متعادلين!'}</b></div>`}
+  <div class="fsh-g">
+    <button class="btn" data-a="frpoke" data-v="${esc(id)}" ${pk?'disabled':''}>${pk?'✅ اتنكز — استنى '+Math.ceil(pk/6e4)+' د':'👋 نكز'}</button>
+    ${room?`<a class="btn gold" href="/room/${esc(room)}" data-a="closeauth">🎮 انضم لغرفته</a>`:''}
+    ${canInv?`<button class="btn ghost" data-a="invite" data-f="${esc(id)}" ${FR.sent[CR.id+id]?'disabled':''}>${FR.sent[CR.id+id]?'اتبعتت ✓':'📨 ادعيه لغرفتك'}</button>`:''}
+    <a class="btn ghost" href="/profile/${esc(id)}" data-a="closeauth">👤 فتح البروفايل</a>
+    <button class="btn ghost" data-a="frshare" data-v="${esc(id)}">🔗 نسخ رابط بروفايله</button>
+    <button class="btn ghost danger" data-a="frdel" data-v="${esc(id)}">🗑️ حذف من الأصحاب</button>
+  </div>`}
+ACT.frsheet=el=>{const id=el.dataset.v;if(!id||!S.user)return;prLoad();$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am fsh" data-id="${esc(id)}">${frSheetHTML(id)}</div></div>`};
+function frSheetRedraw(){const c=document.querySelector('#modal .fsh');if(c)c.innerHTML=frSheetHTML(c.dataset.id)}
+ACT.frpoke=async el=>{const f=el.dataset.v;if(!FR.fr.has(f)||pkLeft(f))return;if(!NET.on||S.off)return toast('النكز محتاج إنترنت','bad');el.disabled=true;
+  try{await setDoc(doc(db,'users',f,'pokes',me()),{fn:S.profile.name,t:Date.now()});try{localStorage.setItem(PKK(f),String(Date.now()))}catch{}
+    pushNotify('poke',f);toast('👋 نكزت '+(FR.users[f]?.name||'صاحبك'),'ok')}
+  catch(e){console.error('poke',e);toast('معرفتش أنكزه دلوقتي','bad')}frSheetRedraw()};
+ACT.frshare=async el=>{const u='https://g-z-arena.github.io/profile/'+el.dataset.v;try{if(navigator.share&&/Android|iPhone/i.test(navigator.userAgent)){await navigator.share({title:'بروفايل في GZ Arena',url:u});return}await navigator.clipboard.writeText(u);toast('اتنسخ الرابط 🔗','ok')}catch{toast(u)}};
+ACT.frdel=async el=>{const f=el.dataset.v;await ACT.rmfr(el);setTimeout(()=>{if(FR.fr.has(f))frSheetRedraw();else $('#modal').innerHTML=''},350)};
 ACT.rmfr=async el=>{const f=el.dataset.v,n=FR.users[f]?.name||'اللاعب ده';if(!await gzConfirm('تشيل '+n+' من أصحابك؟',{icon:'👋',danger:true,ok:'شيله'}))return;
   const b=writeBatch(db);b.delete(doc(db,'users',me(),'friends',f));b.delete(doc(db,'users',f,'friends',me()));await b.commit();toast('اتشال من الأصحاب')};
 /* دعوة صديق للغرفة */

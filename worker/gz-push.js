@@ -284,6 +284,11 @@ async function buildNotification(env, from, type, to, rid) {
     if (!f || Date.now() - (+f.t || 0) > 5 * 60 * 1000) return null;
     return {type, title: 'بقيتوا أصحاب 🎉', body: name + ' قبل طلب الصداقة بتاعك', url: '/profile/' + from};
   }
+  if (type === 'poke') {
+    const fr = await fsGet(env, 'users/' + to + '/friends/' + from), pk = await fsGet(env, 'users/' + to + '/pokes/' + from);
+    if (!fr || !pk || Date.now() - (+pk.t || 0) > 2 * 60 * 1000) return null;
+    return {type, title: '👋 نكزة!', body: name + ' نكزك — ادخل شوفه', url: '/profile/' + from};
+  }
   if (type === 'invite') {
     const inv = await fsGet(env, 'users/' + to + '/invites/' + from);
     if (!inv || Date.now() - (+inv.t || 0) > 3 * 60 * 1000) return null;
@@ -349,7 +354,7 @@ export default {
         const cfg = ov ? await getAuto(env) : null;
         if (ov && !cfg.overtake.on) return json(req, {ok: true, skipped: 'off'});
         const lim = async (k, ms) => (await env.DB.prepare('INSERT INTO notif_log(k,t) VALUES(?1,?2) ON CONFLICT(k) DO UPDATE SET t=?2 WHERE t<?3').bind(k, now, now - ms).run()).meta.changes;
-        if (!ov && !await lim(type + ':' + uid + ':' + to, 60000)) return json(req, {ok: true, skipped: 'rate'});
+        if (!ov && !await lim(type + ':' + uid + ':' + to, type === 'poke' ? 290000 : 60000)) return json(req, {ok: true, skipped: 'rate'});
         const n = await buildNotification(env, uid, type, to, b.rid);
         if (!n) return json(req, {error: 'not-found'}, 404);
         /* التخطّي: بعد التحقق، مرة كل 6 ساعات للاعب المستلم (مش بتتحرق بطلبات غلط) */
