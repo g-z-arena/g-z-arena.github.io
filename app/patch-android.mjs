@@ -25,7 +25,7 @@ console.log('build.gradle patched: versionCode', vc, 'versionName', vn, 'signed:
 /* ---------- وضع الشبكة المحلية: كود Java + تسجيل الـplugin + صلاحيات ---------- */
 const pkgDir = 'android/app/src/main/java/com/gzarena/app';
 fs.mkdirSync(pkgDir, { recursive: true });
-for (const j of ['LanHub.java', 'LanHostPlugin.java', 'AppUpdatePlugin.java']) fs.copyFileSync(path.join('app/lan/android', j), path.join(pkgDir, j));
+for (const j of ['LanHub.java', 'LanHostPlugin.java', 'LanScan.java', 'AppUpdatePlugin.java']) fs.copyFileSync(path.join('app/lan/android', j), path.join(pkgDir, j));
 fs.writeFileSync(path.join(pkgDir, 'MainActivity.java'), `package com.gzarena.app;
 
 import android.os.Bundle;
