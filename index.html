@@ -1085,6 +1085,12 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!importan
 @keyframes rxup{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1;transform:translate(0,-30px) scale(1.2)}100%{transform:translate(var(--dx),-58vh) scale(1);opacity:0}}@keyframes rxin{from{opacity:0;transform:translateX(-10px)}}
 @media(prefers-reduced-motion:reduce){.rxf{animation-duration:1.2s}}
 .dlt{display:block;font-style:normal;font-size:11.5px;font-weight:800;margin-top:2px}.dlt.up{color:#3ddc84}.dlt.dn{color:#ff6b6b}
+
+.pc-bag{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pc1,#ffb400) 60%,transparent);background:color-mix(in srgb,var(--pc1,#ffb400) 16%,#0a0f2a);color:#fff;font:700 12.5px Cairo;cursor:pointer;transition:transform .15s}.pc-bag span{font-size:16px}.pc-bag:hover{transform:translateY(-1px) scale(1.04)}.pc-bag em{font-style:normal}
+.mo-ins{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.mo-ins span{font-size:12.5px;color:var(--mut);background:#ffffff0a;border:1px solid var(--line);border-radius:999px;padding:3px 10px}.mo-ins b{color:var(--text)}.mo-t{margin-top:6px}
+.mo2{display:flex;align-items:flex-end;gap:8px;height:128px;margin-top:10px}.mo2>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font-size:11px;color:var(--mut)}.mo2 u{text-decoration:none;font-size:10.5px;font-weight:800;color:var(--text);min-height:13px}.mo2 i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--blue),var(--purple));transition:height .5s cubic-bezier(.2,.8,.2,1)}.mo2 .cur i{background:linear-gradient(180deg,var(--gold),#ff7a00)}
+.bagc{max-width:460px!important}.bag-t{margin:8px 0}.bag-t .btn{white-space:nowrap}.bag-t small{opacity:.7}
+.bag-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-top:6px}.bag-i{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:16px;background:#0a0f2a;border:1px solid color-mix(in srgb,var(--rc,#4c5bd6) 50%,var(--line));text-align:center}.bag-i.on{box-shadow:0 0 0 2px var(--gold)}.bag-i b{font-size:13px;line-height:1.3}.bag-i small{color:var(--rc);font-weight:700}.bag-pv{min-height:64px;width:100%;display:grid;place-items:center}.bag-pv .shp{transform:scale(.9)}.bag-i .btn{width:100%}
 .qh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.qh b{font:800 16px Changa,Cairo}.qh small{color:var(--mut);font-size:12px}.qh .cnt{background:#ffc21a;color:#1a1200;border-radius:99px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
 .qz{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px;transition:background .2s}.qz+.qz{border-top:1px solid #ffffff12}.qz.ok{background:#ffc21a14}.qz.cl{opacity:.6}
 .qi{font-size:24px;width:34px;text-align:center}.qb{flex:1;min-width:0}.qb b{display:block;font:700 14px Changa,Cairo}.qb small{color:var(--mut);font-size:11.5px}
@@ -2621,6 +2627,52 @@ function pStats(p){const g=p.games||{};let cp=0,cw=0;
   return {cp,cw,rate:cp?Math.round(cw/cp*100):null,top}}
 const bestTxt=(k,p)=>{const s=p.scores||{};return k==='snake'?'أفضل: '+(s.snake||0)+' نقطة':k==='g2048'?'أفضل: '+(s.g2048||0)+' نقطة':k==='space'?'أفضل: '+(s.space||0)+' نقطة':k==='flap'?'أفضل: '+(s.flap||0)+' نقطة':k==='race'?'أفضل: '+(s.race||0)+' نقطة':k==='slice'?'أفضل: '+(s.slice||0)+' نقطة':k==='run'?'أفضل: '+(s.run||0)+' نقطة':k==='reaction'?'أفضل: '+(s.reaction?s.reaction+'ms':'—'):k==='typing'?'أفضل: '+(s.typing||0)+' ك/د':'أفضل: '+(s.quiz||0)+' نقطة'};
 
+/* ---------- إحصائيات الشهر (بروفايل) ---------- */
+let MOM='xp';
+const MOT={xp:['XP','⭐'],p:['ألعاب','🎮'],w:['انتصارات','🏆']};
+const moKey=(off=0)=>{const d=new Date();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-off);return 'm'+d.toISOString().slice(0,7).replace('-','')};
+const moName=k=>new Date(Date.UTC(+k.slice(1,5),+k.slice(5)-1,1)).toLocaleDateString('ar-EG',{month:'long',timeZone:'UTC'});
+function moCard(p){
+  const M=p.monthly||{},ck=moKey(),cur=M[ck]||{},pv=M[moKey(1)]||{},ks=Object.keys(M).filter(k=>/^m\d{6}$/.test(k)&&M[k]).sort().slice(-6);
+  if(!ks.includes(ck))ks.push(ck);while(ks.length>6)ks.shift();
+  const dl=(a,b)=>b>0?Math.round((a-b)/b*100):null,dt=d=>d==null?'':`<em class="dlt ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</em>`;
+  const now=new Date(),day=now.getUTCDate(),dim=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,0)).getUTCDate();
+  const xp=+cur.xp||0,pl=+cur.p||0,w=+cur.w||0,proj=day>=3&&xp>0?Math.round(xp/day*dim):null;
+  let best=null;Object.entries(M).forEach(([k,v])=>{if(/^m\d{6}$/.test(k)&&v&&(+v.xp||0)>(best?+best[1].xp:0))best=[k,v]});
+  const vals=ks.map(k=>+(M[k]||{})[MOM]||0),mx=Math.max(1,...vals);
+  return `<div class="card"><div class="qh"><b>📅 إحصائيات ${moName(ck)}</b><small class="muted">باقي ${dim-day} يوم</small></div>
+    <div class="stat" style="margin-top:8px"><div><b>${fmtN(xp)}</b>XP الشهر${dt(dl(xp,+pv.xp||0))}</div><div><b>${fmtN(pl)}</b>ألعاب${dt(dl(pl,+pv.p||0))}</div><div><b>${fmtN(w)}</b>انتصارات${dt(dl(w,+pv.w||0))}</div></div>
+    <div class="mo-ins"><span>🎯 معدل الفوز <b>${pl?Math.round(w/pl*100)+'%':'—'}</b></span><span>⚡ متوسط <b>${pl?fmtN(Math.round(xp/pl)):'—'}</b> XP/لعبة</span>${proj?`<span>📈 توقّع آخر الشهر <b>${fmtN(proj)}</b> XP</span>`:''}${best?`<span>👑 أفضل شهر <b>${moName(best[0])}</b> (${fmtN(+best[1].xp||0)} XP)</span>`:''}</div>
+    <div class="tabs mo-t">${Object.entries(MOT).map(([k,v])=>`<button class="btn sm ${MOM===k?'gold':'ghost'}" data-a="mom" data-v="${k}">${v[1]} ${v[0]}</button>`).join('')}</div>
+    <div class="mo2">${ks.map((k,i)=>`<div class="${k===ck?'cur':''}"><u>${vals[i]?fmtN(vals[i]):''}</u><i style="height:${Math.max(4,Math.round(vals[i]/mx*84))}px"></i><span>${new Date(Date.UTC(+k.slice(1,5),+k.slice(5)-1,1)).toLocaleDateString('ar-EG',{month:'short',timeZone:'UTC'})}</span></div>`).join('')}</div>
+    ${vals.every(v=>!v)?'<p class="muted center" style="margin:6px 0 0">العب كام لعبة وهتتعبّى الرسمة 🎮</p>':''}</div>`}
+ACT.mom=el=>{MOM=el.dataset.v;const c=document.getElementById('moc');if(c&&CARD&&CARD.p)c.innerHTML=moCard(CARD.p)};
+
+/* ---------- حقيبتي: كل اللي معاك من المتجر والهدايا + لبس مباشر ---------- */
+let BAGT='frame';
+const BAGC=[['frame','🖼️','إطارات'],['bg','🌄','خلفيات'],['color','🎨','ألوان'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['pack','📦','حزم']];
+function bagData(p){
+  const inv=(p.inv||[]).map(id=>FRX(id)).filter(Boolean),o={frame:[],bg:[],color:[],title:[],pack:[],avatar:[]};
+  inv.forEach(x=>{if(o[x.type]&&x.type!=='avatar')o[x.type].push(x)});
+  const seen=new Set();[...(p.shAv||[]),...(p.exAv||[])].forEach(v=>{v=String(v);if(!avFile(v)||seen.has(v))return;seen.add(v);o.avatar.push({id:v,type:'avatar',v,name:avNm(v)||'أفاتار',rarity:v.startsWith('img:ex/')?'legend':'common'})});
+  Object.values(o).forEach(a=>a.sort((x,y)=>(RAR_ORD[y.rarity]||0)-(RAR_ORD[x.rarity]||0)));
+  return o}
+function bagHTML(p){
+  const o=bagData(p),eq=p.eq||{},tot=Object.values(o).reduce((a,b)=>a+b.length,0),list=o[BAGT]||[];
+  const worn=x=>x.type==='avatar'?p.avatar===x.v:eq[x.type]===x.id;
+  return `<button class="x" data-a="closeauth">✕</button><div class="qh"><b>🎒 حقيبتي</b><span class="chip">${tot} عنصر</span></div>
+  <div class="tabs bag-t">${BAGC.map(([k,i,n])=>`<button class="btn sm ${BAGT===k?'gold':'ghost'}" data-a="bagtab" data-v="${k}">${i} ${n} <small>${o[k].length}</small></button>`).join('')}</div>
+  ${list.length?`<div class="bag-g">${list.map(x=>{const rc=(RAR[x.rarity]||RAR.common),on=worn(x);return `<div class="bag-i${on?' on':''}" style="--rc:${rc[1]}"><div class="bag-pv">${x.type==='avatar'?`<span class="shp">${AVH(x.v)}</span>`:x.type==='pack'?shMini(x):shPrev(x,p)}</div><b>${esc(x.name)}</b><small>${rc[0]}</small>${x.type==='pack'?'<span class="muted" style="font-size:11px">فيها أفاتارات في تبويب الأفاتارات</span>':`<button class="btn sm ${on?'ghost':'gold'}" data-a="bagwear" data-t="${x.type}" data-v="${esc(x.type==='avatar'?x.v:x.id)}">${on?'✅ مُرتدى — شيل':'لبس'}</button>`}</div>`}).join('')}</div>`
+  :`<div class="center muted" style="padding:22px 6px">مفيش حاجة هنا لسه 🛍️<br><a class="btn sm gold" href="/shop" data-a="closeauth" style="margin-top:10px;display:inline-block;text-decoration:none">روح للمتجر</a></div>`}`}
+function bagDraw(){const c=document.querySelector('#modal .bagc');if(c&&S.profile)c.innerHTML=bagHTML(S.profile)}
+ACT.bag=async()=>{if(!S.profile)return;await warmShop();$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am bagc"></div></div>`;bagDraw()};
+ACT.bagtab=el=>{BAGT=el.dataset.v;bagDraw()};
+ACT.bagwear=async el=>{if(!NET.on||S.off)return toast('محتاج إنترنت عشان تلبس','bad');const id=el.dataset.v,t=el.dataset.t,p=S.profile,ref=doc(db,'users',me());el.disabled=true;
+  try{if(t==='avatar'){if(!((p.shAv||[]).includes(id)||(p.exAv||[]).includes(id)))return;await updateDoc(ref,{avatar:id});p.avatar=id}
+    else{const it=FRX(id);if(!it||it.type!==t||!(p.inv||[]).includes(id))return;const on=(p.eq||{})[t]===id;await updateDoc(ref,{['eq.'+t]:on?'':id});p.eq={...(p.eq||{}),[t]:on?'':id}}
+    avBoot();updateHeader();bagDraw();toast('اتحدّثت ✅','ok');
+    if(location.pathname.startsWith('/profile')&&(!CARD||CARD.id===me())){const sc=window.scrollY;viewProfile().then(()=>window.scrollTo(0,sc))}}
+  catch(e){console.error('bagwear',e);toast('معرفتش ألبسها — جرّب تاني','bad');el.disabled=false}};
 let pickedAv=null,CARD={};
 async function viewProfile(uid){
   const mine=!uid||uid===me(),id=mine?me():uid;let p;if(mine)await warmAv();await warmShop();
@@ -2639,7 +2691,7 @@ async function viewProfile(uid){
     pcB=lvlBase(l),pcN=lvlBase(l+1),pcP=Math.max(0,Math.min(1,((p.xp||0)-pcB)/Math.max(1,pcN-pcB))),
     pcSince=+p.createdAt?new Date(+p.createdAt).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}):'';
   view().innerHTML=`<div class="pcard" ${bgIt(p)?bgAttr(p).replace('style="','style="--pc1:'+cssC(bgIt(p).c1)+';--pc2:'+cssC(bgIt(p).c2||bgIt(p).c1)+';'):`style="--pc1:${pcT[0]};--pc2:${pcT[1]}"`}><div class="pc-glow"></div><div class="pc-grid"></div>
-    <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
+    <div class="pc-top"><span class="pc-brand">GZ ARENA</span>${mine?'<button class="pc-bag" data-a="bag" aria-label="حقيبتي" title="حقيبتي"><span>🎒</span><em>حقيبتي</em></button>':''}<span class="pc-tag">PLAYER CARD</span></div>
     <div class="pc-av"><svg class="pc-ring" viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="60"/><circle class="fg" cx="66" cy="66" r="60" pathLength="100" stroke-dasharray="${(pcP*100).toFixed(1)} 100"/></svg><span id="bigav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><i data-l="${l}">${l}</i></div>
     <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>
     <div class="pc-xp"><div class="pc-xpt"><span>Lv ${l}</span><span>باقي ${fmtN(Math.max(0,pcN-(p.xp||0)))} XP</span><span>Lv ${l+1}</span></div><div class="bar"><i style="width:${Math.round(pcP*100)}%"></i></div></div>${mine?`<div class="pc-bal">💰 رصيدك: <b>${gzT(gzBal(p))}</b> • <b>${fmtN(bal(p))}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
@@ -2651,9 +2703,7 @@ async function viewProfile(uid){
   <div class="card"><b>🎮 أفضل 3 ألعاب</b>${st.top.map(([k,v],i)=>`<div class="item"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><span style="font-size:26px">${GI[k]}</span><div class="g"><b>${GN[k]}</b><div class="muted">${v.p} مرة لعب • ${WING.has(k)?(v.w||0)+' فوز':bestTxt(k,p)}</div></div></div>`).join('')||'<p class="muted">العب كام لعبة وهتظهر هنا ألعابك المفضلة</p>'}</div>
   <div class="card"><b>📈 معدل الفوز في الألعاب</b>${wr||'<p class="muted">لسه مفيش مباريات متسجّلة</p>'}</div>
   ${clWrap('rc','🕘 آخر المباريات',`<span class="dots">${rec.slice(0,6).map(x=>`<i class="${x.r==='w'?'ok':x.r==='l'?'bad':''}"></i>`).join('')}</span><span class="chip">${rec.length}</span>`,`${rec.map(x=>{const r=x.r==='w'?['فوز','ok']:x.r==='l'?['خسارة','bad']:['فردي',''];return `<div class="item"><span style="font-size:24px">${GI[x.g]}</span><div class="g"><b>${GN[x.g]}</b><div class="muted">${x.sc?esc(x.sc)+' • ':''}+${+x.xp||0} XP • ${ago(+x.t||0)}</div></div><span class="rs ${r[1]}">${r[0]}</span></div>`}).join('')||'<p class="muted">مفيش مباريات متسجّلة لسه — العب وهتظهر هنا</p>'}`)}
-  <div class="card"><b>📅 إحصائيات الشهر</b>
-    <div class="stat" style="margin-top:8px"><div><b>${cur.xp||0}</b>XP الشهر</div><div><b>${cur.p||0}</b>ألعاب</div><div><b>${cur.w||0}</b>انتصارات</div></div>
-    ${mo.length?`<div class="mo">${mo.map(([k,v])=>`<div class="${k===MK()?'cur':''}"><i style="height:${Math.max(4,Math.round((+v.xp||0)/mx*80))}px"></i>${new Date(+k.slice(1,5),+k.slice(5)-1,1).toLocaleDateString('ar-EG',{month:'short'})}</div>`).join('')}</div>`:''}</div>
+  <div id="moc">${moCard(p)}</div>
   ${clWrap('ac','🎖️ الإنجازات',`<span class="chip">${have.size}/${BADGES.length}</span>`,`<div>${(p.inv||[]).map(i=>SHOPC[i]).filter(x=>x&&x.type==='pack'&&x.fam).map(x=>`<span class="badge pkb" title="حزمة مشهورة">${esc(x.icon||'⭐')} ${esc(x.perk||x.name)}</span>`).join('')}${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div>`)}
   ${mine?clWrap('ed','✏️ تعديل البروفايل',`<span class="fav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span>`,`<div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
   <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}${shAvList(p).length?`<div class="avt">🛍️ أفاتارات من المتجر</div><div class="avi">${shAvList(p).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>${esc(avNm(v))}</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button>`)+`
