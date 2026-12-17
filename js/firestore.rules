@@ -198,10 +198,11 @@ service cloud.firestore {
     }
 
     function eqOk(e, inv) {
-      return e is map && e.keys().hasOnly(['frame', 'title', 'color'])
+      return e is map && e.keys().hasOnly(['frame', 'title', 'color', 'bg'])
         && (e.get('frame', '') == '' || (e.get('frame', '').matches('fr_.*') && e.get('frame', '') in inv))
         && (e.get('title', '') == '' || (e.get('title', '').matches('tt_.*') && e.get('title', '') in inv))
-        && (e.get('color', '') == '' || (e.get('color', '').matches('nc_.*') && e.get('color', '') in inv));
+        && (e.get('color', '') == '' || (e.get('color', '').matches('nc_.*') && e.get('color', '') in inv))
+        && (e.get('bg', '') == '' || (e.get('bg', '').matches('bg_.*') && e.get('bg', '') in inv));
     }
 
     // games: مفاتيح الألعاب المعروفة بس
@@ -219,7 +220,7 @@ service cloud.firestore {
 
     // حالة الأصحاب (أونلاين / بيلعب إيه): presence/{uid} — صاحبها وأصحابه بس يقروه. t = آخر نبضة، g = اللعبة، r = كود الغرفة، s = lobby|playing|idle
     match /presence/{uid} {
-      allow read: if signed() && (request.auth.uid == uid
+      allow read: if signed() && (request.auth.uid == uid || isAdmin()
         || exists(/databases/$(database)/documents/users/$(uid)/friends/$(request.auth.uid)));
       allow create, update: if signed() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['t', 'g', 'r', 's'])
@@ -359,6 +360,18 @@ service cloud.firestore {
           && request.resource.data.x >= 0 && request.resource.data.x <= 800
           && request.resource.data.y >= 0 && request.resource.data.y <= 500;
         allow delete: if signed() && (request.auth.uid == u || isAdmin());
+      }
+
+      // ردود الفعل اللحظية (إيموجي بيطلع عند الكل): rooms/{id}/rx/{uid} — الـdoc باسم صاحبه، إيموجي من قايمة ثابتة، ووقت السيرفر، وبينتظر ~1 ثانية بين ردّين
+      match /rx/{u} {
+        allow read: if signed() && (isAdmin() || request.auth.uid in room().playerIds);
+        allow create, update: if signed() && !banned() && u == request.auth.uid
+          && request.auth.uid in room().playerIds
+          && request.resource.data.keys().hasOnly(['e', 't'])
+          && request.resource.data.e in ['😂', '🔥', '👏', '😮', '😡', '💖', '👍', '💀', '🎉', '😎']
+          && request.resource.data.t == request.time
+          && (resource == null || request.time >= resource.data.t + duration.value(900, 'ms'));
+        allow delete: if signed() && (u == request.auth.uid || isAdmin());
       }
 
       match /meta/{m} {

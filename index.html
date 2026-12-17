@@ -1064,6 +1064,27 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!importan
 .stkc .stf{display:flex;gap:6px;justify-content:space-between;margin:8px 0}.stkc .stf .ms{font-size:clamp(16px,5vw,22px)}.stkc .stf i{flex:1;aspect-ratio:1;max-width:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff0d;font-style:normal;font-size:clamp(14px,4.4vw,20px);filter:grayscale(1);opacity:.45}.stkc .stf i.on{filter:none;opacity:1;background:#ff7a1a30}.stkc .stf i.big{outline:2px solid #ffc21a}
 .stkc .stb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.stkc small{color:var(--mut);font-size:12px}
 .frt{position:relative}.pdot{position:absolute;inset-inline-end:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#3ddc84;border:2px solid #0a0f30;box-shadow:0 0 8px #3ddc84aa}.pst{display:block;font-size:11.5px;color:#3ddc84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pjn{margin-top:4px;padding:3px 10px;font-size:12px}.prv{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--mut)}.prv input{width:auto}
+
+/* خلفيات البروفايل (bg_*): طبقة متحركة بتتحط ورا محتوى الكارت */
+.pcard[data-bg]{background:#070a1c}.pcard[data-bg]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit}.pcard[data-bg]>*{position:relative;z-index:1}.pcard[data-bg]>.pc-glow,.pcard[data-bg]>.pc-grid{position:absolute}.pcard[data-bg]::before{z-index:2}
+.pcard[data-bg=aurora]::after{background:radial-gradient(60% 50% at 20% 25%,color-mix(in srgb,var(--b1) 70%,transparent),transparent 70%),radial-gradient(55% 50% at 80% 70%,color-mix(in srgb,var(--b2) 75%,transparent),transparent 70%),#0a1030;background-size:140% 140%;animation:bgdrift 9s ease-in-out infinite alternate}
+.pcard[data-bg=stars]::after{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 80%,#fff,transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(70% 60% at 50% 0,color-mix(in srgb,var(--b2) 45%,transparent),transparent),#070a22;background-size:160px 160px,130px 130px,190px 190px,150px 150px,170px 170px,100% 100%,100% 100%;animation:bgtw 3.2s ease-in-out infinite alternate}
+.pcard[data-bg=sunset]::after{background:linear-gradient(180deg,#1a0b3d,var(--b2) 45%,var(--b1) 100%);opacity:.95;animation:bgdrift 12s ease-in-out infinite alternate;background-size:100% 140%}
+.pcard[data-bg=ocean]::after{background:repeating-linear-gradient(100deg,transparent 0 26px,color-mix(in srgb,var(--b1) 18%,transparent) 26px 52px),linear-gradient(180deg,var(--b2),#020b2a);background-size:200% 100%,100% 100%;animation:bgslide 14s linear infinite}
+.pcard[data-bg=sakura]::after{background:radial-gradient(7px 5px at 15% 10%,var(--b1),transparent 70%),radial-gradient(6px 4px at 60% 30%,var(--b2),transparent 70%),radial-gradient(8px 5px at 85% 60%,var(--b1),transparent 70%),radial-gradient(5px 4px at 35% 80%,var(--b2),transparent 70%),linear-gradient(160deg,#3a0f33,#1a0b2a);background-size:180px 220px,200px 240px,160px 200px,220px 260px,100% 100%;animation:bgfall 9s linear infinite}
+.pcard[data-bg=flames]::after{background:radial-gradient(80% 60% at 50% 120%,var(--b2),var(--b1) 35%,transparent 70%),linear-gradient(#12050a,#2a0a05);animation:bgflick 1.6s ease-in-out infinite alternate}
+.pcard[data-bg=circuit]::after{background:linear-gradient(color-mix(in srgb,var(--b1) 22%,transparent) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,color-mix(in srgb,var(--b2) 22%,transparent) 1px,transparent 1px) 0 0/26px 26px,radial-gradient(60% 50% at 50% 0,color-mix(in srgb,var(--b1) 30%,transparent),transparent),#04110f;animation:bggrid 6s linear infinite}
+.pcard[data-bg=storm]::after{background:radial-gradient(50% 40% at 70% 10%,color-mix(in srgb,var(--b1) 55%,transparent),transparent),linear-gradient(180deg,#0b1030,#03050f);animation:bgbolt 5s steps(1) infinite}
+@keyframes bgdrift{to{background-position:30% 40%}}@keyframes bgtw{to{opacity:.72}}@keyframes bgslide{to{background-position:-200% 0,0 0}}@keyframes bgfall{to{background-position:0 220px,0 240px,0 200px,0 260px,0 0}}@keyframes bgflick{to{filter:brightness(1.35)}}@keyframes bggrid{to{background-position:0 26px,26px 0,0 0,0 0}}@keyframes bgbolt{0%,90%,100%{filter:none}92%,96%{filter:brightness(2.2)}}
+.bgp{display:block;position:relative;width:100%;height:70px;border-radius:14px;overflow:hidden;background:#070a1c}.bgp::before{content:"";position:absolute;inset:0}.bgp.sm{width:42px;height:42px;border-radius:12px}
+.bgp[data-bg=aurora]::before{background:radial-gradient(60% 60% at 25% 30%,var(--b1),transparent),radial-gradient(60% 60% at 80% 75%,var(--b2),transparent)}.bgp[data-bg=stars]::before{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 75%,#fff,transparent),radial-gradient(80% 70% at 50% 0,var(--b2),transparent)}.bgp[data-bg=sunset]::before{background:linear-gradient(180deg,#1a0b3d,var(--b2),var(--b1))}.bgp[data-bg=ocean]::before{background:repeating-linear-gradient(100deg,transparent 0 10px,color-mix(in srgb,var(--b1) 30%,transparent) 10px 20px),linear-gradient(180deg,var(--b2),#020b2a)}.bgp[data-bg=sakura]::before{background:radial-gradient(4px 3px at 20% 25%,var(--b1),transparent),radial-gradient(4px 3px at 65% 50%,var(--b2),transparent),radial-gradient(4px 3px at 40% 80%,var(--b1),transparent),linear-gradient(160deg,#3a0f33,#1a0b2a)}.bgp[data-bg=flames]::before{background:radial-gradient(80% 70% at 50% 120%,var(--b2),var(--b1) 40%,transparent 75%),#12050a}.bgp[data-bg=circuit]::before{background:linear-gradient(color-mix(in srgb,var(--b1) 40%,transparent) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,color-mix(in srgb,var(--b2) 40%,transparent) 1px,transparent 1px) 0 0/10px 10px,#04110f}.bgp[data-bg=storm]::before{background:radial-gradient(50% 50% at 70% 10%,var(--b1),transparent),linear-gradient(180deg,#0b1030,#03050f)}
+@media(prefers-reduced-motion:reduce){.pcard[data-bg]::after{animation:none!important}}
+
+#rxb{position:fixed;z-index:40;inset-inline-start:12px;bottom:calc(140px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}.rxo{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:#0e1440;font-size:22px;cursor:pointer;box-shadow:0 6px 18px #0008;transition:transform .15s}.rxo.on{border-color:var(--gold);transform:scale(1.08)}.rxt{display:flex;gap:2px;padding:6px 8px;border-radius:26px;background:#0b1030f2;border:1px solid var(--line);box-shadow:0 10px 30px #000a;max-width:calc(100vw - 90px);overflow-x:auto;scrollbar-width:none;animation:rxin .18s ease-out}.rxt::-webkit-scrollbar{display:none}.rxt button{flex:0 0 auto;width:38px;height:38px;border:0;background:none;font-size:23px;cursor:pointer;border-radius:50%;transition:transform .12s}.rxt button:active{transform:scale(1.35)}
+#rxl{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.rxf{position:absolute;bottom:90px;left:var(--x);display:flex;flex-direction:column;align-items:center;animation:rxup 2.4s ease-out forwards}.rxf b{font-size:38px;line-height:1;filter:drop-shadow(0 4px 8px #0008)}.rxf small{font-size:11px;background:#000a;color:#fff;border-radius:8px;padding:1px 6px;margin-top:2px}
+@keyframes rxup{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1;transform:translate(0,-30px) scale(1.2)}100%{transform:translate(var(--dx),-58vh) scale(1);opacity:0}}@keyframes rxin{from{opacity:0;transform:translateX(-10px)}}
+@media(prefers-reduced-motion:reduce){.rxf{animation-duration:1.2s}}
+.dlt{display:block;font-style:normal;font-size:11.5px;font-weight:800;margin-top:2px}.dlt.up{color:#3ddc84}.dlt.dn{color:#ff6b6b}
 .qh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.qh b{font:800 16px Changa,Cairo}.qh small{color:var(--mut);font-size:12px}.qh .cnt{background:#ffc21a;color:#1a1200;border-radius:99px;padding:1px 9px;font-size:12px;margin-inline-start:4px}
 .qz{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:14px;transition:background .2s}.qz+.qz{border-top:1px solid #ffffff12}.qz.ok{background:#ffc21a14}.qz.cl{opacity:.6}
 .qi{font-size:24px;width:34px;text-align:center}.qb{flex:1;min-width:0}.qb b{display:block;font:700 14px Changa,Cairo}.qb small{color:var(--mut);font-size:11.5px}
@@ -1251,7 +1272,18 @@ const DEF_SHOP=[
 {id:'fr_rage',type:'frame',name:'إطار الغضب القرمزي',price:5000,rarity:'legend',c1:'#120507',c2:'#ff2b3a',fx:'rage',ord:207},
 {id:'fr_frost',type:'frame',name:'إطار الجليد البلوري',price:5400,rarity:'legend',c1:'#8fdcff',c2:'#e9fbff',fx:'frost',ord:208},
 {id:'fr_sakura',type:'frame',name:'إطار الساكورا المتوهّج',price:5800,rarity:'legend',c1:'#ff7fb2',c2:'#ffd3e6',fx:'sakura',ord:209},
+{id:'bg_aurora',type:'bg',name:'خلفية الشفق',price:140,rarity:'rare',c1:'#2ee59d',c2:'#8b3dff',fx:'aurora',ord:300},
+{id:'bg_stars',type:'bg',name:'خلفية سماء النجوم',price:160,rarity:'rare',c1:'#7ab8ff',c2:'#c18bff',fx:'stars',ord:301},
+{id:'bg_sunset',type:'bg',name:'خلفية الغروب',price:150,rarity:'rare',c1:'#ff7a45',c2:'#c43dff',fx:'sunset',ord:302},
+{id:'bg_ocean',type:'bg',name:'خلفية الأعماق',price:220,rarity:'epic',c1:'#00b4ff',c2:'#0a3fb0',fx:'ocean',ord:303},
+{id:'bg_sakura',type:'bg',name:'خلفية الساكورا',price:260,rarity:'epic',c1:'#ff9ac4',c2:'#ffd3e6',fx:'sakura',ord:304},
+{id:'bg_flames',type:'bg',name:'خلفية الجحيم',price:320,rarity:'epic',c1:'#ff4d00',c2:'#ffb400',fx:'flames',ord:305},
+{id:'bg_circuit',type:'bg',name:'خلفية الدائرة',price:380,rarity:'legend',c1:'#00ffa3',c2:'#00e5ff',fx:'circuit',ord:306},
+{id:'bg_storm',type:'bg',name:'خلفية العاصفة',price:450,rarity:'legend',c1:'#8fb4ff',c2:'#4f6cff',fx:'storm',ord:307},
 {id:'nc_iceshine',type:'color',name:'اسم جليدي لامع',price:200,rarity:'legend',c1:'#e6fbff',c2:'#4aa8ff',fx:'shimmer',ord:127}];
+const BGX=[['aurora','🌌 الشفق'],['stars','✨ سماء النجوم'],['sunset','🌅 الغروب'],['ocean','🌊 الأعماق'],['sakura','🌸 الساكورا'],['flames','🔥 الجحيم'],['circuit','🟢 الدائرة'],['storm','⛈ العاصفة']];
+const bgIt=p=>{const t=FRX(p&&p.eq&&p.eq.bg);return t&&t.type==='bg'?t:null};
+const bgAttr=p=>{const b=bgIt(p);return b?` data-bg="${esc(b.fx||'aurora')}" style="--b1:${cssC(b.c1)};--b2:${cssC(b.c2||b.c1)}"`:''};
 const DEFI=Object.fromEntries(DEF_SHOP.map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0,LVR={};
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
@@ -2269,8 +2301,25 @@ ACT.setopt=el=>upd({[`opts.${el.dataset.k}`]:el.dataset.v});
 const CHQ=['👍','😂','🔥','GG','جاهز؟','استنوني ⏳','يلا بينا!'];
 const CHAT={rid:null,on:null,unsub:null,msgs:[],open:false,unread:0,ready:false,last:0};
 const chatOn=r=>opt(r,'chat','on')!=='off';
-function chatStop(){if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}Object.assign(CHAT,{rid:null,on:null,msgs:[],unread:0,ready:false});const e=document.getElementById('chat');if(e)e.remove()}
+function chatStop(){rxStop();if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}Object.assign(CHAT,{rid:null,on:null,msgs:[],unread:0,ready:false});const e=document.getElementById('chat');if(e)e.remove()}
+/* ---------- ردود فعل لحظية في الغرف: إيموجي بيطلع عند كل اللاعبين ---------- */
+const RXE=['😂','🔥','👏','😮','😡','💖','👍','💀','🎉','😎'],RXS={rid:null,unsub:null,ready:false,open:false,last:0};
+function rxStop(){if(RXS.unsub){RXS.unsub();RXS.unsub=null}RXS.rid=null;RXS.ready=false;RXS.open=false;['rxb','rxl'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()})}
+function rxFloat(e,who){let L=document.getElementById('rxl');if(!L){L=document.createElement('div');L.id='rxl';document.body.append(L)}
+  if(L.children.length>14)return;const d=document.createElement('div');d.className='rxf';d.style.setProperty('--x',(8+Math.random()*78)+'vw');d.style.setProperty('--dx',(Math.random()*60-30)+'px');
+  d.innerHTML=`<b>${e}</b>${who?`<small>${esc(String(who).slice(0,12))}</small>`:''}`;L.append(d);setTimeout(()=>d.remove(),2600)}
+function rxBar(){let b=document.getElementById('rxb');if(!b){b=document.createElement('div');b.id='rxb';document.body.append(b)}
+  b.innerHTML=(RXS.open?`<div class="rxt">${RXE.map(e=>`<button data-a="rxsend" data-v="${e}" aria-label="رد فعل ${e}">${e}</button>`).join('')}</div>`:'')+`<button class="rxo${RXS.open?' on':''}" data-a="rxtog" aria-label="ردود الفعل">😀</button>`}
+function rxSync(r){
+  if(RXS.rid!==r.id){rxStop();RXS.rid=r.id;RXS.unsub=onSnapshot(collection(db,'rooms',r.id,'rx'),sn=>{
+    if(!RXS.ready){RXS.ready=true;return}
+    sn.docChanges().forEach(c=>{if(c.type==='removed')return;const d=c.doc,x=d.data();if(d.id===me()||!x.e||d.metadata.hasPendingWrites)return;const pl=(CR&&CR.players&&CR.players[d.id])||{};rxFloat(x.e,pl.name)})},e=>console.error('rx',e))}
+  if(!document.getElementById('rxb'))rxBar()}
+ACT.rxtog=()=>{RXS.open=!RXS.open;rxBar()};
+ACT.rxsend=async el=>{const e=el.dataset.v;if(!CR||!RXE.includes(e)||Date.now()-RXS.last<1000)return;RXS.last=Date.now();rxFloat(e,'');
+  try{await setDoc(doc(db,'rooms',CR.id,'rx',me()),{e,t:serverTimestamp()})}catch(x){console.error('rxsend',x)}};
 function chatSync(r){
+  rxSync(r);
   if(CHAT.rid!==r.id){chatStop();CHAT.rid=r.id;try{CHAT.open=localStorage.getItem('gz_chat_open')==='1'}catch{CHAT.open=false}}
   const want=chatOn(r);
   if(CHAT.on!==null&&CHAT.on!==want)toast(want?'💬 الهوست فتح الشات':'🔇 الهوست قفل الشات');
@@ -2578,7 +2627,7 @@ async function viewProfile(uid){
   const pcT=l>=50?['#ff4d9a','#ffb400']:l>=30?['#c18bff','#4f6cff']:l>=15?['#2f7bff','#00e5ff']:l>=5?['#00e5ff','#2ee59d']:['#c8d0e0','#8d97b0'],
     pcB=lvlBase(l),pcN=lvlBase(l+1),pcP=Math.max(0,Math.min(1,((p.xp||0)-pcB)/Math.max(1,pcN-pcB))),
     pcSince=+p.createdAt?new Date(+p.createdAt).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}):'';
-  view().innerHTML=`<div class="pcard" style="--pc1:${pcT[0]};--pc2:${pcT[1]}"><div class="pc-glow"></div><div class="pc-grid"></div>
+  view().innerHTML=`<div class="pcard" ${bgIt(p)?bgAttr(p).replace('style="','style="--pc1:'+cssC(bgIt(p).c1)+';--pc2:'+cssC(bgIt(p).c2||bgIt(p).c1)+';'):`style="--pc1:${pcT[0]};--pc2:${pcT[1]}"`}><div class="pc-glow"></div><div class="pc-grid"></div>
     <div class="pc-top"><span class="pc-brand">GZ ARENA</span><span class="pc-tag">PLAYER CARD</span></div>
     <div class="pc-av"><svg class="pc-ring" viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="60"/><circle class="fg" cx="66" cy="66" r="60" pathLength="100" stroke-dasharray="${(pcP*100).toFixed(1)} 100"/></svg><span id="bigav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><i data-l="${l}">${l}</i></div>
     <h2 class="pc-name">${NM(p.name,p)}${VF(p)}</h2>${p.username?`<div class="pc-un" dir="ltr">@${esc(p.username)}</div>`:''}<div class="pc-title" style="${titleSty(p)}">${esc(titleOf(p))}</div>
@@ -2608,7 +2657,7 @@ ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast(
 
 /* ---------- متجر XP ---------- */
 let SHF='all',SHBUSY=false,SHE=null;
-const PFX={frame:'fr_',title:'tt_',color:'nc_',avatar:'av_',pack:'pk_'};
+const PFX={frame:'fr_',title:'tt_',color:'nc_',bg:'bg_',avatar:'av_',pack:'pk_'};
 const iPrice=x=>Math.round(+x.price||0);
 const saleOn=x=>+x.sale>0&&(+x.saleUntil||0)>Date.now();
 const shPrice=x=>saleOn(x)?Math.round(+x.sale):iPrice(x);
@@ -2616,8 +2665,8 @@ const shLeft=x=>(+x.stock>0)?Math.max(0,+x.stock-(+x.sold||0)):Infinity;
 const shExpired=x=>(+x.until||0)>0&&+x.until<=Date.now();
 const shAvail=x=>x.on!==false&&!shExpired(x)&&shLeft(x)>0;
 const packAv=x=>(x.av||[]).filter(v=>avFile(v)),shPk=(x,n)=>{const a=packAv(x).slice(0,n);return `<span class="pkg n${a.length}">${a.map(v=>AVH(v)).join('')}</span>`};
-const shPrev=(x,p)=>x.type==='pack'?shPk(x,4):x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='color'?`<span class="nmc shnm${NFX.includes(x.fx)?' nf-'+x.fx:''}" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
-const shMini=x=>x.type==='pack'?`<span class="shp sm">${x.icon||'📦'}</span>`:x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
+const shPrev=(x,p)=>x.type==='pack'?shPk(x,4):x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='bg'?`<span class="bgp" data-bg="${esc(x.fx||'aurora')}" style="--b1:${cssC(x.c1)};--b2:${cssC(x.c2||x.c1)}"></span>`:x.type==='color'?`<span class="nmc shnm${NFX.includes(x.fx)?' nf-'+x.fx:''}" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
+const shMini=x=>x.type==='pack'?`<span class="shp sm">${x.icon||'📦'}</span>`:x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='bg'?`<span class="bgp sm" data-bg="${esc(x.fx||'aurora')}" style="--b1:${cssC(x.c1)};--b2:${cssC(x.c2||x.c1)}"></span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
 const shItems=()=>Object.values(SHOPC).sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(+a.price||0)-(+b.price||0));
 async function viewShop(){
   view().innerHTML=SK(1,'h')+SK(4);
@@ -2625,7 +2674,7 @@ async function viewShop(){
   if(!location.pathname.startsWith('/shop'))return;
   drawShop()}
 let SHQ='',SHS='def',SHO=false;
-const SHCATS=[['all','🛍️','الكل'],['se','⚡','حصري الموسم'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['lv','🎁','هدايا المستويات'],['mine','🎒','ممتلكاتي']];
+const SHCATS=[['all','🛍️','الكل'],['se','⚡','حصري الموسم'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['bg','🌄','خلفيات'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['lv','🎁','هدايا المستويات'],['mine','🎒','ممتلكاتي']];
 const RAR_ORD={common:0,rare:1,epic:2,legend:3};
 const shIsDeal=x=>saleOn(x)||+x.stock>0||(+x.until||0)>0;
 function shCardHTML(x,p){
@@ -2738,7 +2787,7 @@ async function shWhy(id,all){
     if(((+u.gz||0)-(+u.gzSpent||0))<price)F.push('رصيد GZ مش كفاية ('+((+u.gz||0)-(+u.gzSpent||0))+' < '+price+')');
     if((+u.spent||0)>(+u.xp||0))F.push('spent ('+u.spent+') أكبر من xp ('+u.xp+') في حسابك');
     const eq=u.eq||{},inv=u.inv||[];
-    Object.keys(eq).forEach(k=>{if(!['frame','title','color'].includes(k))F.push('مفتاح غريب في eq: '+k);else if(eq[k]&&!inv.includes(eq[k]))F.push('عنصر مرتدي ('+eq[k]+') مش في مشترياتك')});
+    Object.keys(eq).forEach(k=>{if(!['frame','title','color','bg'].includes(k))F.push('مفتاح غريب في eq: '+k);else if(eq[k]&&!inv.includes(eq[k]))F.push('عنصر مرتدي ('+eq[k]+') مش في مشترياتك')});
     if(String(u.avatar||'').startsWith('img:sh/')&&!(u.shAv||[]).includes(u.avatar))F.push('الأفاتار المرتدي مش في أفاتاراتك المشتراة');
     if(String(u.avatar||'').startsWith('img:ex/')&&!(u.exAv||[]).includes(u.avatar))F.push('الأفاتار الحصري المرتدي مش ممنوح لحسابك');
     if((u.recent||[]).length>10)F.push('عدد المباريات الأخيرة أكبر من 10');
@@ -2879,9 +2928,9 @@ ACT.lrseed=async()=>{if(!S.admin)return;await lrWrite({...AVPK.gifts})};
 /* ===== أدمن المتجر: إضافة / تعديل / حذف / عروض ===== */
 const toLocal=ms=>ms>0?new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
 const shFormVal=()=>{const g=i=>($('#'+i)||{}).value||'',n=i=>Math.round(+g(i))||0,dt=i=>g(i)?new Date(g(i)).getTime():0;
-  return{type:SHE?(SHOPC[SHE]||{}).type:g('sh-type'),name:g('sh-name').trim(),price:n('sh-price'),rarity:g('sh-rar'),c1:g('sh-c1'),c2:g('sh-c2'),fx:(SHE?(SHOPC[SHE]||{}).type:g('sh-type'))==='color'?g('sh-nfx'):g('sh-fx'),file:g('sh-file').trim(),ord:n('sh-ord'),sale:n('sh-sale'),saleUntil:dt('sh-saleu'),until:dt('sh-until'),stock:n('sh-stock'),on:!!($('#sh-on')||{}).checked}};
+  return{type:SHE?(SHOPC[SHE]||{}).type:g('sh-type'),name:g('sh-name').trim(),price:n('sh-price'),rarity:g('sh-rar'),c1:g('sh-c1'),c2:g('sh-c2'),fx:(SHE?(SHOPC[SHE]||{}).type:g('sh-type'))==='color'?g('sh-nfx'):(SHE?(SHOPC[SHE]||{}).type:g('sh-type'))==='bg'?g('sh-bfx'):g('sh-fx'),file:g('sh-file').trim(),ord:n('sh-ord'),sale:n('sh-sale'),saleUntil:dt('sh-saleu'),until:dt('sh-until'),stock:n('sh-stock'),on:!!($('#sh-on')||{}).checked}};
 function shPreview(){const f=shFormVal(),pv=$('#sh-pv');if(!pv)return;
-  $('#sh-g-col').style.display=f.type==='avatar'?'none':'';$('#sh-g-fx').style.display=f.type==='frame'?'':'none';$('#sh-g-nfx').style.display=f.type==='color'?'':'none';$('#sh-g-file').style.display=f.type==='avatar'?'':'none';
+  $('#sh-g-col').style.display=f.type==='avatar'?'none':'';$('#sh-g-fx').style.display=f.type==='frame'?'':'none';$('#sh-g-nfx').style.display=f.type==='color'?'':'none';$('#sh-g-bfx').style.display=f.type==='bg'?'':'none';$('#sh-g-file').style.display=f.type==='avatar'?'':'none';
   pv.innerHTML=shPrev({...f,id:'x'},S.profile)}
 async function adminShop(box){
   await warmShop(true);if(!box)return;
@@ -2890,11 +2939,12 @@ async function adminShop(box){
   const o=(arr,cur)=>arr.map(([a,b])=>`<option value="${a}"${a===cur?' selected':''}>${b}</option>`).join('');
   const sold=its.reduce((a,x)=>a+(+x.sold||0),0),rev=its.reduce((a,x)=>a+(+x.sold||0)*iPrice(x),0);
   box.innerHTML=`<div class="card" id="shf"><b>${e?'✏️ تعديل: '+esc(e.name):'➕ عنصر جديد في المتجر'}</b>
-  <select id="sh-type" ${e?'disabled':''}>${o([['frame','🖼️ إطار'],['title','🏷️ لقب'],['color','🎨 لون اسم'],['avatar','🎭 أفاتار']],v.type)}</select>
+  <select id="sh-type" ${e?'disabled':''}>${o([['frame','🖼️ إطار'],['title','🏷️ لقب'],['color','🎨 لون اسم'],['bg','🌄 خلفية بروفايل'],['avatar','🎭 أفاتار']],v.type)}</select>
   <input id="sh-name" placeholder="الاسم (مثال: 🔥 أسطورة الساحة)" maxlength="30" value="${esc(v.name||'')}">
   <div class="row"><input id="sh-price" type="number" min="1" placeholder="السعر بالـ GZ" value="${iPrice(v)||''}"><select id="sh-rar">${o(Object.entries(RAR).map(([k,a])=>[k,a[0]]),v.rarity||'common')}</select></div>
   <div id="sh-g-col" class="row"><label class="muted">اللون 1 <input id="sh-c1" type="color" value="${cssC(v.c1)}"></label><label class="muted">اللون 2 <input id="sh-c2" type="color" value="${cssC(v.c2||v.c1)}"></label></div>
   <div id="sh-g-fx"><label class="muted">شكل/حركة الإطار</label><select id="sh-fx">${o([['ink','🖌 حبر وفرشاة (فنّي)'],['royal','👑 ذهبي ملكي (فنّي)'],['soul','🔥 لهب أزرق وروح (فنّي)'],['bolt','⚡ صاعقة (فنّي)'],['heritage','🏯 تراثي ياباني/صيني (فنّي)'],['manga','⁉️ مانجا أبيض/أسود (فنّي)'],['thorn','🖤 الظل الشائك (فنّي)'],['rage','💢 الغضب القرمزي (فنّي)'],['frost','❄️ جليدي بلوري (فنّي)'],['sakura','🌸 ساكورا متوهّج (فنّي)'],['auraG','🔥 هالة ذهبية (فنّي)'],['auraB','💠 هالة زرقاء (فنّي)'],['auraR','♨️ هالة قرمزية (فنّي)'],['solid','ثابت'],['glow','توهّج'],['pulse','نبض'],['spin','دوران'],['rainbow','قوس قزح'],['dash','متقطّع دوّار'],['double','حلقة مزدوجة'],['orbit','كوكب بيدور'],['fire','نار'],['neon','نيون بيرمش'],['hue','طيف متحرّك'],['sq','مربع مدوّر'],['sqspin','مربع مدوّر دوّار'],['oct','مثمّن']],v.fx||'solid')}</select></div>
+  <div id="sh-g-bfx"><label class="muted">نمط الخلفية</label><select id="sh-bfx">${o(BGX.map(b=>[b[0],b[1]]),v.fx||'aurora')}</select></div>
   <div id="sh-g-nfx"><label class="muted">حركة اسم اللاعب</label><select id="sh-nfx">${o([['solid','ثابت'],['flow','تدفّق'],['shimmer','لمعان'],['glow','توهّج'],['rainbow','قوس قزح'],['neon','نيون بيرمش'],['fire','نار']],v.fx||'solid')}</select></div>
   <div id="sh-g-file"><label class="muted">اسم ملف الأفاتار (مرفوع على الريبو في <span dir="ltr">assets/avatars/shop/</span>)</label><input id="sh-file" dir="ltr" placeholder="dragon.png" value="${esc(v.file||'')}"></div>
   <div class="pv" id="sh-pv"></div>
@@ -2958,10 +3008,10 @@ const nf=n=>n==null?'—':Number(n).toLocaleString('ar-EG');
 const sbars=(vals,keys)=>{const mx=Math.max(1,...vals.map(v=>v||0));return `<div class="sbars ${vals.length>16?'dense':''}">${vals.map((v,i)=>`<div title="${keys[i].slice(6)}/${keys[i].slice(4,6)}: ${v==null?'—':v}"><em>${v||''}</em><i style="height:${Math.max(2,Math.round((v||0)/mx*84))}px"></i>${+keys[i].slice(6)}</div>`).join('')}</div>`};
 async function adminStats(box){
   if(!box)return;box.innerHTML=LD('بنحسب الإحصائيات…');
-  const days=SSD,keys=[];for(let i=days-1;i>=0;i--)keys.push(DK(Date.now()-i*864e5));
+  const days=SSD,keys=[],pkeys=[];for(let i=days-1;i>=0;i--)keys.push(DK(Date.now()-i*864e5));for(let i=2*days-1;i>=days;i--)pkeys.push(DK(Date.now()-i*864e5));
   const t0=k=>Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8)),cnt=p=>getCountFromServer(p).then(x=>x.data().count).catch(()=>null);
-  const [,,sn,dau,su,tot,top,qs,qd]=await Promise.all([loadGames(),warmShop(true),
-    getDocs(query(collection(db,'stats'),where(documentId(),'>=','d'+keys[0]),where(documentId(),'<=','d'+keys[keys.length-1]))).catch(e=>{console.error(e);return null}),
+  const [,,sn,dau,su,tot,top,qs,qd,live]=await Promise.all([loadGames(),warmShop(true),
+    getDocs(query(collection(db,'stats'),where(documentId(),'>=','d'+pkeys[0]),where(documentId(),'<=','d'+keys[keys.length-1]))).catch(e=>{console.error(e);return null}),
     Promise.all(keys.map(k=>cnt(collection(db,'stats','d'+k,'act')))),
     Promise.all(keys.map(k=>cnt(query(collection(db,'users'),where('createdAt','>=',t0(k)),where('createdAt','<',t0(k)+864e5))))),
     /* حد Firestore: 5 عمليات تجميع في الاستعلام الواحد — فبنقسّمهم لاستعلامين (قبل كده كانوا 7 فكل الإجماليات كانت بتفشل) */
@@ -2969,10 +3019,12 @@ async function adminStats(box){
       getAggregateFromServer(collection(db,'users'),{gz:fsSum('gz'),gs:fsSum('gzSpent')}).then(x=>x.data()).catch(e=>{console.error(e);return null})]).then(([a,b])=>a||b?{...a,...b}:null),
     getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>s.docs.map(d=>({id:d.id,...d.data()}))).catch(()=>[]),
     getDocs(collection(db,'quizQuestions')).then(s=>s.docs.map(d=>d.data())).catch(()=>[]),
-    import('/quizdata.js').then(m=>m.QDATA||[]).catch(()=>[])]);
+    import('/quizdata.js').then(m=>m.QDATA||[]).catch(()=>[]),
+    getDocs(query(collection(db,'presence'),where('t','>',Date.now()-200000),limit(400))).then(s=>s.docs.map(d=>d.data())).catch(e=>{console.error('presence',e);return null})]);
   if(!$('#at')||AT!=='st')return;
   const D={};if(sn)sn.docs.forEach(d=>{D[d.id.slice(1)]=d.data()});
   const plays=keys.map(k=>+(D[k]||{}).plays||0),xpd=keys.map(k=>+(D[k]||{}).xp||0);
+  const pv=f=>pkeys.reduce((a,k)=>a+(+(D[k]||{})[f]||0),0),dlt=(c,o)=>o>0?Math.round((c-o)/o*100):null;
   const G={},GW={},AQ={},WQ={};let sp=0,sx=0,gx=0;
   const add=(T,m)=>Object.entries(m||{}).forEach(([a,b])=>{T[a]=(T[a]||0)+(+b||0)});
   keys.forEach(k=>{const d=D[k]||{};sp+=+d.sp||0;sx+=+d.sx||0;gx+=+d.gx||0;add(G,d.g);add(GW,d.gw);add(AQ,d.aq);add(WQ,d.wq)});
@@ -2982,10 +3034,14 @@ async function adminStats(box){
   const gr=Object.entries(G).filter(([k])=>GN[k]).sort((a,b)=>b[1]-a[1]),gmx=Math.max(1,...gr.map(x=>x[1]));
   const sell=shItems().filter(x=>+x.sold>0).sort((a,b)=>(+b.sold)-(+a.sold)).slice(0,5);
   ST={keys,dau,su,plays,xpd,G,GW,qrows,sp,sx};
-  const kp=(n,l)=>`<div class="skp"><b data-n="${n==null?'':n}">${nf(n)}</b><span>${l}</span></div>`;
+  const kp=(n,l,d)=>`<div class="skp"><b data-n="${n==null?'':n}">${nf(n)}</b><span>${l}</span>${d==null?'':`<em class="dlt ${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</em>`}</div>`;
+  const fails=[['إجماليات اللاعبين',tot],['إحصائيات الأيام',sn],['النشطين اليومي',dau.every(v=>v!=null)?1:null],['التسجيلات',su.every(v=>v!=null)?1:null],['المتواجدين الآن',live]].filter(x=>!x[1]).map(x=>x[0]);
+  const lv=live||[],lvG={};lv.forEach(x=>{const k=x.g||'—';lvG[k]=(lvG[k]||0)+1});const lvR=lv.filter(x=>x.s==='lobby'||x.s==='playing').length,lvT=Object.entries(lvG).filter(([k])=>GN[k]).sort((a,b)=>b[1]-a[1]).slice(0,6);
   box.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row">${[7,14,30].map(n=>`<button class="btn sm ${SSD===n?'gold':'ghost'}" data-a="stdays" data-v="${n}">${n} يوم</button>`).join('')}</div><div class="row"><button class="btn sm ghost" data-a="strefresh">🔄 تحديث</button><button class="btn sm ghost" data-a="stexport">⬇️ CSV</button></div></div>
   <p class="muted" style="margin:6px 0">النشاط واللعب والأسئلة والمشتريات بتتسجّل من وقت رفع التحديث ده — الأيام اللي قبله هتظهر فاضية.</p>
-  <div class="skg">${kp(tot&&tot.n,'👥 إجمالي اللاعبين')}${kp(dl,'🟢 نشطين النهارده')}${kp(avg,'📈 متوسط النشطين يوميًا')}${kp(sum(su),'🆕 لاعبين جدد ('+days+' يوم)')}${kp(sum(plays),'🎮 ألعاب اتلعبت')}${kp(sum(xpd),'⭐ XP اتوزّع')}${kp(sp,'🛒 مشتريات المتجر')}${kp(sx,'💸 GZ اتصرف في المتجر')+kp(gx,'🔄 GZ اتبدّلت ('+days+' يوم)')}</div>
+  ${fails.length?`<div class="card" style="border-color:#ff4d6d"><b>⚠️ في أرقام ما اتحمّلتش</b><div class="muted">${fails.join(' • ')} — غالبًا حصة القراءة اليومية خلصت أو القواعد مش منشورة (لو «المتواجدين الآن» بس: انشر firestore.rules الجديدة). شوف الكونسول.</div></div>`:''}
+  <div class="card"><b>🟢 الآن (آخر 3 دقايق)</b><div class="skg">${kp(live?lv.length:null,'👤 متواجدين')}${kp(live?lvR:null,'🚪 في غرف')}${kp(live?lv.length-lvR:null,'🏠 بيتصفحوا / ألعاب فردية')}</div>${lvT.map(([k,n])=>`<span class="chip">${GI[k]} ${GN[k]} · ${n}</span>`).join(' ')}<div class="muted" style="margin-top:6px">اللاعبين اللي قفلوا ظهور حالتهم مش بيتحسبوا. اليوم: ${nf(dau[dau.length-1])} نشط مقابل ${nf(dau[dau.length-2])} إمبارح • تسجيلات اليوم ${nf(su[su.length-1])}.</div></div>
+  <div class="skg">${kp(tot&&tot.n,'👥 إجمالي اللاعبين')}${kp(dl,'🟢 نشطين النهارده')}${kp(avg,'📈 متوسط النشطين يوميًا')}${kp(sum(su),'🆕 لاعبين جدد ('+days+' يوم)')}${kp(sum(plays),'🎮 ألعاب اتلعبت',dlt(sum(plays),pv('plays')))}${kp(sum(xpd),'⭐ XP اتوزّع',dlt(sum(xpd),pv('xp')))}${kp(sp,'🛒 مشتريات المتجر',dlt(sp,pv('sp')))}${kp(sx,'💸 GZ اتصرف في المتجر')+kp(gx,'🔄 GZ اتبدّلت ('+days+' يوم)')}</div>
   <div class="card"><b>🟢 اللاعبين النشطين يوميًا</b>${sbars(dau,keys)}</div>
   <div class="card"><b>🎮 عدد الألعاب يوميًا</b>${sbars(plays,keys)}</div>
   <div class="card"><b>🆕 تسجيلات جديدة يوميًا</b>${sbars(su,keys)}</div>
@@ -3114,7 +3170,7 @@ async function drawCard(p){
   const FC='Changa,Cairo,sans-serif',FA='Cairo,sans-serif',EM='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   /* بيصغّر الخط لحد ما النص يتّسع في العرض المسموح (عشان الأرقام الكبيرة ما تطلعش برّه المستطيل) */
   const fit=(t,w,weight,px,min,fam)=>{let s=px;x.font=weight+' '+s+'px '+fam;while(s>min&&x.measureText(t).width>w){s-=2;x.font=weight+' '+s+'px '+fam}return s};
-  const l=lvl(p.xp),pcT=l>=50?['#ff4d9a','#ffb400']:l>=30?['#c18bff','#4f6cff']:l>=15?['#2f7bff','#00e5ff']:l>=5?['#00e5ff','#2ee59d']:['#c8d0e0','#8d97b0'],pc1=pcT[0],pc2=pcT[1];
+  const l=lvl(p.xp),pcT=l>=50?['#ff4d9a','#ffb400']:l>=30?['#c18bff','#4f6cff']:l>=15?['#2f7bff','#00e5ff']:l>=5?['#00e5ff','#2ee59d']:['#c8d0e0','#8d97b0'],_bi=bgIt(p),pc1=_bi?cssC(_bi.c1):pcT[0],pc2=_bi?cssC(_bi.c2||_bi.c1):pcT[1];
   const bg=x.createLinearGradient(0,0,W*.55,H);bg.addColorStop(0,'#0d1450');bg.addColorStop(.52,'#26105f');bg.addColorStop(1,'#070a1c');x.fillStyle=bg;rr(x,0,0,W,H,0);x.fill();
   const glow=(cx,cy,r,col,a)=>{x.save();x.globalAlpha=a;const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W,H);x.restore()};
   glow(930,140,560,pc1,.42);glow(110,1260,520,'#2f7bff',.32);glow(W/2,420,420,pc2,.16);
