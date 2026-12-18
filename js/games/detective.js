@@ -230,11 +230,20 @@ function vFinal(r,c){const st=r.state,cu=culUid(r),cp=r.players[cu],x=c.chars[c.
 
 
 /* ---------- معاينة الأدمن: لاعبين وهميين بيتصرفوا لوحدهم ---------- */
-const PV={n:5,ph:'clue',role:'inn',rd:1,case:'rnd'};
+const PVA={n:5,ph:'clue',role:'inn',rd:1,case:'rnd'};
 const PHN=[['intro','📜 الملف'],['cards','🪪 البطاقات'],['clue','🔎 دليل'],['turn','🎤 استعراض'],['vote','🗳 تصويت'],['res','⚖️ نتيجة'],['final','🔒 خاتمة']];
 const BOTN=['ليلى','عمر','سلمى','كريم','هنا','يوسف','منى','ياسر'];
-const pvBtn=(k,v,t)=>`<button class="rs-b${String(PV[k])===String(v)?' on':''}" data-a="detpv" data-k="${k}" data-v="${v}">${t}</button>`;
-function pvBox(r){if(!ctx.S||!ctx.S.admin)return '';
+const pvBtn=(k,v,t)=>`<button class="rs-b${String(PVA[k])===String(v)?' on':''}" data-a="detpv" data-k="${k}" data-v="${v}">${t}</button>`;
+/* العب لوحدك: لاعبين وهميين على جهازك (متاح لأي لاعب، من غير XP) */
+const SV={n:5,role:'rnd'};
+const svBtn=(k,v,t)=>`<button class="rs-b${String(SV[k])===String(v)?' on':''}" data-a="detsv" data-k="${k}" data-v="${v}">${t}</button>`;
+function soloBox(r){const real=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot).length;if(r.host!==me()||real>1)return '';
+  const bots=r.playerIds.filter(u=>r.players[u]&&r.players[u].bot).length;
+  return `<div class="rs wide" style="border:2px solid #7a4cff"><div class="rs-t"><span class="rs-i">🤖</span><div class="rs-n"><b>العب لوحدك</b><small>لاعبين وهميين بيكملوا القضية معاك — من غير XP</small></div></div>
+  <div class="muted small">عدد اللاعبين (مع إنت)</div><div class="rs-o">${[4,5,6,8].map(n=>svBtn('n',n,n)).join('')}</div>
+  <div class="muted small">دورك</div><div class="rs-o">${svBtn('role','rnd','🎲 عشوائي')}${svBtn('role','inn','🟢 بريء')}${svBtn('role','cul','🔪 المجرم')}</div>
+  <button class="btn gold" data-a="detsvgo" style="margin-top:4px">▶ ابدأ اللعب</button>${bots?`<button class="btn ghost sm" data-a="detpvx">🧹 شيل الوهميين (${bots})</button>`:''}</div>`}
+function pvBox(r){if(!ctx.S||!ctx.S.admin)return soloBox(r);
   const real=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot).length,bots=r.playerIds.filter(u=>r.players[u]&&r.players[u].bot).length,ok=r.host===me()&&real<=1;
   return `<div class="rs wide" style="border:2px dashed #ffb400"><div class="rs-t"><span class="rs-i">🧪</span><div class="rs-n"><b>معاينة الأدمن</b><small>جرّب أي مرحلة مع لاعبين وهميين — من غير XP ولا تأثير</small></div></div>
   ${ok?`<div class="muted small">عدد اللاعبين (مع إنت)</div><div class="rs-o">${[4,5,6,8].map(n=>pvBtn('n',n,n)).join('')}</div>
@@ -244,7 +253,8 @@ function pvBox(r){if(!ctx.S||!ctx.S.admin)return '';
   <div class="muted small">القضية</div><div class="rs-o sc">${pvBtn('case','rnd','عشوائية')}${TITLES.map((t,i)=>pvBtn('case',i+1,t)).join('')}</div>
   <button class="btn gold" data-a="detpvgo" style="margin-top:4px">▶ ابدأ المعاينة</button>`:'<div class="muted small">⚠️ المعاينة بتشتغل لما تكون لوحدك في الغرفة وإنت الهوست.</div>'}
   ${bots?`<button class="btn ghost sm" data-a="detpvx">🧹 شيل الوهميين (${bots})</button>`:''}</div>`}
-async function pvStart(){const r=CR();if(!ctx.S.admin||r.host!==me())return;
+async function pvStart(solo){const r=CR();if(r.host!==me()||(!solo&&!ctx.S.admin))return;
+  const PV=solo?{n:SV.n,ph:'intro',role:SV.role==='rnd'?(Math.random()<.5?'inn':'cul'):SV.role,rd:1,case:'rnd'}:PVA;
   const real=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot);if(real.length>1)return toast('المعاينة بتشتغل لما تكون لوحدك في الغرفة','bad');
   const D=await loadCases(),c=PV.case!=='rnd'&&D.find(x=>String(x.id)===String(PV.case))||pick(D),m=me(),av=(r.players[m]||{}).avatar||'';
   const nb=PV.role==='nar'?PV.n:PV.n-1,bots=Array.from({length:Math.min(8,nb)},(_,i)=>'bot'+(i+1));
@@ -275,7 +285,8 @@ function botAct(r,c,now){const st=r.state,al=alive(r),bots=al.filter(u=>r.player
   else if(st.ph==='vote'){const left=bots.filter(u=>!st.votes[u]);if(left.length&&now>st.tEnd-st.vt*1000+3000)lock(`dbv${st.v}.${st.rd}`,()=>{const o={};
     left.forEach(u=>{const others=al.filter(x=>x!==u),pool=u===cu?others.filter(x=>x!==cu):others;let t;
       if(Math.random()<.12)t='skip';else if(u!==cu&&Math.random()<.35&&others.includes(cu))t=cu;else t=pool[Math.floor(Math.random()*pool.length)]||'skip';o[`state.votes.${u}`]=t});return upd(o)})}}
-ACT.detpv=el=>{const k=el.dataset.k;PV[k]=['n','rd'].includes(k)?+el.dataset.v:el.dataset.v;if(CR())paint(view())};
+ACT.detpv=el=>{const k=el.dataset.k;PVA[k]=['n','rd'].includes(k)?+el.dataset.v:el.dataset.v;if(CR())paint(view())};
+ACT.detsv=el=>{const k=el.dataset.k;SV[k]=k==='n'?+el.dataset.v:el.dataset.v;if(CR())paint(view())};ACT.detsvgo=()=>pvStart(true);
 ACT.detpvgo=()=>pvStart();ACT.detpvx=()=>pvExit();
 
 /* ---------- الأفعال ---------- */

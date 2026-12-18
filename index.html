@@ -989,6 +989,14 @@ body.inplay .card.center .ch{margin:4px 0 6px}
  .adnav button.on{box-shadow:0 6px 20px #2f7bff44}
 }
 @media(prefers-reduced-motion:reduce){#at>*,#at .list>.item,.sbars i,.adnav button,.adnav button .ai,.skp,#at .card,#at .item{animation:none!important;transition:none!important}}
+.ownc{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:20px;border:2px solid #ffd24a88;background:linear-gradient(120deg,#2a1d05,#1a1240 70%);position:relative;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 0 22px #ffd24a30}
+.ownc-bg{position:absolute;inset:0;background:radial-gradient(circle at 12% 50%,#ffd24a33,transparent 55%),repeating-linear-gradient(115deg,transparent 0 14px,#ffffff08 14px 15px);pointer-events:none}
+.ownc::after{content:"";position:absolute;top:0;bottom:0;width:60px;inset-inline-start:-80px;background:linear-gradient(90deg,transparent,#ffffff30,transparent);transform:skewX(-20deg);animation:ownsh 4.5s ease-in-out infinite}
+@keyframes ownsh{0%,70%{inset-inline-start:-80px}100%{inset-inline-start:110%}}
+.own-av{position:relative;z-index:1;flex:none}.own-av .av2,.own-av>*{max-width:62px}
+.own-t{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.own-t em{font:800 12px Changa;font-style:normal;color:#ffd24a;letter-spacing:.02em}.own-t b{font:800 19px Changa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.own-t small{color:#c9c2ee;font-size:12px}
+.own-go{position:relative;z-index:1;color:#ffd24a;font-size:22px}
+@media(prefers-reduced-motion:reduce){.ownc::after{animation:none}}
 .lbme-w{margin-top:6px}.lbdots{text-align:center;color:var(--mut,#8a93c9);letter-spacing:6px;line-height:1;margin:2px 0 6px}.lbme{border:1px solid var(--gold,#ffb400);border-radius:14px}.card.lbme{text-align:center;margin-top:8px}
 .mkc{display:grid;gap:10px}.mkc .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px}.mkc .btn small{font:600 12px Cairo;opacity:.85}
 
@@ -1138,6 +1146,7 @@ import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,que
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
 const ADMIN_EMAIL="opaidamazed@gmail.com";
+const OWNER_UID="e6BUN56mg4fkqxDjCwnJfCsRPVc2"; /* أونر الموقع: بيظهر في كارت لوحده ومش داخل ترتيب المتصدرين */
 const GH_REPO="g-z-arena/g-z-arena.github.io";
 /* رابط ثابت بيفتح دايمًا أحدث Release (الملف لازم اسمه GZ-Arena.apk) */
 const APP_DOWNLOAD_URL="https://github.com/"+GH_REPO+"/releases/latest/download/GZ-Arena.apk";
@@ -1969,7 +1978,7 @@ function logStat(g,win,xp,ql,qk){try{
   statSet(o)}catch(e){console.error('stat',e)}}
 const fin={};
 let T5=null;
-async function top5(){if(T5&&Date.now()-T5.t<18e4)return T5.l;try{const q=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5)));T5={t:Date.now(),l:q.docs.map(d=>({id:d.id,xp:+d.data().xp||0}))}}catch{return T5?T5.l:[]}return T5.l}
+async function top5(){if(T5&&Date.now()-T5.t<18e4)return T5.l;try{const q=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(6)));T5={t:Date.now(),l:q.docs.filter(d=>d.id!==OWNER_UID).slice(0,5).map(d=>({id:d.id,xp:+d.data().xp||0}))}}catch{return T5?T5.l:[]}return T5.l}
 async function ovTrack(before,gain){try{if(!(gain>0)||!S.user)return;const l=await top5(),after=before+gain;
   for(const t of l){if(t.id===S.user.uid)continue;if(before<=t.xp&&after>t.xp){pushNotify('overtake',t.id);break}}T5=null}catch{}}
 async function finalize(key,args){if(!NET.on||!S.user||S.guest||S.off)return offSave('f',key,args);const {xp:xp0,win,extra={},g,sc,ql,qk}=args;let xp=xp0;if(fin[key])return;fin[key]=1;await warmXp();xp=adjXp(g,xp);const o={xp:increment(xp),played:increment(1),...extra};if(win)o.wins=increment(1);
@@ -2014,7 +2023,7 @@ const gBanner=k=>BANNERS.has(k)?`<div class="gbn"><img src="/assets/banners/${k}
 const gameIcon=k=>`<span class="gi" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="#070a1c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${GSVG[k]}</svg></span>`;
 function gameCards(guest,type){
   const mp=Object.entries(G).filter(([k,g])=>!g.mix).map(([k,g])=>`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':'mk'}" data-v="${k}"><span class="tg">جماعي مباشر</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'إنشاء غرفة ←'}</em></button>`).join('');
-  const mx=Object.entries(G).filter(([k,g])=>g.mix).map(([k,g])=>`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':'cxopen'}" data-v="${k}"><span class="tg">فردي + جماعي</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'اختار طريقة اللعب ←'}</em></button>`).join('');
+  const mx=Object.entries(G).filter(([k,g])=>g.mix).map(([k,g])=>`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':(g.open||'cxopen')}" data-v="${k}"><span class="tg">فردي + جماعي</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'اختار طريقة اللعب ←'}</em></button>`).join('');
   const so=SOLO.map(s=>guest?`<button class="gc play lk" style="--g:${s.g}" data-a="needauth"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">🔒 سجّل عشان تلعب</em></button>`:`<a class="gc play" href="${s.href}" style="--g:${s.g}"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">العب ←</em></a>`).join('');
   return type==='mp'?mp:type==='mix'?mx:type==='solo'?so:mp+mx+so;
 }
@@ -2241,7 +2250,7 @@ function viewHome(){
   <div id="hnews"></div><div id="hmore"></div>`;
   uiFx();homeDeals();homeExtras();renderQuests();loadWk();homeNews();
   roomsLive($('#rooms'));
-  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(5))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar,u.eq&&u.eq.frame)} ${NM(u.name,u)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
+  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(6))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.filter(d=>d.id!==OWNER_UID).slice(0,5).map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar,u.eq&&u.eq.frame)} ${NM(u.name,u)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
   getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
 }
 
@@ -2267,6 +2276,10 @@ ACT.mkgo=async el=>{if(MKBUSY)return;MKBUSY=true;try{const k=el.dataset.v,pv=el.
     if(!id)return toast('حاول تاني','bad')}
   else id=(await addDoc(collection(db,'rooms'),{...base,code:String(1000+Math.random()*9000|0)})).id;
   $('#modal').innerHTML='';go('/room/'+id)}finally{MKBUSY=false}};
+ACT.detopen=()=>amodal(`<h3 style="margin:0 0 4px;font:800 22px Changa">🕵️‍♂️ المحقق</h3><p class="muted" style="margin:0 0 12px">اختار طريقة اللعب</p>
+  <div class="mkc"><button class="btn lg gold" data-a="detsolo"><b>🤖 لوحدك على جهازك</b><small>لاعبين وهميين بيكملوا القضية معاك — من غير XP</small></button>
+  <button class="btn lg" data-a="mk" data-v="det"><b>🌐 أونلاين مع صحابك</b><small>اعمل غرفة (4 لـ 9 لاعبين) وابعت الكود</small></button></div>`);
+ACT.detsolo=async()=>{if(!NET.on)return toast('📴 تجهيز القضية محتاج إنترنت دلوقتي','bad');$('#modal').innerHTML='';await ACT.mkgo({dataset:{v:'det',p:'1'}})};
 ACT.join=el=>{if(offMP())return lanNeed();go('/room/'+el.dataset.v)};
 ACT.joinCode=async()=>{if(offMP())return lanNeed();const c=$('#jc').value.trim().toUpperCase();if(!c)return;
   /* غرفة خاصة: الكود (8 حروف/أرقام) هو رقم الغرفة نفسه */
@@ -2529,7 +2542,7 @@ const G={
   spy:{name:'برا السالفة',icon:'🕵️',desc:'واحد منكم مش عارف الكلمة… ناقشوا واسألوا بعض واكشفوه قبل ما يكتشفها!',min:3,max:8},
   memory:{name:'دبل الذاكرة',icon:'🃏',desc:'كروت بتتقلب بالدور… طابق الأزواج وسلسلة التطابق بتزود نقاطك!',min:1,max:4},
   who:{name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في شخصية أو لعبة أو حاجة، والباقي يسألوه أسئلة نعم/لا ويخمّنوا — الأسرع بأقل أسئلة يكسب أكتر!',min:2,max:8},
-  det:{name:'المحقق',icon:'🕵️‍♂️',desc:'قضية غامضة وأدلة وشخصيات… واحد منكم هو المجرم! اسمعوا، حلّلوا الأدلة، وصوّتوا قبل ما يفلت — 8 قضايا مختلفة (4 لـ 9 لاعبين)',min:4,max:9},
+  det:{name:'المحقق',icon:'🕵️‍♂️',mix:true,open:'detopen',desc:'قضية غامضة وأدلة وشخصيات… واحد منكم هو المجرم! العب لوحدك مع لاعبين وهميين على جهازك، أو أونلاين مع صحابك (4 لـ 9) — 8 قضايا مختلفة',min:4,max:9},
   imp:{name:'المخادع الأفضل',icon:'🤖',desc:'قصر مسكون وروبوتات… واحد (أو اتنين) منكم مخادع بيقتل ويخرّب! خلّصوا المهام أو اكشفوه بالتصويت — لعبة بكسل آرت بحركة حرة',min:4,max:8},
   zero:{name:'العملية صفر',icon:'💣',desc:'قنبلة وشفرة ووقت بيخلص! كل واحد ليه وظيفته: مفكّك وخبير ومراقب… اتكلموا وفكّوها مع بعض قبل ما تنفجر (تقدر تلعبها لوحدك للتدريب)',min:1,max:6},
   chess:{name:'الشطرنج',icon:'♟️',mix:true,spectate:true,min:2,max:8,desc:'العب لوحدك ضد البوت أو مع صاحبك، أو أونلاين في غرفة بجولات ومتفرجين'}
@@ -2601,10 +2614,11 @@ let LBC={};
 const LBT={xp:{n:'⭐ النقاط',f:'xp',d:'desc',u:' XP'},wins:{n:'🏆 انتصارات',f:'wins',d:'desc',u:' فوز'},quiz:{n:'🧠 كويز',f:'scores.quiz',d:'desc',u:' نقطة'},snake:{n:'🐍 ثعبان',f:'scores.snake',d:'desc',u:' نقطة'},g2048:{n:'🔢 كلاسيكيات ال 2048',f:'scores.g2048',d:'desc',u:' نقطة'},space:{n:'🚀 حرب الفضاء',f:'scores.space',d:'desc',u:' نقطة'},flap:{n:'🦅 فلابي بيرد',f:'scores.flap',d:'desc',u:' نقطة'},race:{n:'🏎️ سباق الشارع',f:'scores.race',d:'desc',u:' نقطة'},slice:{n:'🍉 خفة اليد',f:'scores.slice',d:'desc',u:' نقطة'},run:{n:'🏃 هروب الظل',f:'scores.run',d:'desc',u:' نقطة'},reaction:{n:'⚡ رد الفعل',f:'scores.reaction',d:'asc',u:'ms'},typing:{n:'⌨️ كتابة',f:'scores.typing',d:'desc',u:' ك/د'}};
 const LBN=13;
 /* ترتيبي لو برّه أول 13 */
-async function myRankHTML(docs,t){const uid=S.user&&S.user.uid,p=S.profile;if(!uid||!p||docs.some(d=>d.id===uid))return '';
+async function myRankHTML(docs,t){const uid=S.user&&S.user.uid,p=S.profile;if(!uid||!p||uid===OWNER_UID||docs.some(d=>d.id===uid))return '';
   const v=getp(p,t.f);if(v==null||v==='')return `<div class="card lbme"><span class="muted">لسه ملعبتش هنا — العب عشان يظهر ترتيبك</span></div>`;
   let n=null;try{n=(await getCountFromServer(query(collection(db,'users'),where(t.f,t.d==='desc'?'>':'<',v)))).data().count+1}catch(e){console.error(e)}
   if(n==null)return '';
+  try{const ow=await ownerP();const ov=ow&&getp(ow,t.f);if(ov!=null&&ov!==''&&(t.d==='desc'?ov>v:ov<v))n=Math.max(1,n-1)}catch{}
   return `<div class="lbme-w"><div class="lbdots">• • •</div><div class="card" style="padding:8px 10px"><a class="lr me lbme" href="/profile/${uid}"><span class="rn">${n}</span><span class="la">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><span class="ln">${NM(p.name,p)}${VF(p)} <span class="chip">إنت</span></span><b class="lv gold">${v}${t.u}</b></a></div></div>`}
 function lbHTML(docs,t){
   if(!docs.length)return '<div class="card lbe"><div style="font-size:42px">🏆</div><p class="muted">لسه مفيش نتائج هنا — كن الأول!</p></div>';
@@ -2619,11 +2633,16 @@ function lbHTML(docs,t){
   return `<div class="pod">${pod}</div>${rows?`<div class="card" style="padding:8px 10px">${rows}</div>`:''}`;
 }
 function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${pgBanner()}<div class="lbt"><span class="hpill">🏅 ساحة المتصدرين</span><h1>المتصدرين</h1><p>الترتيب العام للاعبين حسب النقاط</p></div></div></section>
-  <div id="lb" class="lbx" style="margin-top:14px"></div>`;ACT.lbtab({dataset:{v:'xp'}})}
+  <div id="own"></div><div id="lb" class="lbx" style="margin-top:14px"></div>`;ownerCard();ACT.lbtab({dataset:{v:'xp'}})}
+let OWN=null;
+async function ownerP(){if(OWN&&Date.now()-OWN.t<6e4)return OWN.p;try{const d=await getDoc(doc(db,'users',OWNER_UID));OWN={t:Date.now(),p:d.exists()?d.data():null}}catch{return OWN?OWN.p:null}return OWN.p}
+async function ownerCard(){const p=await ownerP(),b=$('#own');if(!b||!p)return;
+  b.innerHTML=`<a class="ownc" href="/profile/${OWNER_UID}"><span class="ownc-bg"></span><span class="own-av">${AVH(p.avatar,p.eq&&p.eq.frame)}</span>
+  <span class="own-t"><em>👑 أونر الموقع</em><b>${NM(p.name||'—',p)}${VF(p)}</b><small>${esc(titleOf(p))} • Lv ${lvl(p.xp)}</small></span><span class="ms own-go">arrow_back</span></a>`}
 ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;
   const draw=h=>{const b=$('#lb');if(b)b.innerHTML=h};
   const c=LBC[k];box.innerHTML=c?c.h:SK(6);if(c&&Date.now()-c.t<30000)return;
-  let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(LBN)))}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
+  let s;try{s=await getDocs(query(collection(db,'users'),orderBy(t.f,t.d),limit(LBN+1)));s={docs:s.docs.filter(d=>d.id!==OWNER_UID).slice(0,LBN)}}catch(e){console.error(e);if(!c)draw('<p class="muted center">مش قادر أحمّل المتصدرين دلوقتي… جرّب تاني</p>');return}
   const h=lbHTML(s.docs,t)+await myRankHTML(s.docs,t);LBC[k]={h,t:Date.now()};draw(h)};
 
 /* ---------- الفعاليات ---------- */
