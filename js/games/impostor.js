@@ -200,6 +200,16 @@ if(!document.getElementById('imscss')){const s=document.createElement('style');s
 .ims-gb{position:relative;height:12px;border-radius:8px;background:linear-gradient(90deg,#2ee59d,#ffd24a 55%,#ff3355);border:1px solid #ffffff33;direction:ltr}
 .ims-gb i{position:absolute;top:0;bottom:0;right:0;background:#0b0a22d9;border-radius:0 8px 8px 0;transition:width .4s}
 .ims-gb s{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff;transition:left .4s}
+.imm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px;font:800 14px Changa;position:relative}.imm-h b{color:#ffd24a;font-weight:800}
+.imm{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:12px;position:relative}
+.imm-c{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:0 0 8px;border-radius:14px;border:2px solid #ffffff1c;background:#150f33;color:#fff;font-family:inherit;cursor:pointer;overflow:hidden;text-align:center;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
+.imm-c img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;image-rendering:pixelated;background:#0b0820;border-bottom:1px solid #ffffff14}
+.imm-c b{font:800 13px Changa;padding:4px 6px 0}.imm-c small{font-size:11px;color:#a9a3d6;line-height:1.4;padding:0 6px;min-height:2.8em}
+.imm-c:not(:disabled):hover{transform:translateY(-2px);border-color:#ffffff44}.imm-c:disabled{cursor:default}.imm-c:disabled:not(.on){opacity:.55}
+.imm-c.on{border-color:#ffd24a;box-shadow:0 0 16px #ffd24a55;background:#241a55}.imm-c.on::after{content:"✓";position:absolute;top:6px;inset-inline-end:6px;width:22px;height:22px;border-radius:50%;background:#ffd24a;color:#2a1f00;font:900 13px/22px Changa;text-align:center;box-shadow:0 2px 8px #0008}
+.imm-rn{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:16/10;background:#0b0820;border-bottom:1px solid #ffffff14}.imm-rn img{aspect-ratio:auto;height:100%;border:0}
+@media(max-width:420px){.imm{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.imm-c{transition:none}}
 .ims-grid,.ims-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;position:relative}.ims-sws{margin-top:8px}
 .ims-t,.ims-sw{background:#0a0824cc;border:1px solid #3a2a7a;border-radius:14px;padding:10px 12px}
 .ims-h,.ims-sw{display:flex;align-items:center;gap:8px}.ims-h>div,.ims-sw>div{flex:1;min-width:0}
@@ -727,8 +737,15 @@ const sTile=(r,k)=>{const o=OPTS[k],host=r.host===me(),cur=String(opt(r,k,o.d)),
   <div class="ims-s" style="--m:${n-1};--i:${idx}"><i class="ims-f"></i>${o.a.map((x,j)=>`<button class="ims-n${j<=idx?' on':''}${j===idx?' cur':''}" data-a="setopt" data-k="${k}" data-v="${x[0]}" ${host?'':'disabled'}><span>${esc((SHORTL[k]&&SHORTL[k][x[0]])||x[1])}</span></button>`).join('')}</div></div>`};
 const sSwitch=(r,k,icon,label,hint)=>{const host=r.host===me(),on=String(opt(r,k,'on'))!=='off';
   return `<button class="ims-sw${on?' on':''}" data-a="setopt" data-k="${k}" data-v="${on?'off':'on'}" ${host?'':'disabled'}><span class="ims-i">${icon}</span><div><b>${label}</b><small>${hint}</small></div><i class="ims-k"><u></u></i></button>`};
+const MAPI={mansion:'غرف وممرات مظلمة وسراديب',ship:'ممرات ضيقة وغرف تحكم وفضاء',bunker:'أنفاق ومخازن تحت الأرض',alley:'حارة بدكاكينها وبيوتها وشوارعها'};
+const mapPicker=r=>{const host=r.host===me(),cur=String(opt(r,'immap','mansion')),o=OPTS.immap.a,nm=x=>(o.find(y=>y[0]===x)||['',x])[1];
+  const card=x=>{const id=x[0],on=cur===id,rn=id==='rnd',dis=host?'':' disabled';
+    const th=rn?`<div class="imm-rn">${Object.keys(MAPS).map(k=>`<img src="${MAPS[k]}map.png?v=${AV}" alt="" loading="lazy" decoding="async">`).join('')}</div>`:`<img src="${MAPS[id]}map.png?v=${AV}" alt="" loading="lazy" decoding="async">`;
+    return `<button class="imm-c${on?' on':''}" data-a="setopt" data-k="immap" data-v="${id}"${dis}>${th}<b>${esc(x[1])}</b><small>${rn?'خريطة مختلفة كل جولة':esc(MAPI[id]||'')}</small></button>`};
+  return `<div class="imm-h"><span>🗺 الخريطة</span><b>${esc(nm(cur))}</b></div><div class="imm">${o.map(card).join('')}</div>`};
 const settingsPanel=r=>{const host=r.host===me(),th=threat(r);
   return `<div class="ims"><div class="ims-top"><b>🎛 غرفة التحكم</b><span class="muted small">${host?'اضغط على أي مستوى — بيتغيّر عند الكل فورًا':'🔒 الهوست بس هو اللي بيغيّر الإعدادات'}</span></div>
+  ${mapPicker(r)}
   <div class="ims-pr">${PRESETS.map(p=>`<button class="ims-p${presetOn(r,p)?' on':''}" data-a="impreset" data-v="${p[0]}" ${host?'':'disabled'}><span>${p[1]}</span><b>${p[2]}</b></button>`).join('')}</div>
   <div class="ims-g"><div class="ims-gh"><span>🎚 حدّة الجولة</span><b>${threatL(th)}</b></div><div class="ims-gb"><i style="width:${100-th}%"></i><s style="left:${th}%"></s></div></div>
   <div class="ims-grid">${['imtk','imic','imkc','imsp','imvi'].map(k=>sTile(r,k)).join('')}</div>

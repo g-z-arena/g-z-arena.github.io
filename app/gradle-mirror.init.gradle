@@ -1,0 +1,10 @@
+/* مرآة Maven Central من جوجل: سيرفرات GitHub بتاخد 429 (Too Many Requests) من repo.maven.apache.org
+   فالبناء كان بيفشل. المرآة بتتجرّب الأول، ولو الملف مش عندها (مثلًا مكتبات أندرويد) بيكمّل على google()/mavenCentral() عادي. */
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+beforeSettings { s ->
+  s.pluginManagement.repositories { maven { url MIRROR } }
+}
+allprojects {
+  buildscript.repositories { maven { url MIRROR } }
+  repositories { maven { url MIRROR } }
+}
