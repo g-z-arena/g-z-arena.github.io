@@ -989,14 +989,15 @@ body.inplay .card.center .ch{margin:4px 0 6px}
  .adnav button.on{box-shadow:0 6px 20px #2f7bff44}
 }
 @media(prefers-reduced-motion:reduce){#at>*,#at .list>.item,.sbars i,.adnav button,.adnav button .ai,.skp,#at .card,#at .item{animation:none!important;transition:none!important}}
-.ownc{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:20px;border:2px solid #ffd24a88;background:linear-gradient(120deg,#2a1d05,#1a1240 70%);position:relative;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 0 22px #ffd24a30}
-.ownc-bg{position:absolute;inset:0;background:radial-gradient(circle at 12% 50%,#ffd24a33,transparent 55%),repeating-linear-gradient(115deg,transparent 0 14px,#ffffff08 14px 15px);pointer-events:none}
-.ownc::after{content:"";position:absolute;top:0;bottom:0;width:60px;inset-inline-start:-80px;background:linear-gradient(90deg,transparent,#ffffff30,transparent);transform:skewX(-20deg);animation:ownsh 4.5s ease-in-out infinite}
-@keyframes ownsh{0%,70%{inset-inline-start:-80px}100%{inset-inline-start:110%}}
-.own-av{position:relative;z-index:1;flex:none}.own-av .av2,.own-av>*{max-width:62px}
-.own-t{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.own-t em{font:800 12px Changa;font-style:normal;color:#ffd24a;letter-spacing:.02em}.own-t b{font:800 19px Changa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.own-t small{color:#c9c2ee;font-size:12px}
-.own-go{position:relative;z-index:1;color:#ffd24a;font-size:22px}
-@media(prefers-reduced-motion:reduce){.ownc::after{animation:none}}
+.ownq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:92px;height:92px;flex:none;padding:6px 4px;border-radius:20px;border:2px solid #ffd24acc;background:linear-gradient(160deg,#3a2606e6,#1a1240e6);color:#fff;text-decoration:none;box-shadow:0 0 18px #ffd24a40,0 6px 16px #0007;backdrop-filter:blur(4px);overflow:hidden;transition:transform .15s}
+.ownq:hover{transform:translateY(-2px) rotate(-1.5deg)}
+.ownq-c{position:absolute;top:2px;inset-inline-end:5px;font-size:15px;filter:drop-shadow(0 1px 3px #000a)}
+.ownq-av{width:44px;height:44px;display:grid;place-items:center}.ownq-av>*{max-width:44px;max-height:44px}
+.ownq b{max-width:100%;font:800 12px Changa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.ownq em{font:700 9.5px Changa;font-style:normal;color:#ffd24a;letter-spacing:.02em;line-height:1}
+.lbh .lbt{flex-direction:row;gap:18px}.lbh .lbtx{display:flex;flex-direction:column;align-items:center;min-width:0}
+@media(max-width:420px){.lbh .lbt{gap:10px;padding:0 10px}.ownq{width:80px;height:80px}.ownq-av{width:36px;height:36px}.ownq-av>*{max-width:36px;max-height:36px}}
+@media(prefers-reduced-motion:reduce){.ownq{transition:none}}
 .lbme-w{margin-top:6px}.lbdots{text-align:center;color:var(--mut,#8a93c9);letter-spacing:6px;line-height:1;margin:2px 0 6px}.lbme{border:1px solid var(--gold,#ffb400);border-radius:14px}.card.lbme{text-align:center;margin-top:8px}
 .mkc{display:grid;gap:10px}.mkc .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px}.mkc .btn small{font:600 12px Cairo;opacity:.85}
 
@@ -2008,7 +2009,7 @@ const GSVG={
   space:'<path d="M32 4c9 8 12 20 10 34H22C20 24 23 12 32 4z" fill="#eef1ff"/><path d="M22 38l-10 12 4 2 6-4zM42 38l10 12-4 2-6-4z" fill="#8b3dff"/><circle cx="32" cy="22" r="5" fill="#8b3dff"/><path d="M26 40h12l-6 18z" fill="#ffb400"/>',
   flap:'<ellipse cx="30" cy="34" rx="20" ry="16" fill="#ffb400"/><path d="M12 36c6 10 18 12 24 6-4-8-14-12-24-6z" fill="#8b3dff"/><circle cx="40" cy="28" r="6" fill="#eef1ff"/><circle cx="42" cy="28" r="2.4" fill="#070a1c"/><path d="M48 32l12 4-12 5z" fill="#ff8a00"/>',
   race:'<rect x="18" y="6" width="28" height="52" rx="9" fill="#8b3dff"/><rect x="23" y="16" width="18" height="11" rx="3" fill="#eef1ff"/><rect x="23" y="41" width="18" height="8" rx="3" fill="#070a1c"/><rect x="16" y="10" width="5" height="11" rx="2" fill="#ffb400"/><rect x="43" y="10" width="5" height="11" rx="2" fill="#ffb400"/><path d="M28 58l4 -9 4 9z" fill="#ffb400"/>',
-  run:'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22h10M6 32h12M12 42h8" stroke="#eef1ff" stroke-width="3" opacity=".7"/><path d="M38 24l-6 12 8 6-2 12M32 36l-10 4M38 24l10 8M38 24l-3 -4" stroke="#8b3dff" stroke-width="7"/><path d="M26 18c-6 -2 -12 2 -16 8" stroke="#ffb400" stroke-width="4"/></g><circle cx="42" cy="15" r="7" fill="#eef1ff"/><path d="M42 13h7" stroke="#ffb400" stroke-width="3" stroke-linecap="round"/>',
+  run:'<circle cx="49" cy="13" r="8" fill="#ffb400"/><path d="M2 46h25v16H2zM39 40h23v22H39z" fill="#5b2bd0"/><path d="M2 46h25M39 40h23" stroke="#eef1ff" stroke-width="3"/><g stroke="none" fill="#ffb400"><rect x="7" y="52" width="4" height="4"/><rect x="15" y="52" width="4" height="4"/><rect x="44" y="47" width="4" height="4"/><rect x="52" y="47" width="4" height="4"/></g><path d="M5 21h9M2 29h11M7 36h8" stroke="#eef1ff" stroke-width="3" opacity=".7" fill="none"/><path d="M31 16Q21 13 14 21" fill="none" stroke="#070a1c" stroke-width="8"/><path d="M31 16Q21 13 14 21" fill="none" stroke="#ffb400" stroke-width="4"/><path d="M35 25L30 37" fill="none" stroke="#eef1ff" stroke-width="10.5"/><path d="M30 37L42 41L45 50" fill="none" stroke="#eef1ff" stroke-width="10.5"/><path d="M30 37L21 43L14 40" fill="none" stroke="#eef1ff" stroke-width="10.5"/><path d="M35 26L45 22" fill="none" stroke="#eef1ff" stroke-width="10.5"/><path d="M35 26L26 31" fill="none" stroke="#eef1ff" stroke-width="10.5"/><path d="M35 25L30 37" fill="none" stroke="#1b1040" stroke-width="6"/><path d="M30 37L42 41L45 50" fill="none" stroke="#1b1040" stroke-width="6"/><path d="M30 37L21 43L14 40" fill="none" stroke="#1b1040" stroke-width="6"/><path d="M35 26L45 22" fill="none" stroke="#1b1040" stroke-width="6"/><path d="M35 26L26 31" fill="none" stroke="#1b1040" stroke-width="6"/><circle cx="36" cy="17" r="7" fill="#1b1040" stroke="#eef1ff" stroke-width="2.5"/><rect x="35" y="15" width="7" height="3" rx="1.5" fill="#ffb400" stroke="none"/>',
   slice:'<circle cx="32" cy="36" r="22" fill="#8b3dff"/><path d="M32 14a22 22 0 0 1 0 44z" fill="#ffb400"/><path d="M8 56L56 10" stroke="#eef1ff" stroke-width="5" stroke-linecap="round"/><circle cx="25" cy="30" r="2.6" fill="#eef1ff"/>',
   g2048:'<rect x="6" y="6" width="24" height="24" rx="6" fill="#8b3dff"/><rect x="34" y="6" width="24" height="24" rx="6" fill="#ffb400"/><rect x="6" y="34" width="24" height="24" rx="6" fill="#2f7bff"/><rect x="34" y="34" width="24" height="24" rx="6" fill="#eef1ff"/><path d="M13 15h10M18 15v10M42 14l8 0 0 5-8 6h8" fill="none" stroke="#070a1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   reaction:'<circle cx="32" cy="32" r="27" fill="#8b3dff" opacity=".4" stroke="none"/><path d="M38 3L12 37h16l-5 24 29-37H35z" fill="#ffb400"/><path d="M35 11L20 32h13" fill="none" stroke="#fff3b0" stroke-width="3"/><path d="M5 18h9M3 28h6M50 44h10M47 53h7" fill="none" stroke="#eef1ff" stroke-width="3.5"/>',
@@ -2270,6 +2271,7 @@ let MKBUSY=false;
 const PVC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',pvCode=()=>Array.from({length:8},()=>PVC[Math.random()*PVC.length|0]).join('');
 ACT.mkgo=async el=>{if(MKBUSY)return;MKBUSY=true;try{const k=el.dataset.v,pv=el.dataset.p==='1',u=S.user.uid;
   const base={game:k,pv,host:u,hostName:S.profile.name,status:'lobby',players:{[u]:newPl()},playerIds:[u],state:{},createdAt:Date.now()};
+  if(el.dataset.l==='1'&&k==='det')base.local=true; /* محلي: لاعبين حقيقيين على نفس الجهاز */
   let id;
   if(pv){/* غرفة خاصة: رقم الغرفة نفسه هو الكود (8 حروف/أرقام) — مش بتظهر في أي قايمة */
     for(let t=0;t<5&&!id;t++){const c=pvCode();if((await getDoc(doc(db,'rooms',c))).exists())continue;await setDoc(doc(db,'rooms',c),{...base,code:c});id=c}
@@ -2277,9 +2279,9 @@ ACT.mkgo=async el=>{if(MKBUSY)return;MKBUSY=true;try{const k=el.dataset.v,pv=el.
   else id=(await addDoc(collection(db,'rooms'),{...base,code:String(1000+Math.random()*9000|0)})).id;
   $('#modal').innerHTML='';go('/room/'+id)}finally{MKBUSY=false}};
 ACT.detopen=()=>amodal(`<h3 style="margin:0 0 4px;font:800 22px Changa">🕵️‍♂️ المحقق</h3><p class="muted" style="margin:0 0 12px">اختار طريقة اللعب</p>
-  <div class="mkc"><button class="btn lg gold" data-a="detsolo"><b>🤖 لوحدك على جهازك</b><small>لاعبين وهميين بيكملوا القضية معاك — من غير XP</small></button>
+  <div class="mkc"><button class="btn lg gold" data-a="detlocal"><b>👥 محلي على نفس الجهاز</b><small>لاعبين حقيقيين بيتسلّموا الموبايل بالدور — 4 لـ 8 لاعبين</small></button>
   <button class="btn lg" data-a="mk" data-v="det"><b>🌐 أونلاين مع صحابك</b><small>اعمل غرفة (4 لـ 9 لاعبين) وابعت الكود</small></button></div>`);
-ACT.detsolo=async()=>{if(!NET.on)return toast('📴 تجهيز القضية محتاج إنترنت دلوقتي','bad');$('#modal').innerHTML='';await ACT.mkgo({dataset:{v:'det',p:'1'}})};
+ACT.detlocal=async()=>{if(!NET.on)return toast('📴 تجهيز القضية محتاج إنترنت دلوقتي','bad');$('#modal').innerHTML='';await ACT.mkgo({dataset:{v:'det',p:'1',l:'1'}})};
 ACT.join=el=>{if(offMP())return lanNeed();go('/room/'+el.dataset.v)};
 ACT.joinCode=async()=>{if(offMP())return lanNeed();const c=$('#jc').value.trim().toUpperCase();if(!c)return;
   /* غرفة خاصة: الكود (8 حروف/أرقام) هو رقم الغرفة نفسه */
@@ -2542,7 +2544,7 @@ const G={
   spy:{name:'برا السالفة',icon:'🕵️',desc:'واحد منكم مش عارف الكلمة… ناقشوا واسألوا بعض واكشفوه قبل ما يكتشفها!',min:3,max:8},
   memory:{name:'دبل الذاكرة',icon:'🃏',desc:'كروت بتتقلب بالدور… طابق الأزواج وسلسلة التطابق بتزود نقاطك!',min:1,max:4},
   who:{name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في شخصية أو لعبة أو حاجة، والباقي يسألوه أسئلة نعم/لا ويخمّنوا — الأسرع بأقل أسئلة يكسب أكتر!',min:2,max:8},
-  det:{name:'المحقق',icon:'🕵️‍♂️',mix:true,open:'detopen',desc:'قضية غامضة وأدلة وشخصيات… واحد منكم هو المجرم! العب لوحدك مع لاعبين وهميين على جهازك، أو أونلاين مع صحابك (4 لـ 9) — 8 قضايا مختلفة',min:4,max:9},
+  det:{name:'المحقق',icon:'🕵️‍♂️',mix:true,open:'detopen',desc:'قضية غامضة وأدلة وشخصيات… واحد منكم هو المجرم! العب محلي على نفس الجهاز مع صحابك (بتمرير الموبايل)، أو أونلاين في غرفة (4 لـ 9) — 8 قضايا مختلفة',min:4,max:9},
   imp:{name:'المخادع الأفضل',icon:'🤖',desc:'قصر مسكون وروبوتات… واحد (أو اتنين) منكم مخادع بيقتل ويخرّب! خلّصوا المهام أو اكشفوه بالتصويت — لعبة بكسل آرت بحركة حرة',min:4,max:8},
   zero:{name:'العملية صفر',icon:'💣',desc:'قنبلة وشفرة ووقت بيخلص! كل واحد ليه وظيفته: مفكّك وخبير ومراقب… اتكلموا وفكّوها مع بعض قبل ما تنفجر (تقدر تلعبها لوحدك للتدريب)',min:1,max:6},
   chess:{name:'الشطرنج',icon:'♟️',mix:true,spectate:true,min:2,max:8,desc:'العب لوحدك ضد البوت أو مع صاحبك، أو أونلاين في غرفة بجولات ومتفرجين'}
@@ -2632,13 +2634,12 @@ function lbHTML(docs,t){
     return `<a class="lr${d.id===uid?' me':''}" href="/profile/${d.id}">${w?`<span class="lrb" style="--w:${w}%"></span>`:''}<span class="rn">${j+4}</span>${av(u)}<span class="ln">${NM(u.name,u)}${VF(u)} <span class="chip">Lv ${lvl(u.xp)}</span></span><b class="lv gold">${val(u)}</b></a>`}).join('');
   return `<div class="pod">${pod}</div>${rows?`<div class="card" style="padding:8px 10px">${rows}</div>`:''}`;
 }
-function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${pgBanner()}<div class="lbt"><span class="hpill">🏅 ساحة المتصدرين</span><h1>المتصدرين</h1><p>الترتيب العام للاعبين حسب النقاط</p></div></div></section>
-  <div id="own"></div><div id="lb" class="lbx" style="margin-top:14px"></div>`;ownerCard();ACT.lbtab({dataset:{v:'xp'}})}
+function viewLB(){view().innerHTML=`<section class="pgh lbh"><div class="pb">${pgBanner()}<div class="lbt"><div class="lbtx"><span class="hpill">🏅 ساحة المتصدرين</span><h1>المتصدرين</h1><p>الترتيب العام للاعبين حسب النقاط</p></div><div id="own" class="ownw"></div></div></div></section>
+  <div id="lb" class="lbx" style="margin-top:14px"></div>`;ownerCard();ACT.lbtab({dataset:{v:'xp'}})}
 let OWN=null;
 async function ownerP(){if(OWN&&Date.now()-OWN.t<6e4)return OWN.p;try{const d=await getDoc(doc(db,'users',OWNER_UID));OWN={t:Date.now(),p:d.exists()?d.data():null}}catch{return OWN?OWN.p:null}return OWN.p}
 async function ownerCard(){const p=await ownerP(),b=$('#own');if(!b||!p)return;
-  b.innerHTML=`<a class="ownc" href="/profile/${OWNER_UID}"><span class="ownc-bg"></span><span class="own-av">${AVH(p.avatar,p.eq&&p.eq.frame)}</span>
-  <span class="own-t"><em>👑 أونر الموقع</em><b>${NM(p.name||'—',p)}${VF(p)}</b><small>${esc(titleOf(p))} • Lv ${lvl(p.xp)}</small></span><span class="ms own-go">arrow_back</span></a>`}
+  b.innerHTML=`<a class="ownq" href="/profile/${OWNER_UID}" aria-label="أونر الموقع: ${esc(p.name||'')}"><svg class="ownq-c" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 18h18l1.5-10-5.5 4-3.5-7-3.5 7-5.5-4z" fill="#ffd24a" stroke="#070a1c" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="ownq-av">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><b>${esc(p.name||'—')}</b><em>أونر الموقع</em></a>`}
 ACT.lbtab=async el=>{const k=el.dataset.v,t=LBT[k];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));const box=$('#lb');if(!box)return;
   const draw=h=>{const b=$('#lb');if(b)b.innerHTML=h};
   const c=LBC[k];box.innerHTML=c?c.h:SK(6);if(c&&Date.now()-c.t<30000)return;
