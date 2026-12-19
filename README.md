@@ -488,6 +488,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **7 new art frames** (all drawn in code in `js/frames-art.js`, original artwork, priced inside the existing 2600–5800 GZ range): 🪐 Blue Planet (2700), 🔮 Violet Nebula (2900), 🌫️ Shadow Smoke (3100), ⛓️ Barbed Metal (3500), 🗡️ Blade Flames (3900), 🌹 Crimson Rose (4300), 🪶 Raven Wing (4800). Added to `DEF_SHOP` (ord 210–216), the admin frame-effect picker and `.fa-*` CSS. Existing shops need the admin button «تهيئة العناصر الافتراضية» once to seed them.
 - **Offline multiplayer = hotspot only**: when the device has no internet (and is not inside a host's LAN session) creating rooms, entering a room code or joining public rooms is blocked and shows a modal that points to the local-hotspot flow (discover a host / become the host). Solo games and chess vs bot / same device stay available offline.
 - **Best Impostor — map picker back in the control room**: the host picks the map from visual cards (real map previews + random) at the top of ⚙ غرفة التحكم; other players see it locked.
 - **Android CI**: Gradle now tries a Google-hosted Maven Central mirror first (`app/gradle-mirror.init.gradle`) and the build retries up to 4× — fixes `429 Too Many Requests` from repo.maven.apache.org on GitHub runners.
