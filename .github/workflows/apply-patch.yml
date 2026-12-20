@@ -18,14 +18,18 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Apply patch
-        run: git apply --3way --whitespace=nowarn "${{ inputs.patch }}"
+        env:
+          PATCH: ${{ inputs.patch }}
+        run: git apply --3way --whitespace=nowarn -- "$PATCH"
 
       - name: Commit and push
+        env:
+          PATCH: ${{ inputs.patch }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -q --cached "${{ inputs.patch }}" 2>/dev/null || true
-          rm -f "${{ inputs.patch }}"
+          git rm -q --cached -- "$PATCH" 2>/dev/null || true
+          rm -f -- "$PATCH"
           git add -A
-          git commit -m "Apply patch: ${{ inputs.patch }}"
+          git commit -m "Apply patch: $PATCH"
           git push
