@@ -2136,7 +2136,7 @@ function stkHtml(dk,now){const {st,done,cur,next}=stkState(dk),left=DQ.dayEnd(no
 ACT.stclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
   const dk=DQ.dayKey(),{done,next,st}=stkState(dk);if(done)return;el.disabled=true;const xp=STK.rew(next),ns={n:next,l:dk,b:Math.max(+st.b||0,next)};
   try{await updateDoc(doc(db,'users',S.user.uid),{xp:increment(xp),st:ns});S.profile.st=ns;S.profile.xp=(S.profile.xp||0)+xp;LBC={};toast('🔥 +'+xp+' XP — سلسلة '+next+' يوم','ok');if(next%7===0)confetti(120);renderQuests()}
-  catch(e){console.error(e);toast('معرفتش أسلّم المكافأة — جرّب تاني','bad');el.disabled=false}};
+  catch(e){console.error(e);if(e&&e.code==='permission-denied')await permWhy('استلام السلسلة');else toast('معرفتش أسلّم المكافأة ('+String(e&&e.code||e&&e.message||'').replace('firestore/','').slice(0,40)+') — جرّب تاني','bad');el.disabled=false}};
 ACT.qclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
   const v=el.dataset.v,dk=DQ.dayKey(),wk=DQ.weekKey(),qc=qcOf(),s=DQ.load(S.user.uid);let key,xp,ok;
   if(v==='w'){const w=wkNow();key='w'+wk;xp=w.xp;ok=DQ.val(s.w.p,w.m)>=w.n}
@@ -2145,7 +2145,7 @@ ACT.qclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام ال
   const o={xp:increment(xp),['qc.'+key]:true};
   for(const k of Object.keys(qc)){if((k[0]==='d'&&!k.startsWith('d'+dk+'_'))||(k[0]==='w'&&k!=='w'+wk))o['qc.'+k]=deleteField()}
   try{await updateDoc(doc(db,'users',S.user.uid),o);S.profile.qc={...qc,[key]:true};S.profile.xp=(S.profile.xp||0)+xp;LBC={};toast('🎁 +'+xp+' XP','ok');renderQuests()}
-  catch(e){console.error(e);toast('معرفتش أسلّم المكافأة — جرّب تاني','bad');el.disabled=false}};
+  catch(e){console.error(e);if(e&&e.code==='permission-denied')await permWhy('استلام المكافأة');else toast('معرفتش أسلّم المكافأة ('+String(e&&e.code||e&&e.message||'').replace('firestore/','').slice(0,40)+') — جرّب تاني','bad');el.disabled=false}};
 async function loadWk(){try{if(WKOV===null){const d=await getDoc(doc(db,'config','weekly'));WKOV=d.exists()?d.data():{}}}catch{WKOV={}}renderQuests()}
 const NTAG={update:'تحديث',event:'فعالية',tip:'نصيحة',news:'إعلان'};
 async function homeNews(){const el=$('#hnews');if(!el)return;
@@ -2910,25 +2910,27 @@ ACT.shex=async()=>{
   finally{GZBUSY=false}};
 /* تشخيص رفض الشراء: بيحاكي شروط firestore.rules على بيانات اللاعب والعنصر وبيطلّع أول شرط مش متحقق */
 async function shWhy(id,all){
-  try{const p=S.profile||{},sn=await getDoc(doc(db,'shop',id)),us=await getDoc(doc(db,'users',me()));if(!sn.exists())return 'العنصر اتحذف';
-    const it=sn.data(),u=us.data()||{},now=Date.now();let skew=0;try{const t0=Date.now(),r=await fetch(location.origin+'/?_='+t0,{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'));if(d)skew=Date.now()-d}catch{}
+  try{const p=S.profile||{},sn=id?await getDoc(doc(db,'shop',id)):null,us=await getDoc(doc(db,'users',me()));if(id&&!sn.exists())return 'العنصر اتحذف';
+    const it=id?sn.data():{},u=us.data()||{},now=Date.now();let skew=0;try{const t0=Date.now(),r=await fetch(location.origin+'/?_='+t0,{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date'));if(d)skew=Date.now()-d}catch{}
     const price=(+it.sale>0&&(+it.saleUntil||0)>now-skew)?it.sale:it.price,F=[];
     if(Math.abs(skew)>60000)F.push('ساعة جهازك '+(skew>0?'متقدمة':'متأخرة')+' '+Math.round(Math.abs(skew)/60000)+' دقيقة عن السيرفر');
-    if(it.on===false)F.push('العنصر موقوف');
-    if((+it.until||0)>0&&+it.until<=now-skew)F.push('العرض انتهى');
-    if(+it.stock>0&&(+it.sold||0)>=+it.stock)F.push('الكمية خلصت');
-    if(!Number.isInteger(+price))F.push('سعر العنصر رقم عشري ('+price+')');
-    if(((+u.gz||0)-(+u.gzSpent||0))<price)F.push('رصيد GZ مش كفاية ('+((+u.gz||0)-(+u.gzSpent||0))+' < '+price+')');
+    if(id&&it.on===false)F.push('العنصر موقوف');
+    if(id&&(+it.until||0)>0&&+it.until<=now-skew)F.push('العرض انتهى');
+    if(id&&+it.stock>0&&(+it.sold||0)>=+it.stock)F.push('الكمية خلصت');
+    if(id&&!Number.isInteger(+price))F.push('سعر العنصر رقم عشري ('+price+')');
+    if(id&&((+u.gz||0)-(+u.gzSpent||0))<price)F.push('رصيد GZ مش كفاية ('+((+u.gz||0)-(+u.gzSpent||0))+' < '+price+')');
     if((+u.spent||0)>(+u.xp||0))F.push('spent ('+u.spent+') أكبر من xp ('+u.xp+') في حسابك');
     const eq=u.eq||{},inv=u.inv||[];
     Object.keys(eq).forEach(k=>{if(!['frame','title','color','bg'].includes(k))F.push('مفتاح غريب في eq: '+k);else if(eq[k]&&!inv.includes(eq[k]))F.push('عنصر مرتدي ('+eq[k]+') مش في مشترياتك')});
     if(String(u.avatar||'').startsWith('img:sh/')&&!(u.shAv||[]).includes(u.avatar))F.push('الأفاتار المرتدي مش في أفاتاراتك المشتراة');
     if(String(u.avatar||'').startsWith('img:ex/')&&!(u.exAv||[]).includes(u.avatar))F.push('الأفاتار الحصري المرتدي مش ممنوح لحسابك');
     if((u.recent||[]).length>10)F.push('عدد المباريات الأخيرة أكبر من 10');
-    if(inv.includes(id))F.push('انت مالك العنصر بالفعل');
+    if(id&&inv.includes(id))F.push('انت مالك العنصر بالفعل');
     console.log('shwhy',{item:it,user:{gz:u.gz,gzSpent:u.gzSpent,spent:u.spent,xp:u.xp,eq,invCount:inv.length},skew,price,F});
     return all?{F,price,skew,u:{gz:u.gz,gzSpent:u.gzSpent,spent:u.spent,xp:u.xp,inv:inv.length}}:(F[0]||'');
   }catch(e){console.error('shwhy',e);return all?{F:['تعذّر الفحص: '+(e&&e.code||e&&e.message||e)],price:0,skew:0,u:{}}:''}}
+/* رفض صلاحيات (permission-denied) في أي كتابة على حساب اللاعب: بيفحص حسابه ويقول السبب، ولو ملقاش يبقى القواعد المنشورة هي المشكلة */
+async function permWhy(what){let w='';try{w=await shWhy('')}catch{}toast('⛔ '+what+' اترفض'+(w?' — '+w:' — مفيش خلل في حسابك، غالبًا قواعد Firestore المنشورة قديمة (لازم تتنشر js/firestore.rules)'),'bad')}
 ACT.shbuy=async el=>{
   const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
   if(!await gzConfirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' GZ؟',{icon:'🛒',ok:'اشتري'}))return;
