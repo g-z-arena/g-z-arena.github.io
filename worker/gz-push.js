@@ -308,6 +308,14 @@ async function buildNotification(env, from, type, to, rid) {
     if (!room) return null;
     return {type, title: 'دعوة للعب 🎮', body: name + ' بيدعوك للعب ' + (GAMES[inv.gm] || ''), url: '/room/' + room};
   }
+  if (type === 'gift') {
+    /* rid = معرّف العنصر؛ الهدية لازم تكون موجودة وللمستلم ومن المرسل وجديدة (أقل من 3 دقايق) */
+    const item = String(rid || '').replace(/[^\w-]/g, '').slice(0, 80);
+    const g = item && await fsGet(env, 'gifts/' + from + '_' + item);
+    if (!g || g.to !== to || g.item !== item || Date.now() - (+g.t || 0) > 3 * 60 * 1000) return null;
+    const it = await fsGet(env, 'shop/' + item);
+    return {type, title: '🎁 وصلتك هدية!', body: name + ' بعتلك ' + clean(it && it.name, 40) + ' — ادخل استلمها', url: '/shop'};
+  }
   if (type === 'overtake') {
     /* المستلم لازم يكون في أعلى 5 XP، والمرسل (اللي عدّاه) XP بتاعه أعلى منه */
     const top = await fsQuery(env, {from: [{collectionId: 'users'}], orderBy: [{field: {fieldPath: 'xp'}, direction: 'DESCENDING'}], limit: 5});

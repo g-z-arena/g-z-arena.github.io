@@ -166,7 +166,10 @@ service cloud.firestore {
       return gzOk(ia == ib)
         && (ia == ib
               ? (aa == ab ? la == lb : rwOk(aa, ab, la, lb))
-              : (la == lb && buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab)))
+              : (la == lb
+                 && (ia.size() < ib.size()
+                      ? giveOk(ia, ib, aa, ab)
+                      : (takeOk(ia, ib, aa, ab) || buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab)))))
         && eqOk(a.get('eq', {}), ia);
     }
 
@@ -205,6 +208,45 @@ service cloud.firestore {
               // حزمة: كل أفاتارات الحزمة (item.av) بتتضاف بالترتيب مرة واحدة
               ? (aa.size() == ab.size() + item.get('av', []).size() && aa.hasAll(ab) && aa.hasAll(item.get('av', [])))
               : aa == ab);
+    }
+
+    // ===== هدايا الأصحاب =====
+    // الإرسال: gifts/{المرسل}_{العنصر} بيتكتب في نفس الـ transaction اللي بيشيل العنصر من inv المرسل (giveOk) — gvOut = العنصر.
+    // الاستلام/الاسترجاع: inv بيزيد عنصر واحد (takeOk) في نفس الـ transaction اللي بيمسح مستند الهدية — gvIn = مفتاح الهدية. مفيش فلوس بتتحرك.
+    function giftPath(id) { return /databases/$(database)/documents/gifts/$(id); }
+    function giftable(t) { return t in ['frame', 'title', 'color', 'bg', 'avatar']; }
+
+    function giveOk(ia, ib, aa, ab) {
+      let a = request.resource.data;
+      let b = resource.data;
+      let g = a.get('gvOut', '');
+      return g is string && g != ''
+        && ia.size() + 1 == ib.size() && ib.hasAll(ia) && (g in ib) && !(g in ia)
+        && a.get('gzSpent', 0) == b.get('gzSpent', 0)
+        && existsAfter(giftPath(request.auth.uid + '_' + g))
+        && getAfter(giftPath(request.auth.uid + '_' + g)).data.item == g
+        && getAfter(giftPath(request.auth.uid + '_' + g)).data.from == request.auth.uid
+        && (get(/databases/$(database)/documents/shop/$(g)).data.get('type', '') == 'avatar'
+            ? (aa.size() + 1 == ab.size() && ab.hasAll(aa)
+               && ('img:sh/' + get(/databases/$(database)/documents/shop/$(g)).data.get('file', '')) in ab
+               && !(('img:sh/' + get(/databases/$(database)/documents/shop/$(g)).data.get('file', '')) in aa))
+            : aa == ab);
+    }
+
+    function takeOk(ia, ib, aa, ab) {
+      let a = request.resource.data;
+      let b = resource.data;
+      let gid = a.get('gvIn', '');
+      return gid is string && gid != '' && exists(giftPath(gid))
+        && ia.size() == ib.size() + 1 && ia.hasAll(ib) && !(ia[ia.size() - 1] in ib)
+        && get(giftPath(gid)).data.item == ia[ia.size() - 1]
+        && (get(giftPath(gid)).data.to == request.auth.uid || get(giftPath(gid)).data.from == request.auth.uid)
+        && !existsAfter(giftPath(gid))
+        && a.get('gzSpent', 0) == b.get('gzSpent', 0)
+        && (get(/databases/$(database)/documents/shop/$(ia[ia.size() - 1])).data.get('type', '') == 'avatar'
+            ? (aa.size() == ab.size() + 1 && aa.hasAll(ab)
+               && aa[aa.size() - 1] == 'img:sh/' + get(/databases/$(database)/documents/shop/$(ia[ia.size() - 1])).data.get('file', ''))
+            : aa == ab);
     }
 
     function eqOk(e, inv) {
@@ -314,6 +356,31 @@ service cloud.firestore {
           && request.resource.data.rid is string && request.resource.data.rid.size() <= 40
           && request.resource.data.fn == myUser().get('name', '');
       }
+    }
+
+    // هدايا الأصحاب: gifts/{المرسل}_{العنصر} → {from, to, item, fn, t}. المستلم بيشوفها ويستلمها، والمرسل يقدر يسترجعها طالما ماتستلمتش
+    match /gifts/{gid} {
+      allow read: if signed() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'item', 'fn', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.item is string
+        && gid == request.auth.uid + '_' + request.resource.data.item
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to)/friends/$(request.auth.uid))
+        && request.resource.data.fn == myUser().get('name', '')
+        && request.resource.data.t is int
+        && request.resource.data.t > request.time.toMillis() - 600000
+        && request.resource.data.t < request.time.toMillis() + 600000
+        && giftable(get(/databases/$(database)/documents/shop/$(request.resource.data.item)).data.get('type', ''))
+        && !(request.resource.data.item in get(/databases/$(database)/documents/users/$(request.resource.data.to)).data.get('inv', []))
+        && (request.resource.data.item in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []))
+        && !(request.resource.data.item in getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []));
+      allow update: if false;
+      // المسح لازم يكون مع استلام العنصر في inv اللي بيمسح (مستلم أو مرسل بيسترجع)
+      allow delete: if signed() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid)
+        && !(resource.data.item in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []))
+        && (resource.data.item in getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('inv', []));
     }
 
     // اليوزرنيمات: usernames/{username} → {uid}. أي حد يقدر يعمل get (للتأكد إنه متاح وقت التسجيل)، والكتابة مرة واحدة بس وبتتربط بحساب صاحبها
