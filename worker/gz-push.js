@@ -7,6 +7,13 @@
      /stats       (أدمن بس)                    عدد الأجهزة واللاعبين
      /broadcast   {title, body, url, uid?, cursor?}  (أدمن بس) إشعار لكل اللاعبين أو للاعب واحد، على دفعات
      /auto        {} → إعدادات الإشعارات التلقائية • {set:cfg} حفظ • {test:'quests'} تجربة على أجهزة الأدمن (أدمن بس)
+   حماية الأدمن (أدمن بس، ما عدا /admin/claim اللي بيتفعّل مرة واحدة بإيميل ADMIN_EMAIL):
+     /admin/claim            بيحط claim {admin:true} على حساب الأدمن (Firebase Auth) وبيخزّن الـuid. بعدها الإيميل مابقاش بيدّي أي صلاحية
+     /admin/seen             {dev, label, ua, scr, tz, lang} بيسجّل جهاز الأدمن (IP والدولة من Cloudflare) وبيبعت إشعار لو جهاز جديد
+     /admin/devices          أجهزة الأدمن + أجهزة الإشعارات المسجّلة + آخر دخول من Firebase + السجل
+     /admin/device           {id, op: 'trust'|'remove'}
+     /admin/revoke           {keep?} بيلغي كل جلسات الأدمن (Firebase refresh tokens) وبيمسح أجهزة الإشعارات وسجل الأجهزة (ما عدا keep)
+     محتاج الـservice account يكون له دور «Firebase Authentication Admin» (الـ firebase-adminsdk عادةً عنده).
    الإشعارات التلقائية: لازم تضيف Cron Trigger للـWorker (Settings → Triggers → Cron: * * * * *). كل دقيقة بيشوف الجدول وبيبعت دفعة من أي حملة شغّالة.
    لو الخطة مدفوعة (حد subrequests أعلى) ضيف متغيّر BATCH_SIZE (مثلًا 500) عشان الحملات تخلص أسرع.
    الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
@@ -14,6 +21,7 @@
 const ORIGINS = ['https://g-z-arena.github.io', 'https://localhost', 'http://localhost'];
 const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', det: 'المحقق', zero: 'العملية صفر', chess: 'الشطرنج'};
 const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore';
+const SCOPE_AUTH = 'https://www.googleapis.com/auth/identitytoolkit'; /* لإدارة حساب الأدمن (claim / إنهاء الجلسات) — بتوكن منفصل عشان ماتأثّرش على الإشعارات */
 const MAX_TOKENS_PER_USER = 10;
 const BATCH = 30; /* حد الـ subrequests في الخطة المجانية = 50 لكل طلب */
 const batchSize = env => Math.max(10, Math.min(900, +env.BATCH_SIZE || BATCH));
@@ -37,16 +45,16 @@ const b64uBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.r
 const b64uJson = s => JSON.parse(new TextDecoder().decode(b64uBytes(s)));
 
 /* ---------- Service account → OAuth access token (مخزّن في الذاكرة) ---------- */
-let SA = null, TOK = {v: '', exp: 0};
+let SA = null; const TOKS = {};
 const sa = env => SA || (SA = JSON.parse(env.FCM_SERVICE_ACCOUNT));
-async function accessToken(env) {
-  const now = Math.floor(Date.now() / 1000);
-  if (TOK.v && TOK.exp - 60 > now) return TOK.v;
+async function accessToken(env, scope = SCOPES) {
+  const now = Math.floor(Date.now() / 1000), TOK = TOKS[scope];
+  if (TOK && TOK.v && TOK.exp - 60 > now) return TOK.v;
   const k = sa(env);
   const pem = k.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
   const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), c => c.charCodeAt(0)), {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['sign']);
   const head = b64u(enc.encode(JSON.stringify({alg: 'RS256', typ: 'JWT'})));
-  const body = b64u(enc.encode(JSON.stringify({iss: k.client_email, scope: SCOPES, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600})));
+  const body = b64u(enc.encode(JSON.stringify({iss: k.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600})));
   const sig = b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body)));
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'},
@@ -54,8 +62,8 @@ async function accessToken(env) {
   });
   const j = await r.json();
   if (!r.ok) throw new Error('oauth ' + r.status + ' ' + JSON.stringify(j));
-  TOK = {v: j.access_token, exp: now + (j.expires_in || 3600)};
-  return TOK.v;
+  TOKS[scope] = {v: j.access_token, exp: now + (j.expires_in || 3600)};
+  return j.access_token;
 }
 
 /* ---------- التحقق من Firebase ID token ---------- */
@@ -108,8 +116,12 @@ async function ensureDb(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_tokens_uid ON tokens(uid)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS notif_log(k TEXT PRIMARY KEY, t INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_devices(id TEXT PRIMARY KEY, uid TEXT, label TEXT, ua TEXT, scr TEXT, tz TEXT, lang TEXT, ip TEXT, cc TEXT, city TEXT, asn TEXT, first INTEGER, last INTEGER, n INTEGER DEFAULT 1, trusted INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_log(id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, ev TEXT, dev TEXT, ip TEXT, cc TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS camp(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, url TEXT, cur TEXT, status TEXT, sent INTEGER DEFAULT 0, created INTEGER)'),
   ]);
+  /* أعمدة جديدة لجدول الأجهزة (نوع الجهاز والدولة) — لو موجودة قبل كده الأمر بيفشل وبنتجاهله */
+  for (const c of ['ua TEXT', 'cc TEXT']) { try { await env.DB.prepare('ALTER TABLE tokens ADD COLUMN ' + c).run(); } catch {} }
   READY = true;
 }
 
@@ -306,6 +318,21 @@ async function buildNotification(env, from, type, to, rid) {
   return null;
 }
 
+/* ---------- هوية الأدمن ----------
+   بعد أول تفعيل (/admin/claim) بيتخزّن uid الأدمن في D1 والصلاحية بتبقى بالـuid بس — الإيميل مابقاش بيدّي أي صلاحية،
+   فلو الأدمن غيّر إيميله وحد سجّل بالإيميل القديم مش هيبقى أدمن. قبل التفعيل بس بنقبل ADMIN_EMAIL. */
+const adminUid = async env => { const r = await env.DB.prepare("SELECT v FROM kv WHERE k='admin_uid'").first(); return r ? r.v : ''; };
+const emailIsAdmin = (env, claims) => !!env.ADMIN_EMAIL && String(claims.email || '').toLowerCase() === String(env.ADMIN_EMAIL).trim().toLowerCase();
+async function isAdminReq(env, claims) { const au = await adminUid(env); return au ? claims.sub === au : emailIsAdmin(env, claims); }
+const IDT = env => 'https://identitytoolkit.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/accounts:';
+async function idtCall(env, op, body) {
+  const r = await fetch(IDT(env) + op, {method: 'POST', headers: {Authorization: 'Bearer ' + await accessToken(env, SCOPE_AUTH), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const t = await r.text();
+  if (!r.ok) throw new Error('idt ' + op + ' ' + r.status + ' ' + t.slice(0, 160));
+  try { return JSON.parse(t); } catch { return {}; }
+}
+const adminLog = (env, ev, dev, ip, cc) => env.DB.prepare('INSERT INTO admin_log(t,ev,dev,ip,cc) VALUES(?1,?2,?3,?4,?5)').bind(Date.now(), ev, dev || '', ip || '', cc || '').run().catch(() => {});
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
@@ -329,14 +356,17 @@ export default {
       const claims = await verifyIdToken(env, (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')).catch(() => null);
       if (!claims) return json(req, {error: 'auth'}, 401);
       const uid = claims.sub;
-      const isAdmin = !!env.ADMIN_EMAIL && String(claims.email || '').toLowerCase() === String(env.ADMIN_EMAIL).trim().toLowerCase();
       const b = await req.json().catch(() => ({}));
       await ensureDb(env);
+      const isAdmin = await isAdminReq(env, claims);
+      const ip = req.headers.get('CF-Connecting-IP') || '', cf = req.cf || {};
 
       if (url.pathname === '/register') {
         const token = String(b.token || '');
         if (token.length < 50 || token.length > 400) return json(req, {error: 'token'}, 400);
-        await env.DB.prepare('INSERT INTO tokens(uid,token,updated) VALUES(?1,?2,?3) ON CONFLICT(token) DO UPDATE SET uid=?1, updated=?3').bind(uid, token, Date.now()).run();
+        const ua = String(req.headers.get('User-Agent') || '').slice(0, 140), cc = String(cf.country || '').slice(0, 3);
+        try { await env.DB.prepare('INSERT INTO tokens(uid,token,updated,ua,cc) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(token) DO UPDATE SET uid=?1, updated=?3, ua=?4, cc=?5').bind(uid, token, Date.now(), ua, cc).run(); }
+        catch { await env.DB.prepare('INSERT INTO tokens(uid,token,updated) VALUES(?1,?2,?3) ON CONFLICT(token) DO UPDATE SET uid=?1, updated=?3').bind(uid, token, Date.now()).run(); }
         await env.DB.prepare('DELETE FROM tokens WHERE uid=?1 AND token NOT IN (SELECT token FROM tokens WHERE uid=?1 ORDER BY updated DESC LIMIT ?2)').bind(uid, MAX_TOKENS_PER_USER).run();
         return json(req, {ok: true});
       }
@@ -365,8 +395,78 @@ export default {
         return json(req, {ok: true, sent});
       }
 
+      if (url.pathname.startsWith('/admin/')) {
+        const op = url.pathname.slice(7);
+        if (op === 'claim') {
+          if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+          try { await idtCall(env, 'update', {localId: uid, customAttributes: JSON.stringify({admin: true})}); }
+          catch (e) { console.log('claim', e && e.message); return json(req, {error: 'claim-failed', detail: String(e && e.message || e).slice(0, 200)}, 502); }
+          await env.DB.prepare("INSERT INTO kv(k,v) VALUES('admin_uid',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(uid).run();
+          await adminLog(env, 'claim', '', ip, cf.country);
+          return json(req, {ok: true});
+        }
+        if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+
+        if (op === 'seen') {
+          const id = String(b.dev || '');
+          if (!/^[a-f0-9]{16,32}$/.test(id)) return json(req, {error: 'dev'}, 400);
+          const f = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n), now = Date.now();
+          const label = f(b.label, 40), ua = f(b.ua || req.headers.get('User-Agent'), 200), cc = f(cf.country, 3), city = f(cf.city, 40), asn = f(cf.asOrganization, 50);
+          const ex = await env.DB.prepare('SELECT id FROM admin_devices WHERE id=?1').bind(id).first();
+          if (ex) {
+            await env.DB.prepare('UPDATE admin_devices SET last=?2, n=n+1, ip=?3, cc=?4, city=?5, asn=?6, label=?7, ua=?8 WHERE id=?1').bind(id, now, f(ip, 45), cc, city, asn, label, ua).run();
+            return json(req, {ok: true, new: false});
+          }
+          const others = (await env.DB.prepare('SELECT COUNT(*) AS c FROM admin_devices').first()).c;
+          await env.DB.prepare('INSERT INTO admin_devices(id,uid,label,ua,scr,tz,lang,ip,cc,city,asn,first,last) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?12)')
+            .bind(id, uid, label, ua, f(b.scr, 16), f(b.tz, 40), f(b.lang, 12), f(ip, 45), cc, city, asn, now).run();
+          await adminLog(env, 'new_device', id, ip, cc);
+          if (others > 0) {
+            const {results} = await env.DB.prepare('SELECT token FROM tokens WHERE uid=?').bind(uid).all();
+            const n = {type: 'security', title: '🔐 دخول جديد لحساب الأدمن', body: (label || 'جهاز جديد') + (cc ? ' • ' + cc : '') + (city ? ' / ' + city : '') + ' — لو مش إنت افتح الأمان وأنهِ كل الجلسات', url: '/admin/security', tag: 'sec' + now};
+            await Promise.all((results || []).map(r => sendFcm(env, r.token, n)));
+          }
+          return json(req, {ok: true, new: true, alerted: others > 0});
+        }
+
+        if (op === 'devices') {
+          const devices = (await env.DB.prepare('SELECT * FROM admin_devices ORDER BY last DESC LIMIT 60').all()).results || [];
+          let push;
+          try { push = (await env.DB.prepare('SELECT substr(token,1,8) AS k, updated, ua, cc FROM tokens WHERE uid=?1 ORDER BY updated DESC').bind(uid).all()).results || []; }
+          catch { push = (await env.DB.prepare('SELECT substr(token,1,8) AS k, updated FROM tokens WHERE uid=?1 ORDER BY updated DESC').bind(uid).all()).results || []; }
+          const log = (await env.DB.prepare('SELECT t, ev, dev, ip, cc FROM admin_log ORDER BY id DESC LIMIT 30').all()).results || [];
+          let acct = null;
+          try {
+            const u = ((await idtCall(env, 'lookup', {localId: [uid]})).users || [])[0] || {};
+            acct = {email: u.email || '', verified: !!u.emailVerified, lastLogin: +u.lastLoginAt || 0, created: +u.createdAt || 0, pwUpdated: +u.passwordUpdatedAt || 0, validSince: +u.validSince || 0, providers: (u.providerUserInfo || []).map(x => x.providerId), claims: u.customAttributes || ''};
+          } catch (e) { acct = {error: String(e && e.message || e).slice(0, 160)}; }
+          return json(req, {ok: true, now: Date.now(), uid, bound: (await adminUid(env)) === uid, devices, push, log, acct});
+        }
+
+        if (op === 'device') {
+          const id = String(b.id || '');
+          if (!/^[a-f0-9]{16,32}$/.test(id)) return json(req, {error: 'dev'}, 400);
+          if (b.op === 'trust') await env.DB.prepare('UPDATE admin_devices SET trusted=1 WHERE id=?1').bind(id).run();
+          else if (b.op === 'remove') await env.DB.prepare('DELETE FROM admin_devices WHERE id=?1').bind(id).run();
+          else return json(req, {error: 'op'}, 400);
+          await adminLog(env, 'device_' + b.op, id, ip, cf.country);
+          return json(req, {ok: true});
+        }
+
+        if (op === 'revoke') {
+          try { await idtCall(env, 'update', {localId: uid, validSince: String(Math.floor(Date.now() / 1000))}); }
+          catch (e) { console.log('revoke', e && e.message); return json(req, {error: 'revoke-failed', detail: String(e && e.message || e).slice(0, 200)}, 502); }
+          await env.DB.prepare('DELETE FROM tokens WHERE uid=?1').bind(uid).run();
+          const keep = String(b.keep || '');
+          if (/^[a-f0-9]{16,32}$/.test(keep)) await env.DB.prepare('DELETE FROM admin_devices WHERE id<>?1').bind(keep).run();
+          else await env.DB.prepare('DELETE FROM admin_devices').run();
+          await adminLog(env, 'revoke_all', keep, ip, cf.country);
+          return json(req, {ok: true});
+        }
+        return json(req, {error: 'route'}, 404);
+      }
+
       if (url.pathname === '/auto') {
-        if (!env.ADMIN_EMAIL) return json(req, {error: 'ADMIN_EMAIL مش متضبط'}, 500);
         if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
         if (b.set) {
           const cfg = mergeAuto(b.set);
@@ -394,7 +494,6 @@ export default {
       }
 
       if (url.pathname === '/stats' || url.pathname === '/broadcast') {
-        if (!env.ADMIN_EMAIL) return json(req, {error: 'ADMIN_EMAIL مش متضبط'}, 500);
         if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
 
         if (url.pathname === '/stats') {

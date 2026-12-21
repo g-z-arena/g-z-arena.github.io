@@ -3,9 +3,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signed() { return request.auth != null; }
-    // غيّر الإيميل ده لإيميل الأدمن (حروف صغيرة) — لازم يكون نفس ADMIN_EMAIL في index.html
-    function isAdmin() {
+    // هوية الأدمن = الـclaim {admin:true} اللي الـWorker بيحطه على حسابه (/admin/claim) — مش الإيميل.
+    // عشان لو الأدمن غيّر إيميله الإيميل القديم يتفضّى وأي حد يقدر يسجّل بيه (التسجيل من غير تأكيد إيميل)،
+    // ولو القاعدة بالإيميل كان هيبقى أدمن.
+    function claimAdmin() {
+      return signed() && request.auth.token.get('admin', false) == true;
+    }
+    // LEGACY-BEGIN — مؤقت لحد ما الـclaim يتفعّل. بعد ما تتأكد من تبويب «الأمان» (الحالة ✅) احذف السطر ده وسطر isAdmin اللي بيستخدمه
+    function legacyAdmin() {
       return signed() && request.auth.token.email.lower() == 'opaidamazed@gmail.com';
+    }
+    // LEGACY-END
+    function isAdmin() {
+      return claimAdmin() || legacyAdmin(); // LEGACY: بعد الحذف خليها: return claimAdmin();
     }
 
     // حدود منع الغش اللي الأدمن بيعدّلها من لوحة الأدمن (config/anticheat.caps) — لو مفيش إعداد بتستخدم الافتراضي
@@ -231,6 +241,16 @@ service cloud.firestore {
         && request.resource.data.get('r', '') is string && request.resource.data.get('r', '').size() <= 40
         && request.resource.data.get('s', '') is string && request.resource.data.get('s', '').size() <= 10;
       allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    // فحص الأمان (تبويب الأمان في لوحة الأدمن): 'c' بيتكتب بالـclaim بس، 'l' بيتكتب بالإيميل القديم بس.
+    // لما 'c' ينجح و 'l' يتمنع يبقى الإيميل مابقاش بيدّي صلاحية وتغيير الإيميل بقى آمن.
+    match /adminProbe/{id} {
+      allow read: if false;
+      allow create, update: if id == 'c' && claimAdmin() && request.resource.data.keys().hasOnly(['t']);
+      // LEGACY-PROBE-BEGIN
+      allow create, update: if id == 'l' && legacyAdmin() && request.resource.data.keys().hasOnly(['t']);
+      // LEGACY-PROBE-END
     }
 
     match /users/{uid} {

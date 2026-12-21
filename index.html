@@ -1146,7 +1146,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {artSvg} from "/js/frames-art.js";
 import * as DQ from "/js/daily.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,reauthenticateWithCredential,EmailAuthProvider,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch,getCountFromServer,getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
@@ -1645,8 +1645,10 @@ onAuthStateChanged(auth,async u=>{
       else if(add){const pf=sessionStorage.getItem('gz_prefill');sessionStorage.removeItem('gz_prefill');toast('سجّل دخول بالحساب التاني (أو أنشئ حساب جديد)','ok');showAuth('login');if(pf)setTimeout(()=>{const e=$('#em');if(e){e.value=pf;const w=$('#pw');w&&w.focus()}},60)}}catch{}
     return}
   try{sessionStorage.removeItem('gz_accchk');sessionStorage.removeItem('gz_addacc')}catch{}
-  S.user=u;HAD_USER=!u.isAnonymous;LO_OK=false;S.admin=(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
+  S.user=u;HAD_USER=!u.isAnonymous;LO_OK=false;let acl=false;try{acl=(await u.getIdTokenResult()).claims.admin===true}catch{}
+  S.aclaim=acl;S.admin=acl||(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();$('#modal').innerHTML='';
   if(!NET.on){offBoot(u);return}
+  if(S.admin)admBoot(u);
   const ref=doc(db,'users',u.uid);
   try{const sn=await getDoc(ref);if(!sn.exists()){
     const pr=newProfile(S.reg?.name||u.displayName||u.email.split('@')[0]),un=S.reg?.un;
@@ -1670,6 +1672,112 @@ function pushBoot(u){try{if(window.GZN&&GZN.native&&GZN.pushLogin)GZN.pushLogin(
   try{if(window.GZN&&GZN.openUrl){const p=GZN.openUrl;GZN.openUrl=null;setTimeout(()=>pushOpen(p),600)}}catch{}}
 async function pushNotify(type,to,rid){try{if(!S.user||!NET.on)return;const t=await S.user.getIdToken();
   fetch(PUSH_URL+'/notify',{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({type,to,rid}),keepalive:true}).catch(()=>{})}catch{}}
+/* ---------- أمان الأدمن ----------
+   • هوية الأدمن = claim {admin:true} (الـWorker بيحطه) مش الإيميل — عشان تغيير الإيميل ما يسيّبش الإيميل القديم يبقى أدمن.
+   • الـWorker بيسجّل أجهزة الأدمن (IP/دولة) وبيبعت إشعار لو جهاز جديد.  • قفل تلقائي بعد خمول.  • تغيير الإيميل/الباسورد بإعادة توثيق. */
+const ADEV_K='gz_adev';
+function adevId(){try{let d=localStorage.getItem(ADEV_K);if(!/^[a-f0-9]{16,32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(ADEV_K,d)}return d}catch{return'0'.repeat(16)}}
+function uaLabel(u){u=String(u||'');const b=/SamsungBrowser/.test(u)?'Samsung Internet':/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/okhttp|Dalvik/i.test(u)?'تطبيق':'متصفح';const o=/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'macOS':/Linux/.test(u)?'Linux':'';return b+(o?' · '+o:'')}
+const adevLabel=()=>(window.GZN&&GZN.native?'تطبيق ':'')+uaLabel(navigator.userAgent);
+let ADLAST=Date.now(),ADIDLE=null,ADLIS=0;
+const admIdleMin=()=>{try{const v=localStorage.getItem('gz_aidle');return v==null?60:Math.max(0,+v||0)}catch{return 60}};
+function admIdleStart(){
+  if(!ADLIS){ADLIS=1;['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{ADLAST=Date.now()},{passive:true,capture:true}))}
+  if(ADIDLE)return;ADLAST=Date.now();
+  ADIDLE=setInterval(()=>{const m=admIdleMin();if(!S.admin||!m)return;
+    if(Date.now()-ADLAST>m*6e4){clearInterval(ADIDLE);ADIDLE=null;toast('🔒 اتقفل حساب الأدمن بعد '+m+' دقيقة خمول','bad');setTimeout(()=>ACT.logout0(),700)}},30000)}
+async function admBoot(u){
+  if(!S.admin||!NET.on)return;
+  admIdleStart();
+  try{
+    if(!S.aclaim&&!sessionStorage.getItem('gz_claimtry')){sessionStorage.setItem('gz_claimtry','1');
+      try{await pushAdmin('/admin/claim');await u.getIdToken(true);S.aclaim=(await u.getIdTokenResult()).claims.admin===true}catch(e){console.warn('admin claim:',e&&e.message)}}
+    if(Date.now()-(+sessionStorage.getItem('gz_aseen')||0)>36e5){sessionStorage.setItem('gz_aseen',Date.now());
+      await pushAdmin('/admin/seen',{dev:adevId(),label:adevLabel(),ua:navigator.userAgent.slice(0,200),scr:screen.width+'x'+screen.height,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),lang:(navigator.language||'').slice(0,10)})}
+  }catch(e){console.warn('admin seen:',e&&e.message)}}
+const secAgo=t=>{if(!t)return'—';const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return m<1?'دلوقتي':m<60?'من '+m+' دقيقة':m<1440?'من '+Math.floor(m/60)+' ساعة':'من '+Math.floor(m/1440)+' يوم'};
+const secDate=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'—';
+let SECST={safe:false};
+async function secProbe(){const o={c:false,l:false};
+  try{await setDoc(doc(db,'adminProbe','c'),{t:Date.now()});o.c=true}catch{}
+  try{await setDoc(doc(db,'adminProbe','l'),{t:Date.now()});o.l=true}catch{}
+  return o}
+async function adminSec(box){
+  if(!box)return;
+  if(window.top!==window.self){box.innerHTML='<div class="card center">🔒 قسم الأمان مش بيفتح جوه إطار (iframe)</div>';return}
+  let d=null,er='';try{d=await pushAdmin('/admin/devices')}catch(e){er=String(e.message||e)}
+  const pr=await secProbe();try{S.aclaim=(await S.user.getIdTokenResult()).claims.admin===true}catch{}
+  if(!$('#at')||AT!=='sec')return;
+  const me0=adevId(),ok=(b,t,h)=>`<div class="item" style="gap:8px"><span style="font-size:18px">${b===true?'✅':b===false?'❌':'⚠️'}</span><div class="g"><b>${t}</b>${h?`<div class="muted">${h}</div>`:''}</div></div>`;
+  SECST={safe:!!(S.aclaim&&pr.c&&!pr.l&&d&&d.bound)};
+  const ac=d&&d.acct&&!d.acct.error?d.acct:null;
+  const st=[
+    ok(!!d,'الـWorker شغّال',d?'':'مش بيرد ('+esc(er)+') — انشر worker/gz-push.js الجديد على Cloudflare'),
+    ok(ac?true:d?false:null,'صلاحية Firebase Auth للـWorker',ac?'بيقدر يفعّل الحماية وينهي الجلسات':d?esc(d.acct&&d.acct.error||'')+' — اديه دور «Firebase Authentication Admin» من Google Cloud ← IAM':''),
+    ok(d?!!d.bound:null,'الـWorker ربط حسابك بالـuid',d?(d.bound?'الإيميل ماعادش بيدّي صلاحية في الـWorker':'لسه بيقبل الإيميل — دوس «فعّل الحماية»'):''),
+    ok(S.aclaim?true:false,'الـclaim على حسابك',S.aclaim?'الحساب متعرّف كأدمن من غير الإيميل':'لسه — دوس «فعّل الحماية» تحت'),
+    ok(pr.c?true:false,'القواعد المنشورة بتقبل الـclaim',pr.c?'':'انشر js/firestore.rules الجديد في Firebase Console ← Firestore ← Rules'),
+    ok(pr.c?(pr.l?null:true):null,'قاعدة الإيميل القديمة اتشالت',pr.c?(pr.l?'لسه شغّالة — احذف الأجزاء المعلّمة LEGACY من القواعد وانشرها':''):'بعد نشر القواعد'),
+    ok(SECST.safe?true:null,'تغيير الإيميل آمن',SECST.safe?'ممكن تغيّره من تحت':'مقفول لحد ما الخطوات اللي فوق تخلص (عشان الإيميل القديم ما يبقاش بوابة للأدمن)')].join('');
+  const devs=d?d.devices.map(x=>{const mine=x.id===me0,nw=!x.trusted&&!mine&&Date.now()-x.first<864e5;
+    return `<div class="item" style="align-items:flex-start"><span style="font-size:22px">${/Android|iOS/.test(x.label||'')?'📱':'💻'}</span><div class="g"><b>${esc(x.label||'جهاز')}</b> ${mine?'<span class="tag">الجهاز ده</span>':''}${x.trusted?' <span class="tag">موثوق</span>':''}${nw?' <span class="tag" style="background:#ff4d4d33;color:#ff8a8a">جديد</span>':''}
+      <div class="muted" dir="ltr" style="text-align:right">${esc(x.ip||'—')} • ${esc([x.city,x.cc].filter(Boolean).join(', ')||'—')}${x.asn?' • '+esc(x.asn):''}</div>
+      <div class="muted">أول دخول ${esc(secDate(x.first))} • آخر ظهور ${esc(secAgo(x.last))} • ${nf(x.n)} مرة${x.tz?' • '+esc(x.tz):''}</div></div>
+      <div class="row" style="gap:4px">${x.trusted?'':`<button class="btn sm ghost" data-a="secdev" data-v="${esc(x.id)}" data-o="trust">✔ ثقة</button>`}${mine?'':`<button class="btn sm ghost" data-a="secdev" data-v="${esc(x.id)}" data-o="remove">🗑</button>`}</div></div>`}).join('')||'<p class="muted">لسه مفيش أجهزة مسجّلة — هتتسجّل من أول دخول بعد نشر الـWorker.</p>':'';
+  const push=d?d.push.map(x=>`<div class="item"><span style="font-size:18px">🔔</span><div class="g"><b>${esc(x.ua?uaLabel(x.ua):'جهاز إشعارات')}</b><div class="muted">${esc(x.cc||'')} آخر نشاط ${esc(secAgo(x.updated))} • ${esc(secDate(x.updated))}</div></div></div>`).join(''):'';
+  const EVN={new_device:'🆕 جهاز جديد',claim:'🛡️ تفعيل الحماية',revoke_all:'🚪 إنهاء كل الجلسات',device_trust:'✔ توثيق جهاز',device_remove:'🗑 حذف جهاز'};
+  const log=d?d.log.map(x=>`<div class="muted" dir="rtl">${esc(EVN[x.ev]||x.ev)} — ${esc(secDate(x.t))} <span dir="ltr">${esc(x.ip||'')} ${esc(x.cc||'')}</span></div>`).join(''):'';
+  const im=admIdleMin();
+  box.innerHTML=`<div class="card"><b>🔐 حالة حماية الأدمن</b><div class="list" style="margin-top:8px">${st}</div>
+    <div class="row" style="margin-top:10px;justify-content:flex-start"><button class="btn sm" data-a="secclaim">🛡️ ${S.aclaim?'أعد تفعيل':'فعّل'} الحماية</button><button class="btn sm ghost" data-a="secrf">🔄 افحص تاني</button></div>
+    <p class="muted" style="margin:8px 0 0">الـuid بتاعك: <span dir="ltr" style="user-select:all">${esc(S.user.uid)}</span></p></div>
+  <div class="card"><b>📱 أجهزة حساب الأدمن</b>
+    <p class="muted" style="margin:6px 0">Firebase مابيحتفظش بقايمة جلسات. الأجهزة اللي تحت اتسجّلت من أول دخول بعد نشر الـWorker الجديد، وكمان تحت أجهزة الإشعارات المسجّلة على حسابك دلوقتي (دي بتفيد حتى من قبل التحديث).</p>
+    ${ac?`<div class="muted">آخر تسجيل دخول للحساب (Firebase): <b>${esc(secDate(ac.lastLogin))}</b> • آخر تغيير للباسورد: <b>${esc(secDate(ac.pwUpdated))}</b>${ac.validSince?' • آخر إنهاء جلسات: <b>'+esc(secDate(ac.validSince*1000))+'</b>':''}</div>`:''}
+    <div class="list" style="margin-top:8px">${devs}</div>
+    ${push?`<div class="avt" style="margin-top:10px">أجهزة الإشعارات المسجّلة بحسابك (${nf(d.push.length)})</div><div class="list">${push}</div>`:''}
+    <button class="btn sm ghost" style="margin-top:10px;color:#ff7b7b;border-color:#ff7b7b66" data-a="secrevoke">🚪 إنهاء كل الجلسات في كل الأجهزة</button>
+    <p class="muted" style="margin:6px 0 0">بيلغي دخول الحساب في كل مكان (بما فيها الجهاز ده — هتسجّل دخول تاني) وبيمسح أجهزة الإشعارات. الجلسة الحالية في أي جهاز بتفضل شغّالة لحد ساعة بالكتير لحد ما توكنها يتجدد.</p>
+    ${log?`<div class="avt" style="margin-top:10px">آخر الأحداث</div>${log}`:''}</div>
+  <div class="card"><b>✉️ تغيير الإيميل</b>
+    ${SECST.safe?'':'<p class="muted" style="margin:6px 0">⚠️ مقفول لحد ما حالة الحماية فوق تبقى كلها ✅.</p>'}
+    <input id="sec_ne" type="email" dir="ltr" placeholder="الإيميل الجديد" autocomplete="off" ${SECST.safe?'':'disabled'}><input id="sec_pw1" type="password" placeholder="الباسورد الحالي" autocomplete="current-password" ${SECST.safe?'':'disabled'}>
+    <button class="btn" data-a="secemail" ${SECST.safe?'':'disabled'}>ابعت لينك التأكيد</button>
+    <p class="muted" style="margin:6px 0 0">هيتبعت لينك على الإيميل الجديد، والإيميل ما بيتغيّرش إلا لما تدوس عليه. بعدها سجّل دخول بالإيميل الجديد.</p></div>
+  <div class="card"><b>🔑 تغيير الباسورد</b>
+    <input id="sec_p0" type="password" placeholder="الباسورد الحالي" autocomplete="current-password"><input id="sec_p1" type="password" placeholder="الباسورد الجديد (10 حروف على الأقل، حروف وأرقام)" autocomplete="new-password"><input id="sec_p2" type="password" placeholder="أكّد الباسورد الجديد" autocomplete="new-password">
+    <button class="btn" data-a="secpass">غيّر الباسورد</button>
+    <p class="muted" style="margin:6px 0 0">تغيير الباسورد بيلغي الجلسات التانية تلقائيًا.</p></div>
+  <div class="card"><b>⏱️ قفل الأدمن عند الخمول</b>
+    <select data-ch="secidle"><option value="0" ${im===0?'selected':''}>مقفول</option>${[15,30,60,120].map(m=>`<option value="${m}" ${im===m?'selected':''}>بعد ${m} دقيقة</option>`).join('')}</select>
+    <p class="muted" style="margin:6px 0 0">لو سبت الموقع مفتوح من غير ما تلمسه، الحساب بيتقفل لوحده.</p></div>`}
+ACT.secrf=()=>adminTab('sec');
+ACT.secclaim=async el=>{el.disabled=true;try{await pushAdmin('/admin/claim');await S.user.getIdToken(true);S.aclaim=(await S.user.getIdTokenResult()).claims.admin===true;toast(S.aclaim?'✅ الحماية اتفعّلت':'اتفعّلت — حدّث الصفحة','ok');adminTab('sec')}
+  catch(e){toast('فشل التفعيل: '+(e.message||e),'bad');el.disabled=false}};
+ACT.secdev=async el=>{if(el.dataset.o==='remove'&&!await gzConfirm('تشيل الجهاز ده من القايمة؟',{icon:'🗑️',danger:true,ok:'شيل'}))return;
+  await pushAdmin('/admin/device',{id:el.dataset.v,op:el.dataset.o});adminTab('sec')};
+ACT.secrevoke=async el=>{if(!await gzConfirm('هتنهي كل جلسات حساب الأدمن في كل الأجهزة وتسجّل خروج من هنا كمان. كمّل؟',{icon:'🚪',danger:true,ok:'أنهِ الكل'}))return;
+  el.disabled=true;try{await pushAdmin('/admin/revoke',{keep:adevId()});toast('✅ اتلغت كل الجلسات','ok');await sleep(900);ACT.logout0()}catch(e){toast('فشل: '+(e.message||e),'bad');el.disabled=false}};
+ACT.secidle=el=>{try{localStorage.setItem('gz_aidle',String(+el.value||0))}catch{}ADLAST=Date.now();toast('اتحفظ ✅','ok')};
+ACT.secemail=async el=>{
+  const pw=$('#sec_pw1').value,ne=($('#sec_ne').value||'').trim().toLowerCase();
+  if(!SECST.safe)return toast('كمّل خطوات الحماية الأول','bad');
+  if(!pw||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne))return toast('اكتب الباسورد الحالي وإيميل جديد صحيح','bad');
+  if(ne===(S.user.email||'').toLowerCase())return toast('ده نفس الإيميل الحالي','bad');
+  if(!await gzConfirm('هيتبعت لينك تأكيد على '+ne+'. كمّل؟',{icon:'✉️',ok:'ابعت'}))return;
+  el.disabled=true;
+  try{await reauthenticateWithCredential(S.user,EmailAuthProvider.credential(S.user.email,pw));await verifyBeforeUpdateEmail(S.user,ne);$('#sec_pw1').value='';toast('✉️ اتبعت اللينك — افتح الإيميل الجديد واضغط عليه','ok')}
+  catch(e){toast(ERR[e.code]||('فشل: '+(e.code||e.message)),'bad')}finally{el.disabled=false}};
+ACT.secpass=async el=>{
+  const p0=$('#sec_p0').value,p1=$('#sec_p1').value,p2=$('#sec_p2').value;
+  if(!p0)return toast('اكتب الباسورد الحالي','bad');
+  if(p1.length<10||!/[A-Za-z\u0600-\u06FF]/.test(p1)||!/\d/.test(p1))return toast('الباسورد الجديد 10 حروف على الأقل وفيه حروف وأرقام','bad');
+  if(p1!==p2)return toast('الباسورد الجديد مش متطابق','bad');
+  if(p1===p0)return toast('الباسورد الجديد زي القديم','bad');
+  el.disabled=true;
+  try{await reauthenticateWithCredential(S.user,EmailAuthProvider.credential(S.user.email,p0));await updatePassword(S.user,p1);['#sec_p0','#sec_p1','#sec_p2'].forEach(i=>{const x=$(i);if(x)x.value=''});toast('✅ الباسورد اتغيّر والجلسات التانية اتلغت','ok')}
+  catch(e){toast(ERR[e.code]||('فشل: '+(e.code||e.message)),'bad')}finally{el.disabled=false}};
+
 /* ---------- أدمن: إرسال إشعارات ---------- */
 async function pushAdmin(path,body){const t=await S.user.getIdToken();
   const r=await fetch(PUSH_URL+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
@@ -1906,7 +2014,7 @@ function buildShell(){
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} <span class="hdn">${NM(p.name,p)}</span>${VF(p)} • Lv ${lvl(p.xp)}${FR.inc.length?`<b class="dotb">${FR.inc.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
-const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
+const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
 const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات',sponsor:'ادعمنا'};
@@ -3387,8 +3495,9 @@ ACT.copyprofile=async()=>{if(!CARD.id)return;const u=profLink(CARD.id);if(window
 let AT='st',ADR=null,ADU={},ADRM={};
 function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
+  if(window.top!==window.self){view().innerHTML='<div class="card center">🔒 لوحة الأدمن مش بتفتح جوه إطار (iframe)</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
-  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش']]]];
+  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان']]]];
   view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><button class="btn sm ghost adrf" data-a="hardrf" title="بيمسح الكاش والـService Worker ويجبر المتصفح يحمّل أحدث نسخة من الموقع">🔄 تحديث إجباري</button><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
   admCount();adminTab(AT)}
 /* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
@@ -3417,6 +3526,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='st'){await adminStats(box)}
   if(t==='xp'){await adminXp(box)}
   if(t==='ac'){await adminAc(box)}
+  if(t==='sec'){await adminSec(box)}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};
     box.innerHTML=`<input id="usr" data-in="usrfilter" placeholder="🔎 دوّر باسم لاعب…" style="margin-bottom:8px"><div class="list" id="ul">${s.docs.map(d=>{const u=d.data();ADU[d.id]=u;const bn=banInfo(u);return `<div class="item" data-n="${esc((u.name||'').toLowerCase())}"><span style="font-size:24px">${AVH(u.avatar)}</span><div class="g">${esc(u.name)} ${bn?(bn.perm?'<span class="chip">🚫 محظور</span>':'<span class="chip">⏳ مطرود</span>'):''}${(u.exAv||[]).length?'<span class="chip gold">⭐ حصري</span>':''}<div class="muted">Lv ${lvl(u.xp)} • ${u.xp} XP • ${u.wins||0} فوز</div></div><button class="btn sm ghost" data-a="gxp" data-v="${d.id}">+50 XP</button><button class="btn sm" data-a="uadm" data-v="${d.id}">⚙️ إدارة</button></div>`}).join('')}</div>`}
