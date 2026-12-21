@@ -488,6 +488,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **New avatar pack «أبطال هانتر × هانتر» 🎴** (Netero, Chrollo, Alluka, Meruem, Gon, Kurapika, Hisoka; epic, 120 GZ each, 750 GZ for the pack, family perk «هانتر محترف»). 320×320 webp in `assets/avatars/shop/`; run «تهيئة العناصر الافتراضية» in the admin to create it in the live shop.
 - **New avatar pack «عالم بوكيمون» ⚡** (Eevee, Greninja, Ash, Charizard; epic, 120 GZ each, 430 GZ for the pack, family perk «عاشق بوكيمون»). 320×320 webp in `assets/avatars/shop/`; run «تهيئة العناصر الافتراضية» in the admin to create it in the live shop.
 - **New avatar pack «بطلات هانتر» 🎀** (Biscuit, Shizuku, Machi, Pakunoda; epic, 120 GZ each, 430 GZ for the pack, family perk «عاشق هانتر»). 320×320 webp in `assets/avatars/shop/`; run «تهيئة العناصر الافتراضية» in the admin to create it in the live shop.
 - **Three new avatar packs (20 avatars)**: «فارسات الأنمي» ⚔️ (Kanao, Shinobu, Nezuko, Rukia, Erza, Nobara, Hinata; 750 GZ), «الجنود والعميلات» 🎖️ (Mikasa, Sasha, Annie, Hange, Riza, Yor, Makima; 750 GZ) and «ساحرات وأميرات الحكايات» 🌸 (Nausicaä, San, Kiki, Violet, Frieren, Noelle; 650 GZ). Epic, 120 GZ per avatar, family perks «عاشق الأنمي» / «عاشق الجنود» / «عاشق الحكايات». Images are 320×320 webp in `assets/avatars/shop/`; run «تهيئة العناصر الافتراضية» in the admin to create them in the live shop.
