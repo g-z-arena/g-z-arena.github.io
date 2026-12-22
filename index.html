@@ -903,6 +903,9 @@ body.inplay .card.center .ch{margin:4px 0 6px}
 .sc::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--rc),transparent);z-index:2}
 .sc-pv{position:relative;display:grid;place-items:center;min-height:140px;padding:18px 10px 30px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 68%)}
 .sc-pv .shp{width:92px;height:92px;filter:drop-shadow(0 6px 14px #0008)}
+.whc{max-width:420px!important}.wh-wrap{position:relative;width:260px;height:260px;margin:14px auto 8px}.wh-disc{position:absolute;inset:0;border-radius:50%;border:6px solid #ffd76a;box-shadow:0 0 0 3px #0a0f2a,0 10px 30px #000a,inset 0 0 30px #0008}.wh-s{position:absolute;left:50%;top:50%;width:0;height:0;display:block}.wh-s i{position:absolute;left:-16px;top:-16px;width:32px;height:32px;font-style:normal;font-size:26px;line-height:32px;text-align:center;filter:drop-shadow(0 2px 4px #000a)}
+.wh-ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:30px;color:#ffd76a;z-index:3;filter:drop-shadow(0 2px 4px #000)}.wh-hub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#0a0f2a;border:3px solid #ffd76a;display:grid;place-items:center;font-size:26px;z-index:2}
+.wh-leg{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;opacity:.85;margin:6px 0}.wh-info{text-align:center;min-height:20px}.wh-res{text-align:center;padding:10px 4px}.wh-pz{display:flex;justify-content:center;margin:6px 0}.wh-pz.big{font-size:64px}.wh-res b{display:block;font-size:20px}.wh-shake{animation:whsk .35s infinite}@keyframes whsk{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
 .sc-wh{position:absolute;top:6px;inset-inline-start:6px;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff33;background:#000a;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}.sc-wh.on{border-color:#ff4fa0;background:#ff4fa022}
 .sh-fl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.sh-fl select{min-height:36px;border-radius:12px;max-width:46vw}.sh-own.sm{min-height:36px;padding:0 10px}.sh-fl .sh-own.on{border-color:var(--rc,var(--ok));color:var(--rc,var(--ok))}
 .gfc{max-width:460px!important}.gfl{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto}.gfi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid var(--line);background:#0a0f2a}.gfi.dis{opacity:.55}.gfp{flex:none}.gfn{flex:1;min-width:0;display:flex;flex-direction:column}.gfn small{opacity:.7}
@@ -2036,7 +2039,7 @@ function buildShell(){
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} <span class="hdn">${NM(p.name,p)}</span>${VF(p)} • Lv ${lvl(p.xp)}${(FR.inc.length+FR.gin.length)?`<b class="dotb">${FR.inc.length+FR.gin.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
-const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
+const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',wheel:'wh',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
 const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات',sponsor:'ادعمنا'};
@@ -2936,7 +2939,7 @@ async function viewShop(){
   view().innerHTML=SK(1,'h')+SK(4);
   await warmShop();
   if(!location.pathname.startsWith('/shop'))return;
-  drawShop();wishCheck()}
+  drawShop();wishCheck();if(/[?&]wheel=1/.test(location.search))ACT.wheel()}
 let SHQ='',SHS='def',SHO=false;
 const SHCATS=[['all','🛍️','الكل'],['se','⚡','حصري الموسم'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['bg','🌄','خلفيات'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['lv','🎁','هدايا المستويات'],['wish','💖','أمنياتي'],['mine','🎒','ممتلكاتي']];
 const RAR_ORD={common:0,rare:1,epic:2,legend:3};
@@ -2995,7 +2998,7 @@ function shGrid(){
 function drawShop(){
   const p=S.profile;if(!p||!view())return;
   const xp=Math.floor(bal(p)/GZ_RATE);
-  view().innerHTML=`<div class="snslot" data-big="1">${snBar(1)}</div><div class="sh-hero"><div class="sh-hl"><div class="sh-t">🛍️ متجر GZ</div><div class="muted sh-s">الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div><button class="btn sm ghost" data-a="shrf" style="margin-top:6px">🔄 تحديث المتجر</button>${(FR.gin.length||FR.gout.length)?`<button class="btn sm gold" data-a="gfbox" style="margin-top:6px;margin-inline-start:6px">🎁 هدايا (${FR.gin.length}${FR.gout.length?` • مرسلة ${FR.gout.length}`:''})</button>`:''}</div><div class="sh-bal" title="رصيدك"><span>رصيدك</span><b>${gzBal(p)}</b>${GZI}</div></div>
+  view().innerHTML=`<div class="snslot" data-big="1">${snBar(1)}</div><div class="sh-hero"><div class="sh-hl"><div class="sh-t">🛍️ متجر GZ</div><div class="muted sh-s">الشراء مش بيقلّل مستواك (Lv ${lvl(p.xp)}) 😉</div><button class="btn sm ghost" data-a="shrf" style="margin-top:6px">🔄 تحديث المتجر</button><button class="btn sm" data-a="wheel" style="margin-top:6px;margin-inline-start:6px">🎡 عجلة الحظ</button>${(FR.gin.length||FR.gout.length)?`<button class="btn sm gold" data-a="gfbox" style="margin-top:6px;margin-inline-start:6px">🎁 هدايا (${FR.gin.length}${FR.gout.length?` • مرسلة ${FR.gout.length}`:''})</button>`:''}</div><div class="sh-bal" title="رصيدك"><span>رصيدك</span><b>${gzBal(p)}</b>${GZI}</div></div>
   ${clWrap('gzx','🔄 بدّل XP بعملات GZ',`<span class="chip">${xp} GZ متاح</span>`,`<div class="muted" style="margin:0 0 6px">كل ${GZ_RATE} XP = 1 ${GZI} • رصيدك ${bal(p)} XP • كسبت ${p.xp||0} XP وحوّلت ${p.spent||0}</div>
   <div class="row" style="justify-content:center"><input id="gzn" type="number" min="1" max="${xp}" value="${Math.min(10,xp)||''}" placeholder="عدد GZ" inputmode="numeric"><button class="btn sm ghost" data-a="shexq" data-v="1">+1</button><button class="btn sm ghost" data-a="shexq" data-v="10">+10</button><button class="btn sm ghost" data-a="shexq" data-v="50">+50</button><button class="btn sm ghost" data-a="shexq" data-v="max">أقصى</button><button class="btn sm gold" data-a="shex" ${bal(p)<GZ_RATE?'disabled':''}>🔄 بدّل</button></div>`,false)}
   <div class="sh-bar"><div class="sh-tabs" id="shtabs">${SHCATS.filter(c=>c[0]!=='se'||snOn()||S.admin).map(([k,i,n])=>`<button class="${SHF===k?'on':''}" data-a="shcat" data-v="${k}"><span>${i}</span>${n}</button>`).join('')}</div>
@@ -3109,6 +3112,190 @@ ACT.gfclaim=async el=>{const gid=el.dataset.v,g=[...FR.gin,...FR.gout].find(x=>x
     Object.assign(S.profile,upd);toast(mine?'↩️ رجّعت "'+it.name+'" ليك':'🎉 استلمت "'+it.name+'" من '+esc(g.fn||'صاحبك'),'ok');updateHeader();
     $('#modal').innerHTML='';if(location.pathname.startsWith('/shop'))drawShop()
   }catch(e){gfErr(e,mine?'الاسترجاع':'الاستلام')}finally{GFBUSY=false}};
+/* ===== عجلة الحظ: السحب والجوايز بتتحسم في الـWorker، والواجهة بس بتعرض ===== */
+const WH_DEF=`{
+ "cd": 3,
+ "slices": [
+  {
+   "id": "g40",
+   "icon": "🪙",
+   "label": "40 GZ",
+   "kind": "gz",
+   "amt": 40,
+   "w": 24,
+   "c": "#ffb400"
+  },
+  {
+   "id": "x100",
+   "icon": "⭐",
+   "label": "100 XP",
+   "kind": "xp",
+   "amt": 100,
+   "w": 20,
+   "c": "#4aa8ff"
+  },
+  {
+   "id": "i1",
+   "icon": "🎁",
+   "label": "هدية من المتجر",
+   "kind": "item",
+   "rar": [
+    "common",
+    "rare"
+   ],
+   "max": 200,
+   "fb": 80,
+   "w": 14,
+   "c": "#2ee59d"
+  },
+  {
+   "id": "g120",
+   "icon": "🪙",
+   "label": "120 GZ",
+   "kind": "gz",
+   "amt": 120,
+   "w": 12,
+   "c": "#ff8a3d"
+  },
+  {
+   "id": "x300",
+   "icon": "⭐",
+   "label": "300 XP",
+   "kind": "xp",
+   "amt": 300,
+   "w": 10,
+   "c": "#7a5cff"
+  },
+  {
+   "id": "mys",
+   "icon": "❓",
+   "label": "صندوق غامض",
+   "kind": "mystery",
+   "w": 12,
+   "c": "#ff4fa0",
+   "pool": [
+    {
+     "kind": "gz",
+     "amt": 250,
+     "w": 40,
+     "label": "250 GZ"
+    },
+    {
+     "kind": "xp",
+     "amt": 600,
+     "w": 30,
+     "label": "600 XP"
+    },
+    {
+     "kind": "item",
+     "rar": [
+      "epic"
+     ],
+     "max": 600,
+     "fb": 300,
+     "w": 20,
+     "label": "عنصر ملحمي"
+    },
+    {
+     "kind": "item",
+     "rar": [
+      "legend"
+     ],
+     "max": 1500,
+     "fb": 600,
+     "w": 7,
+     "label": "عنصر أسطوري"
+    },
+    {
+     "kind": "gz",
+     "amt": 1000,
+     "w": 3,
+     "label": "1000 GZ"
+    }
+   ]
+  },
+  {
+   "id": "i2",
+   "icon": "🎁",
+   "label": "هدية مميزة",
+   "kind": "item",
+   "rar": [
+    "rare",
+    "epic"
+   ],
+   "max": 450,
+   "fb": 150,
+   "w": 6,
+   "c": "#b36bff"
+  },
+  {
+   "id": "jp",
+   "icon": "💎",
+   "label": "جاكبوت 500 GZ",
+   "kind": "gz",
+   "amt": 500,
+   "w": 2,
+   "c": "#ffe27a"
+  }
+ ]
+}`;
+let WH={busy:false,rot:0,t:null};
+const whLeft=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,'0');return (d?d+' يوم ':'')+p(h)+':'+p(m)+':'+p(s)};
+const WH_COL=['#ffb400','#4aa8ff','#2ee59d','#ff8a3d','#7a5cff','#ff4fa0','#b36bff','#ffe27a','#41d6c3','#ff6b6b','#8bd450','#e08bff'];
+function whHTML(st){const n=st.slices.length,ang=360/n;
+  const grad=st.slices.map((x,i)=>{const c=x.c||WH_COL[i%WH_COL.length];return `${c} ${i*ang}deg ${(i+1)*ang}deg`}).join(',');
+  const lab=st.slices.map((x,i)=>`<span class="wh-s" style="transform:rotate(${(i+.5)*ang}deg) translateY(-98px)"><i style="transform:rotate(${-(i+.5)*ang}deg)">${esc(x.icon||'🎁')}</i></span>`).join('');
+  return `<div class="wh-wrap"><div class="wh-ptr">▼</div><div class="wh-disc" id="whd" style="background:conic-gradient(${grad});transform:rotate(${WH.rot}deg)">${lab}</div><div class="wh-hub">🎡</div></div>
+  <div class="wh-leg">${st.slices.map(x=>`<span>${esc(x.icon||'')} ${esc(x.label)}</span>`).join('')}</div>
+  <div class="wh-info muted" id="whi"></div>
+  <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn gold" id="whgo" data-a="whspin">🎡 لفّ العجلة</button><button class="btn ghost" data-a="closeauth">إغلاق</button></div>`}
+function whTick(){const b=document.getElementById('whgo'),i=document.getElementById('whi');if(!b||!i||!WH.st){clearInterval(WH.t);return}
+  if(WH.busy)return;const left=WH.st.next-(Date.now()+WH.skew);
+  if(left>0){b.disabled=true;b.textContent='🔒 '+whLeft(left);i.textContent='العجلة بتفتح كل '+WH.st.cd+' أيام — تقدر تلف مرة في كل فتحة'}
+  else{b.disabled=false;b.textContent='🎡 لفّ العجلة';i.textContent='العجلة مفتوحة! جايزتك: GZ أو XP أو عنصر من المتجر أو صندوق غامض 🎁'}}
+ACT.wheel=async()=>{if(!S.user||!S.profile||S.profile.guest){toast('سجّل دخولك الأول عشان تلف العجلة','bad');return}
+  $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am whc"><button class="x" data-a="closeauth">✕</button><h3 style="margin:0 0 8px;text-align:center">🎡 عجلة الحظ</h3><div id="whb" class="center muted">بنفتح العجلة…</div></div></div>`;
+  try{const st=await pushAdmin('/wheel',{op:'status'});WH.st=st;WH.skew=st.now-Date.now();WH.busy=false;
+    const b=document.getElementById('whb');if(!b)return;b.className='';b.innerHTML=whHTML(st);whTick();clearInterval(WH.t);WH.t=setInterval(whTick,1000)}
+  catch(e){const b=document.getElementById('whb');if(b)b.textContent='⚠️ العجلة مش متاحة دلوقتي ('+(e.message||'خطأ')+') — اتأكد إن الـWorker الجديد منشور'}};
+ACT.whspin=async()=>{if(WH.busy||!WH.st)return;WH.busy=true;const b=document.getElementById('whgo'),i=document.getElementById('whi');if(b){b.disabled=true;b.textContent='…'}
+  let r;try{r=await pushAdmin('/wheel',{op:'spin'})}
+  catch(e){WH.busy=false;const m=String(e.message||e);
+    if(m==='cooldown'){try{const st=await pushAdmin('/wheel',{op:'status'});WH.st=st;WH.skew=st.now-Date.now()}catch{}toast('العجلة لسه مقفولة','bad')}
+    else if(m==='apply-failed')toast('⚠️ حصلت مشكلة في تسليم الجايزة — لفّتك ما اتحسبتش، جرّب تاني بعد شوية (غالبًا صلاحية كتابة الـWorker على Firestore)','bad');
+    else if(m==='guest')toast('الحسابات الزائرة مش بتلف العجلة','bad');else toast('تعذّر اللفّ: '+m,'bad');
+    whTick();return}
+  const n=WH.st.slices.length,ang=360/n,center=(r.idx+.5)*ang,jit=(Math.random()-.5)*ang*.6,d=document.getElementById('whd');
+  WH.rot=Math.ceil(WH.rot/360)*360+360*6+(360-center)+jit;
+  const done=()=>whReveal(r);
+  if(d){d.style.transition='transform 4.8s cubic-bezier(.12,.72,.08,1)';d.style.transform=`rotate(${WH.rot}deg)`;let fin=false;const go=()=>{if(fin)return;fin=true;done()};d.addEventListener('transitionend',go,{once:true});setTimeout(go,5200)}else done()};
+async function whReveal(r){const p=r.prize||{},box=document.getElementById('whb');
+  WH.st.next=r.next;WH.skew=r.now-Date.now();
+  const pf=S.profile;if(r.after){pf.xp=r.after.xp;pf.gz=r.after.gz}
+  if(p.kind==='item'){pf.inv=[...(pf.inv||[]),p.item];if(p.itype==='avatar'&&p.file)pf.shAv=[...(pf.shAv||[]),'img:sh/'+p.file];try{await warmShop();if(!SHOPC[p.item])await shOne(p.item)}catch{}}
+  const it=p.kind==='item'?SHOPC[p.item]:null;
+  const body=p.kind==='item'?`<div class="wh-pz">${it?shMini(it):'🎁'}</div><b>${esc(p.name||(it&&it.name)||'عنصر')}</b><div class="muted">اتضاف لحقيبتك — ألبسه من «ممتلكاتي»</div>`
+   :`<div class="wh-pz big">${p.kind==='gz'?'🪙':'⭐'}</div><b>+${nf(p.amt)} ${p.kind==='gz'?'GZ':'XP'}</b><div class="muted">اتضافت لرصيدك${p.fallback?' (بدل عنصر مكرر)':''}</div>`;
+  const reveal=()=>{if(!box){toast('🎉 كسبت '+(p.kind==='item'?(p.name||'عنصر'):'+'+nf(p.amt)+' '+(p.kind==='gz'?'GZ':'XP')),'ok');WH.busy=false;return}box.innerHTML=`<div class="wh-res"><div class="muted">${p.mystery?'❓ كان جواه…':'🎉 كسبت'}</div>${body}<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn gold" data-a="closeauth">تمام 🎁</button></div><div class="muted" style="margin-top:8px;font-size:12px">العجلة الجاية بعد ${WH.st.cd} أيام${S.user?'':''} — هنبلّغك أول ما تفتح 🔔</div></div>`;WH.busy=false;updateHeader();if(location.pathname.startsWith('/shop'))drawShop()};
+  try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch{}
+  if(p.mystery&&box){box.innerHTML='<div class="wh-res"><div class="wh-pz big wh-shake">❓</div><b>صندوق غامض!</b><div class="muted">بنفتحه…</div></div>';setTimeout(reveal,1500)}else reveal()}
+async function adminWheel(box){if(!box)return;
+  let cur=WH_DEF,stat=null,er='';
+  try{const d=await getDoc(doc(db,'config','wheel'));if(d.exists()&&d.data().json)cur=d.data().json}catch(e){er='قراءة الإعدادات: '+(e.code||e.message)}
+  try{stat=await pushAdmin('/wheel',{op:'stats'})}catch(e){er+=' | الإحصائيات: '+(e.message||e)}
+  if(!$('#at')||AT!=='wh')return;
+  const wk=stat&&stat.week?stat.week:[];
+  box.innerHTML=`<div class="card"><b>🎡 عجلة الحظ</b>
+   <p class="muted">كل لاعب يلف مرة كل <b>cd</b> أيام (الكولداون محفوظ في الـWorker). الجوايز: <code>gz</code> / <code>xp</code> / <code>item</code> (عنصر عشوائي من المتجر بالندرة وسقف السعر، وبدل المكرر بيتحوّل لـGZ بقيمة <code>fb</code>) / <code>mystery</code> (صندوق جواه pool). <code>w</code> هو الوزن (احتمال نسبي). الـWorker بيعدّل أي قيمة غلط.</p>
+   ${er?`<div class="muted" style="color:var(--bad)">${esc(er)}</div>`:''}
+   ${stat?`<div class="muted">لفّات آخر 7 أيام: ${wk.length?wk.map(x=>esc(x.kind)+' '+x.n+(x.s?' (إجمالي '+nf(x.s)+')':'')).join(' • '):'لسه مفيش'} • الإجمالي ${nf(stat.total||0)} • لاعبين ${nf(stat.players||0)}</div>`:''}
+   <textarea id="whj" rows="18" style="width:100%;direction:ltr;font:12px monospace;margin-top:8px">${esc(cur)}</textarea>
+   <div class="row" style="gap:8px;margin-top:8px"><button class="btn gold" data-a="whsave">💾 حفظ</button><button class="btn ghost" data-a="whdef">↺ الافتراضي</button></div></div>`};
+ACT.whdef=()=>{const t=$('#whj');if(t)t.value=WH_DEF};
+ACT.whsave=async()=>{const t=$('#whj');if(!t)return;let j;try{j=JSON.parse(t.value)}catch{toast('الـJSON فيه غلط في الكتابة','bad');return}
+  if(!j||!Array.isArray(j.slices)||j.slices.length<4||j.slices.length>12){toast('لازم من 4 لـ12 خانة في slices','bad');return}
+  if(!(+j.cd>=1&&+j.cd<=14)){toast('cd لازم يكون من 1 لـ14 يوم','bad');return}
+  try{await setDoc(doc(db,'config','wheel'),{json:JSON.stringify(j)});toast('اتحفظت ✅ (بتتطبّق خلال دقيقة)','ok')}catch(e){toast('معرفتش أحفظ: '+(e.code||e.message),'bad')}};
 /* ===== هدايا المستويات ===== */
 const lvrList=()=>Object.entries(LVR).map(([L,f])=>[+L,String(f)]).filter(([L,f])=>L>=2&&validAvFile(f)).sort((a,b)=>a[0]-b[0]);
 const lvrDue=p=>lvrList().filter(([L])=>lvl(p.xp)>=L&&!(p.lvc||[]).includes(L));
@@ -3624,7 +3811,7 @@ function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
   if(window.top!==window.self){view().innerHTML='<div class="card center">🔒 لوحة الأدمن مش بتفتح جوه إطار (iframe)</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
-  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان']]]];
+  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['wh','🎡','عجلة الحظ'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان']]]];
   view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><button class="btn sm ghost adrf" data-a="hardrf" title="بيمسح الكاش والـService Worker ويجبر المتصفح يحمّل أحدث نسخة من الموقع">🔄 تحديث إجباري</button><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
   admCount();adminTab(AT)}
 /* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
@@ -3653,6 +3840,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='st'){await adminStats(box)}
   if(t==='xp'){await adminXp(box)}
   if(t==='ac'){await adminAc(box)}
+  if(t==='wh'){await adminWheel(box)}
   if(t==='sec'){await adminSec(box)}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};

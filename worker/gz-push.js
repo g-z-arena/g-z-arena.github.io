@@ -6,6 +6,7 @@
      /notify      {type, to, rid?}             friend_request | friend_accept | invite
      /stats       (أدمن بس)                    عدد الأجهزة واللاعبين
      /broadcast   {title, body, url, uid?, cursor?}  (أدمن بس) إشعار لكل اللاعبين أو للاعب واحد، على دفعات
+     /wheel       {op:'status'|'spin'} عجلة الحظ (السحب والجوايز هنا). الجوايز بتتكتب على Firestore بصلاحية الـservice account (محتاج دور Cloud Datastore User أو Firebase Admin SDK) • أدمن: {op:'stats'}
      /auto        {} → إعدادات الإشعارات التلقائية • {set:cfg} حفظ • {test:'quests'} تجربة على أجهزة الأدمن (أدمن بس)
    حماية الأدمن (أدمن بس، ما عدا /admin/claim اللي بيتفعّل مرة واحدة بإيميل ADMIN_EMAIL):
      /admin/claim            بيحط claim {admin:true} على حساب الأدمن (Firebase Auth) وبيخزّن الـuid. بعدها الإيميل مابقاش بيدّي أي صلاحية
@@ -14,6 +15,7 @@
      /admin/device           {id, op: 'trust'|'remove'}
      /admin/revoke           {keep?} بيلغي كل جلسات الأدمن (Firebase refresh tokens) وبيمسح أجهزة الإشعارات وسجل الأجهزة (ما عدا keep)
      محتاج الـservice account يكون له دور «Firebase Authentication Admin» (الـ firebase-adminsdk عادةً عنده).
+   عجلة الحظ: الإعدادات في Firestore config/wheel (حقل json كنص) ولو مش موجود بيستخدم الافتراضي. الكولداون في D1 (جدول wheel) مش في حساب اللاعب.
    الإشعارات التلقائية: لازم تضيف Cron Trigger للـWorker (Settings → Triggers → Cron: * * * * *). كل دقيقة بيشوف الجدول وبيبعت دفعة من أي حملة شغّالة.
    لو الخطة مدفوعة (حد subrequests أعلى) ضيف متغيّر BATCH_SIZE (مثلًا 500) عشان الحملات تخلص أسرع.
    الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
@@ -107,6 +109,114 @@ async function fsQuery(env, structuredQuery) {
   return (await r.json()).filter(x => x.document).map(x => ({id: x.document.name.split('/').pop(), ...fsDecode(x.document.fields || {})}));
 }
 
+/* ---------- عجلة الحظ ---------- */
+const WHEEL_DEFAULT = {cd: 3, slices: [
+  {id: 'g40', icon: '🪙', label: '40 GZ', kind: 'gz', amt: 40, w: 24, c: '#ffb400'},
+  {id: 'x100', icon: '⭐', label: '100 XP', kind: 'xp', amt: 100, w: 20, c: '#4aa8ff'},
+  {id: 'i1', icon: '🎁', label: 'هدية من المتجر', kind: 'item', rar: ['common', 'rare'], max: 200, fb: 80, w: 14, c: '#2ee59d'},
+  {id: 'g120', icon: '🪙', label: '120 GZ', kind: 'gz', amt: 120, w: 12, c: '#ff8a3d'},
+  {id: 'x300', icon: '⭐', label: '300 XP', kind: 'xp', amt: 300, w: 10, c: '#7a5cff'},
+  {id: 'mys', icon: '❓', label: 'صندوق غامض', kind: 'mystery', w: 12, c: '#ff4fa0', pool: [
+    {kind: 'gz', amt: 250, w: 40, label: '250 GZ'}, {kind: 'xp', amt: 600, w: 30, label: '600 XP'},
+    {kind: 'item', rar: ['epic'], max: 600, fb: 300, w: 20, label: 'عنصر ملحمي'},
+    {kind: 'item', rar: ['legend'], max: 1500, fb: 600, w: 7, label: 'عنصر أسطوري'}, {kind: 'gz', amt: 1000, w: 3, label: '1000 GZ'}]},
+  {id: 'i2', icon: '🎁', label: 'هدية مميزة', kind: 'item', rar: ['rare', 'epic'], max: 450, fb: 150, w: 6, c: '#b36bff'},
+  {id: 'jp', icon: '💎', label: 'جاكبوت 500 GZ', kind: 'gz', amt: 500, w: 2, c: '#ffe27a'},
+]};
+const W_KINDS = ['gz', 'xp', 'item', 'mystery'], W_RARS = ['common', 'rare', 'epic', 'legend'];
+function wClean(sl, depth) {
+  if (!sl || typeof sl !== 'object' || !W_KINDS.includes(sl.kind) || (depth && sl.kind === 'mystery')) return null;
+  const o = {kind: sl.kind, w: Math.max(0, Math.min(1000, +sl.w || 0)), label: String(sl.label || '').slice(0, 30), icon: String(sl.icon || '').slice(0, 4), id: String(sl.id || '').replace(/[^\w-]/g, '').slice(0, 20)};
+  if (/^#[0-9a-f]{6}$/i.test(sl.c || '')) o.c = sl.c;
+  if (sl.kind === 'gz' || sl.kind === 'xp') { o.amt = Math.max(1, Math.min(100000, Math.round(+sl.amt || 0))); if (!o.amt) return null; }
+  if (sl.kind === 'item') { o.rar = (Array.isArray(sl.rar) ? sl.rar : []).filter(r => W_RARS.includes(r)); if (!o.rar.length) o.rar = ['common']; o.max = Math.max(1, Math.min(20000, Math.round(+sl.max || 200))); o.fb = Math.max(1, Math.min(20000, Math.round(+sl.fb || 50))); }
+  if (sl.kind === 'mystery') { o.pool = (Array.isArray(sl.pool) ? sl.pool : []).slice(0, 8).map(x => wClean(x, 1)).filter(Boolean); if (!o.pool.some(x => x.w > 0)) return null; }
+  return o;
+}
+let WCFG = {t: 0, v: null};
+async function wheelCfg(env) {
+  if (WCFG.v && Date.now() - WCFG.t < 60000) return WCFG.v;
+  let cfg = WHEEL_DEFAULT;
+  try {
+    const d = await fsGet(env, 'config/wheel');
+    if (d && d.json) {
+      const j = JSON.parse(d.json), sl = (Array.isArray(j.slices) ? j.slices : []).slice(0, 12).map(x => wClean(x, 0)).filter(Boolean);
+      if (sl.length >= 4 && sl.some(x => x.w > 0)) cfg = {cd: Math.max(1, Math.min(14, +j.cd || 3)), slices: sl};
+    }
+  } catch (e) { console.log('wheel cfg', e && e.message); }
+  WCFG = {t: Date.now(), v: cfg};
+  return cfg;
+}
+function wRand() { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; }
+function wPick(arr) {
+  const tot = arr.reduce((a, x) => a + (x.w || 0), 0);
+  let r = wRand() * tot;
+  for (let i = 0; i < arr.length; i++) { r -= arr[i].w || 0; if (r < 0 && arr[i].w > 0) return i; }
+  return arr.findIndex(x => x.w > 0);
+}
+/* كتالوج المتجر المصغّر (للجوايز العنصرية): بيتخزّن 6 ساعات في D1 عشان ما نقراش المتجر كله في كل لفّة */
+async function wheelCatalog(env) {
+  try {
+    const r = await env.DB.prepare("SELECT v FROM kv WHERE k='wheel_shop'").first();
+    if (r) { const o = JSON.parse(r.v); if (Date.now() - o.t < 6 * 3600e3) return o.items; }
+  } catch {}
+  const rows = await fsQuery(env, {from: [{collectionId: 'shop'}]});
+  const items = rows.filter(x => x.on !== false && !x.se && !(+x.stock > 0) && !(+x.until > 0) && ['frame', 'title', 'color', 'bg', 'avatar'].includes(x.type) && +x.price > 0)
+    .map(x => [x.id, x.type, x.rarity || 'common', Math.round(+x.price), x.file || '', String(x.name || '').slice(0, 40)]);
+  await env.DB.prepare("INSERT INTO kv(k,v) VALUES('wheel_shop',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(JSON.stringify({t: Date.now(), items})).run();
+  return items;
+}
+function wOwn(u, it) { return (u.inv || []).includes(it[0]) || (it[1] === 'avatar' && it[4] && (u.shAv || []).includes('img:sh/' + it[4])); }
+function wResolve(def, u, cat, mystery) {
+  if (def.kind === 'gz' || def.kind === 'xp') return {kind: def.kind, amt: def.amt, label: def.label || (def.amt + (def.kind === 'gz' ? ' GZ' : ' XP')), mystery};
+  if (def.kind === 'item') {
+    const ok = cat.filter(it => def.rar.includes(it[2]) && it[3] <= def.max && !wOwn(u, it));
+    if (!ok.length) return {kind: 'gz', amt: def.fb, label: def.fb + ' GZ', fallback: true, mystery};
+    const it = ok[Math.floor(wRand() * ok.length)];
+    return {kind: 'item', item: it[0], itype: it[1], file: it[4], name: it[5], label: it[5] || 'عنصر', mystery};
+  }
+  const i = wPick(def.pool);
+  return wResolve(def.pool[i], u, cat, true);
+}
+/* قراءة مستند Firestore بكل الأنواع (مصفوفات وخرايط) */
+function fsVal(v) {
+  if (v.stringValue !== undefined) return v.stringValue;
+  if (v.integerValue !== undefined) return +v.integerValue;
+  if (v.doubleValue !== undefined) return v.doubleValue;
+  if (v.booleanValue !== undefined) return v.booleanValue;
+  if (v.arrayValue) return (v.arrayValue.values || []).map(fsVal);
+  if (v.mapValue) { const o = {}; for (const k in (v.mapValue.fields || {})) o[k] = fsVal(v.mapValue.fields[k]); return o; }
+  return null;
+}
+async function fsGetFull(env, path) {
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/' + path, {headers: {Authorization: 'Bearer ' + await accessToken(env)}});
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('firestore ' + r.status);
+  const f = (await r.json()).fields || {}, o = {};
+  for (const k in f) o[k] = fsVal(f[k]);
+  return o;
+}
+/* تحويلات ذرّية على مستند اللاعب (increment / appendMissingElements) — بتفشل لو المستند مش موجود */
+async function fsTransform(env, path, transforms) {
+  const doc = 'projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/' + path;
+  const r = await fetch('https://firestore.googleapis.com/v1/' + doc.split('/documents/')[0] + '/documents:commit', {
+    method: 'POST', headers: {Authorization: 'Bearer ' + await accessToken(env), 'Content-Type': 'application/json'},
+    body: JSON.stringify({writes: [{transform: {document: doc, fieldTransforms: transforms}, currentDocument: {exists: true}}]}),
+  });
+  if (!r.ok) throw new Error('commit ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 160));
+}
+const wPub = sl => ({id: sl.id, icon: sl.icon, label: sl.label, c: sl.c || ''});
+async function processWheel(env) {
+  const cfg = await wheelCfg(env), now = Date.now();
+  const {results} = await env.DB.prepare('SELECT uid FROM wheel WHERE nt=0 AND last<=?1 LIMIT 40').bind(now - cfg.cd * 86400e3).all();
+  for (const r of (results || [])) {
+    const {results: tk} = await env.DB.prepare('SELECT token FROM tokens WHERE uid=?').bind(r.uid).all();
+    const n = {type: 'wheel', title: '🎡 عجلة الحظ فتحت!', body: 'لفّ دلوقتي واكسب جوايز ونقاط وعملات', url: '/shop?wheel=1'};
+    await Promise.all((tk || []).map(t => sendFcm(env, t.token, n).catch(() => false)));
+    await env.DB.prepare('UPDATE wheel SET nt=1 WHERE uid=?').bind(r.uid).run();
+  }
+}
+
 /* ---------- D1 ---------- */
 let READY = false;
 async function ensureDb(env) {
@@ -118,6 +228,8 @@ async function ensureDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_devices(id TEXT PRIMARY KEY, uid TEXT, label TEXT, ua TEXT, scr TEXT, tz TEXT, lang TEXT, ip TEXT, cc TEXT, city TEXT, asn TEXT, first INTEGER, last INTEGER, n INTEGER DEFAULT 1, trusted INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_log(id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, ev TEXT, dev TEXT, ip TEXT, cc TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS wheel(uid TEXT PRIMARY KEY, last INTEGER, nt INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS wheel_log(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, t INTEGER, kind TEXT, amt INTEGER, item TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS camp(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, url TEXT, cur TEXT, status TEXT, sent INTEGER DEFAULT 0, created INTEGER)'),
   ]);
   /* أعمدة جديدة لجدول الأجهزة (نوع الجهاز والدولة) — لو موجودة قبل كده الأمر بيفشل وبنتجاهله */
@@ -350,6 +462,7 @@ export default {
         await processShop(env, cfg, t);
         try { await processEvents(env, cfg, t); } catch (e) { console.log('events error', e && e.message); }
         try { await processComeback(env, cfg, t); } catch (e) { console.log('comeback error', e && e.message); }
+        try { await processWheel(env); } catch (e) { console.log('wheel cron error', e && e.message); }
         await runCampaign(env);
       }
       catch (e) { console.log('cron error', e && e.message); }
@@ -401,6 +514,47 @@ export default {
         let sent = 0;
         await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
         return json(req, {ok: true, sent});
+      }
+
+      if (url.pathname === '/wheel') {
+        const cfg = await wheelCfg(env), cd = cfg.cd * 86400e3, now = Date.now();
+        if (b.op === 'stats') {
+          if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+          const {results} = await env.DB.prepare('SELECT kind, COUNT(*) n, SUM(amt) s FROM wheel_log WHERE t>?1 GROUP BY kind').bind(now - 7 * 86400e3).all();
+          const tot = await env.DB.prepare('SELECT COUNT(*) n FROM wheel_log').first(), pl = await env.DB.prepare('SELECT COUNT(*) n FROM wheel').first();
+          return json(req, {ok: true, week: results || [], total: tot && tot.n, players: pl && pl.n});
+        }
+        const row = await env.DB.prepare('SELECT last FROM wheel WHERE uid=?1').bind(uid).first();
+        const last = row ? +row.last : 0, next = last ? last + cd : 0;
+        if (b.op !== 'spin') return json(req, {ok: true, now, next, cd: cfg.cd, slices: cfg.slices.map(wPub)});
+        if (next > now) return json(req, {error: 'cooldown', now, next}, 429);
+        const u = await fsGetFull(env, 'users/' + uid);
+        if (!u) return json(req, {error: 'no-profile'}, 404);
+        if ((claims.firebase || {}).sign_in_provider === 'anonymous') return json(req, {error: 'guest'}, 403);
+        /* حجز اللفّة بشكل ذرّي: لو طلبين جم مع بعض واحد بس بينجح */
+        const claim = await env.DB.prepare('INSERT INTO wheel(uid,last,nt) VALUES(?1,?2,0) ON CONFLICT(uid) DO UPDATE SET last=?2, nt=0 WHERE last<=?3').bind(uid, now, now - cd).run();
+        if (!claim.meta.changes) return json(req, {error: 'cooldown', now, next: now + cd}, 429);
+        try {
+          const idx = wPick(cfg.slices), sl = cfg.slices[idx];
+          const cat = (sl.kind === 'item' || sl.kind === 'mystery') ? await wheelCatalog(env) : [];
+          const pr = wResolve(sl, u, cat, false), tf = [];
+          if (pr.kind === 'gz') tf.push({fieldPath: 'gz', increment: {integerValue: String(pr.amt)}});
+          else if (pr.kind === 'xp') tf.push({fieldPath: 'xp', increment: {integerValue: String(pr.amt)}});
+          else {
+            tf.push({fieldPath: 'inv', appendMissingElements: {values: [{stringValue: pr.item}]}});
+            if (pr.itype === 'avatar' && pr.file) tf.push({fieldPath: 'shAv', appendMissingElements: {values: [{stringValue: 'img:sh/' + pr.file}]}});
+          }
+          await fsTransform(env, 'users/' + uid, tf);
+          await env.DB.prepare('INSERT INTO wheel_log(uid,t,kind,amt,item) VALUES(?1,?2,?3,?4,?5)').bind(uid, now, pr.kind, pr.amt || 0, pr.item || '').run();
+          return json(req, {ok: true, idx, slice: wPub(sl), prize: pr, next: now + cd, now,
+            after: {xp: (+u.xp || 0) + (pr.kind === 'xp' ? pr.amt : 0), gz: (+u.gz || 0) + (pr.kind === 'gz' ? pr.amt : 0)}});
+        } catch (e) {
+          /* فشل التطبيق: بنرجّع اللفّة للاعب */
+          console.log('wheel apply', e && e.message);
+          if (last) await env.DB.prepare('UPDATE wheel SET last=?2, nt=1 WHERE uid=?1').bind(uid, last).run();
+          else await env.DB.prepare('DELETE FROM wheel WHERE uid=?1').bind(uid).run();
+          return json(req, {error: 'apply-failed', detail: String(e && e.message || e).slice(0, 200)}, 502);
+        }
       }
 
       if (url.pathname.startsWith('/admin/')) {
