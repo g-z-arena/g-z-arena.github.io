@@ -9,13 +9,8 @@ service cloud.firestore {
     function claimAdmin() {
       return signed() && request.auth.token.get('admin', false) == true;
     }
-    // LEGACY-BEGIN — مؤقت لحد ما الـclaim يتفعّل. بعد ما تتأكد من تبويب «الأمان» (الحالة ✅) احذف السطر ده وسطر isAdmin اللي بيستخدمه
-    function legacyAdmin() {
-      return signed() && request.auth.token.email.lower() == 'opaidamazed@gmail.com';
-    }
-    // LEGACY-END
     function isAdmin() {
-      return claimAdmin() || legacyAdmin(); // LEGACY: بعد الحذف خليها: return claimAdmin();
+      return claimAdmin();
     }
 
     // حدود منع الغش اللي الأدمن بيعدّلها من لوحة الأدمن (config/anticheat.caps) — لو مفيش إعداد بتستخدم الافتراضي
@@ -298,9 +293,6 @@ service cloud.firestore {
     match /adminProbe/{id} {
       allow read: if false;
       allow create, update: if id == 'c' && claimAdmin() && request.resource.data.keys().hasOnly(['t']);
-      // LEGACY-PROBE-BEGIN
-      allow create, update: if id == 'l' && legacyAdmin() && request.resource.data.keys().hasOnly(['t']);
-      // LEGACY-PROBE-END
     }
 
     match /users/{uid} {

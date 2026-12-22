@@ -1354,15 +1354,21 @@ const DEFI=Object.fromEntries([...DEF_SHOP,...RET_SHOP].map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0,LVR={};
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
 const SHTTL=1200000;
-const shSave=()=>{try{localStorage.setItem('gz_shopc',JSON.stringify({s:SHOPC,l:LVR,t:SHT||Date.now()}))}catch{}};
+let SHV=0,SHVF=0;
+const shSave=()=>{try{localStorage.setItem('gz_shopc',JSON.stringify({s:SHOPC,l:LVR,t:SHT||Date.now(),v:SHV,f:SHVF}))}catch{}};
+/* بصمة الكتالوج (من غير sold): الأدمن لما يغيّر حاجة بيحدّث config/shopv، واللاعبين بيقروا المستند ده بس (قراءة واحدة) بدل المتجر كله */
+const shSig=m=>{try{return JSON.stringify(Object.values(m).map(x=>[x.id,x.name,x.price,+x.sale||0,+x.saleUntil||0,x.on===false?0:1,+x.until||0,+x.stock||0,+x.ord||0,x.file||'',x.pack||'',(x.av||[]).join(',')]).sort())}catch{return''}};
 /* تحديث عنصر واحد بس (بعد الشراء/الرفض) بدل إعادة قراءة المتجر كله */
 const shOne=async id=>{try{const d=await getDoc(doc(db,'shop',id));if(d.exists())SHOPC[id]={...d.data(),id};else delete SHOPC[id];shSave()}catch(e){console.error('shOne',e)}};
 const warmShop=force=>{if(force||(SHW&&Date.now()-SHT>SHTTL))SHW=null;
   return SHW||(SHW=(async()=>{let c=null;try{c=JSON.parse(localStorage.getItem('gz_shopc')||'null')}catch{}
-    const use=()=>{SHOPC=c.s||{};LVR=c.l||{};SHT=c.t||Date.now()};
+    const use=()=>{SHOPC=c.s||{};LVR=c.l||{};SHT=c.t||Date.now();SHV=c.v||0;SHVF=c.f||c.t||0};
     if(c&&c.s&&(!NET.on||(!force&&c.t&&Date.now()-c.t<SHTTL))){use();return}
     if(!NET.on){SHT=Date.now();return}
-    try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});SHOPC=m;try{const lr=await getDoc(doc(db,'config','lvrewards'));LVR=lr.exists()&&lr.data().r&&typeof lr.data().r==='object'?lr.data().r:{}}catch{LVR={}}SHT=Date.now();shSave()}catch(e){console.error('shop',e);if(c&&c.s)use();else SHT=Date.now()}})())};
+    let nv=0;try{const vd=await getDoc(doc(db,'config','shopv'));nv=vd.exists()?+vd.data().v||0:0}catch{}
+    /* الكتالوج ما اتغيّرش من آخر قراءة كاملة (ولسه أقل من 6 ساعات): نكتفي بالمستند ده */
+    if(c&&c.s&&!force&&nv===(c.v||0)&&Date.now()-(c.f||0)<216e5){c.t=Date.now();use();SHT=c.t;shSave();return}
+    try{const sn=await getDocs(collection(db,'shop'));const m={};sn.docs.forEach(d=>{m[d.id]={...d.data(),id:d.id}});if(force&&S.admin&&c&&c.s&&shSig(m)!==shSig(c.s)){nv=Date.now();setDoc(doc(db,'config','shopv'),{v:nv}).catch(()=>{})}SHOPC=m;try{const lr=await getDoc(doc(db,'config','lvrewards'));LVR=lr.exists()&&lr.data().r&&typeof lr.data().r==='object'?lr.data().r:{}}catch{LVR={}}SHT=Date.now();SHV=nv;SHVF=Date.now();shSave()}catch(e){console.error('shop',e);if(c&&c.s)use();else SHT=Date.now()}})())};
 const FRX=id=>id?(SHOPC[id]||DEFI[id]||null):null;
 /* أرقام مختصرة: 4580 → 4.58K ، 2000000 → 2M ، 1250000000 → 1.25B (بنقطّع لتحت عشان ما نبالغش في الرقم) */
 const fmtN=n=>{n=Math.floor(+n||0);const a=Math.abs(n);if(a<1000)return String(n);
@@ -1948,8 +1954,8 @@ function prState(){const seg=location.pathname.split('/').filter(Boolean),pg=seg
 async function prBeat(force){if(!S.user||S.guest||S.off||!NET.on||document.hidden||!presOn())return;
   const st=prState(),key=st.g+'|'+st.r+'|'+st.s;if(!force&&key===PR.key&&Date.now()-PR.hb<90000)return;
   PR.key=key;PR.hb=Date.now();try{await setDoc(doc(db,'presence',me()),{t:Date.now(),...st})}catch{}}
-async function prLoad(){if(!S.user||S.guest||!NET.on||Date.now()-PR.t<40000||!FR.fr.size)return;PR.t=Date.now();
-  const ids=[...FR.fr].slice(0,40);
+async function prLoad(){if(!S.user||S.guest||!NET.on||document.hidden||Date.now()-PR.t<120000||!FR.fr.size)return;PR.t=Date.now();
+  const ids=[...FR.fr].slice(0,30);
   await Promise.all(ids.map(async id=>{try{const d=await getDoc(doc(db,'presence',id));PR.m[id]=d.exists()?d.data():null}catch{}}));frDraw()}
 ACT.prtog=async el=>{try{localStorage.setItem(PRK,el.checked?'1':'0')}catch{}
   if(el.checked)prBeat(true);else{try{await deleteDoc(doc(db,'presence',me()))}catch{}}toast(el.checked?'أصحابك هيشوفوا حالتك':'حالتك مخفية عن أصحابك','ok')};
@@ -2567,7 +2573,7 @@ function chatSync(r){
   CHAT.on=want;
   if(!want){if(CHAT.unsub){CHAT.unsub();CHAT.unsub=null}CHAT.msgs=[];CHAT.unread=0;CHAT.ready=false;const e=document.getElementById('chat');if(e)e.remove();return}
   if(!CHAT.unsub){
-    CHAT.unsub=onSnapshot(query(collection(db,'rooms',r.id,'messages'),orderBy('s','desc'),limit(60)),sn=>{
+    CHAT.unsub=onSnapshot(query(collection(db,'rooms',r.id,'messages'),orderBy('s','desc'),limit(40)),sn=>{
       const arr=sn.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).reverse();
       const fresh=CHAT.ready?arr.filter(m=>m.u!==me()&&!CHAT.msgs.some(o=>o.id===m.id)):[];
       CHAT.msgs=arr;CHAT.ready=true;
@@ -4105,7 +4111,7 @@ ACT.diagrun=async()=>{
     await run('إرسال رسالة شات',()=>runTransaction(db,async tx=>{
       const mref=doc(db,'rooms',rid,'meta','chat'),ms=await tx.get(mref),seq=(ms.exists()?ms.data().seq||0:0)+1;
       tx.set(mref,{seq,t:serverTimestamp()});
-      tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:uid,n:S.profile.name,a:S.profile.avatar,x:'diag',t:serverTimestamp(),s:seq})}));
+      tx.set(doc(db,'rooms',rid,'messages',String(seq).padStart(6,'0')),{u:uid,n:S.profile.name,a:S.profile.avatar,f:(S.profile.eq&&S.profile.eq.frame)||'',x:'diag',t:serverTimestamp(),s:seq})}));
     await run('مسح الغرفة التجريبية',async()=>{await chatPurge(rid);await deleteDoc(doc(db,'rooms',rid))});
   }
   /* اختبار المتجر: قراءة المنتجات + معاملة (transaction) بنفس شكل الشراء بس من غير ما تغيّر حاجة */
