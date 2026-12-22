@@ -55,9 +55,9 @@ service cloud.firestore {
         // علامة التوثيق ✔ بيحطها الأدمن بس
         && a.get('verified', false) == b.get('verified', false)
         // الأفاتار الحصري لازم يكون ممنوح للاعب
-        && (!a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []))
+        && (a.get('avatar', '') == b.get('avatar', '') || !a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []))
         // أفاتار المتجر لازم يكون مشترى
-        && (!a.get('avatar', '').matches('img:sh/.*') || a.get('avatar', '') in a.get('shAv', []))
+        && (a.get('avatar', '') == b.get('avatar', '') || !a.get('avatar', '').matches('img:sh/.*') || a.get('avatar', '') in a.get('shAv', []))
         // متجر XP: شراء وارتداء
         && shopOk()
         // إحصائيات البروفايل (للعرض بس): بتتفحص لو اتغيّرت بس
@@ -149,8 +149,10 @@ service cloud.firestore {
       let gb = b.get('gz', 0);
       let ha = a.get('gzSpent', 0);
       let hb = b.get('gzSpent', 0);
-      return sa is number && sa >= sb && sa <= a.get('xp', 0)
-        && ga is number && ga >= gb && ha is number && ha >= hb && ha <= ga
+      // الفحوصات بتتطبّق على التغيير بس: لو حساب قديم فيه spent > xp أو gzSpent > gz (من تعديل أدمن مثلًا) ماينفعش يتقفل عليه كل شيء،
+      // لكن أي زيادة في spent أو gzSpent لازم تفضل جوه الحدود.
+      return sa is number && sa >= sb && (sa == sb || sa <= a.get('xp', 0))
+        && ga is number && ga >= gb && ha is number && ha >= hb && (ha == hb || ha <= ga)
         && (same ? (ha == hb && sa - sb == (ga - gb) * 10) : (sa == sb && ga == gb));
     }
 
@@ -170,7 +172,7 @@ service cloud.firestore {
                  && (ia.size() < ib.size()
                       ? giveOk(ia, ib, aa, ab)
                       : (takeOk(ia, ib, aa, ab) || buyOk(ia, ib, a.get('gzSpent', 0) - b.get('gzSpent', 0), aa, ab)))))
-        && eqOk(a.get('eq', {}), ia);
+        && eqOk(a.get('eq', {}), b.get('eq', {}), ia);
     }
 
     // هدية مستوى: لازم المستوى يكون وصل (Lv = floor(sqrt(xp/60)) + 1 => xp >= 60*(L-1)^2)،
@@ -223,6 +225,7 @@ service cloud.firestore {
       return g is string && g != ''
         && ia.size() + 1 == ib.size() && ib.hasAll(ia) && (g in ib) && !(g in ia)
         && a.get('gzSpent', 0) == b.get('gzSpent', 0)
+        && !(g in a.get('eq', {}).values())
         && existsAfter(giftPath(request.auth.uid + '_' + g))
         && getAfter(giftPath(request.auth.uid + '_' + g)).data.item == g
         && getAfter(giftPath(request.auth.uid + '_' + g)).data.from == request.auth.uid
@@ -249,12 +252,17 @@ service cloud.firestore {
             : aa == ab);
     }
 
-    function eqOk(e, inv) {
-      return e is map && e.keys().hasOnly(['frame', 'title', 'color', 'bg'])
-        && (e.get('frame', '') == '' || (e.get('frame', '').matches('fr_.*') && e.get('frame', '') in inv))
-        && (e.get('title', '') == '' || (e.get('title', '').matches('tt_.*') && e.get('title', '') in inv))
-        && (e.get('color', '') == '' || (e.get('color', '').matches('nc_.*') && e.get('color', '') in inv))
-        && (e.get('bg', '') == '' || (e.get('bg', '').matches('bg_.*') && e.get('bg', '') in inv));
+    // الارتداء: بنفحص المفاتيح اللي اتغيّرت بس (لازم مشتراه ويبدأ ببادئته). لو في حساب قديم لابس عنصر مش في ممتلكاته
+    // (اتسحب منه مثلًا) ماينفعش كل كتابات الحساب تتقفل — لكن أي ارتداء جديد لازم يكون من inv.
+    function eqKeyOk(e, eb, k, pre, inv) {
+      return e.get(k, '') == eb.get(k, '') || e.get(k, '') == '' || (e.get(k, '').matches(pre) && e.get(k, '') in inv);
+    }
+    function eqOk(e, eb, inv) {
+      return e is map && eb is map && e.diff(eb).affectedKeys().hasOnly(['frame', 'title', 'color', 'bg'])
+        && eqKeyOk(e, eb, 'frame', 'fr_.*', inv)
+        && eqKeyOk(e, eb, 'title', 'tt_.*', inv)
+        && eqKeyOk(e, eb, 'color', 'nc_.*', inv)
+        && eqKeyOk(e, eb, 'bg', 'bg_.*', inv);
     }
 
     // games: مفاتيح الألعاب المعروفة بس

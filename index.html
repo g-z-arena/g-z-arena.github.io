@@ -2146,6 +2146,8 @@ function logStat(g,win,xp,ql,qk){try{
   statSet(o)}catch(e){console.error('stat',e)}}
 const fin={};
 let T5=null;
+/* كاش في الذاكرة لقراءات الرئيسية (أفضل لاعبين + الفعاليات): بدل ما كل رجوع للرئيسية يقرا من Firestore */
+const HM={};const hmGet=(k,f,ttl)=>{const c=HM[k];if(c&&Date.now()-c.t<ttl)return Promise.resolve(c.v);return f().then(sn=>{const v={docs:sn.docs.map(d=>{const x=d.data();return {id:d.id,data:()=>x}})};HM[k]={t:Date.now(),v};return v})};
 async function top5(){if(T5&&Date.now()-T5.t<18e4)return T5.l;try{const q=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(6)));T5={t:Date.now(),l:q.docs.filter(d=>d.id!==OWNER_UID).slice(0,5).map(d=>({id:d.id,xp:+d.data().xp||0}))}}catch{return T5?T5.l:[]}return T5.l}
 async function ovTrack(before,gain){try{if(!(gain>0)||!S.user)return;const l=await top5(),after=before+gain;
   for(const t of l){if(t.id===S.user.uid)continue;if(before<=t.xp&&after>t.xp){pushNotify('overtake',t.id);break}}T5=null}catch{}}
@@ -2418,8 +2420,8 @@ function viewHome(){
   <div id="hnews"></div><div id="hmore"></div>`;
   uiFx();homeDeals();homeExtras();renderQuests();loadWk();homeNews();
   roomsLive($('#rooms'));
-  getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(6))).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.filter(d=>d.id!==OWNER_UID).slice(0,5).map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar,u.eq&&u.eq.frame)} ${NM(u.name,u)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
-  getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
+  hmGet('top',()=>getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(6))),180000).then(s=>{const t=$('#top');if(t)t.innerHTML=s.docs.filter(d=>d.id!==OWNER_UID).slice(0,5).map((d,i)=>{const u=d.data();return `<div class="rk ${d.id===S.user.uid?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span><a href="/profile/${d.id}" style="text-decoration:none;color:inherit">${AVH(u.avatar,u.eq&&u.eq.frame)} ${NM(u.name,u)}${VF(u)}</a></span><b>${u.xp} XP</b></div>`}).join('')||'<p class="muted">لسه مفيش لاعبين</p>'}).catch(()=>{});
+  hmGet('ev',()=>getDocs(query(collection(db,'events'),orderBy('date','desc'),limit(10))),300000).then(s=>{const a=s.docs.map(d=>d.data()).filter(e=>e.date>=Date.now()).slice(-2);const t=$('#ev');if(t)t.innerHTML=a.map(e=>`<a class="item" href="/events" style="text-decoration:none"><span style="font-size:24px">${EVI[e.type]||'📅'}</span><div class="g"><b>${esc(e.title)}</b><div class="muted">${fmtD(e.date)}</div></div></a>`).join('')||'<p class="muted">مفيش فعاليات قريبة</p>'}).catch(()=>{});
 }
 
 /* ---------- الغرف ---------- */
