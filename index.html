@@ -1116,6 +1116,60 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}body.zen-off #zenfab{display:none!importan
 .bgp[data-bg=aurora]::before{background:radial-gradient(60% 60% at 25% 30%,var(--b1),transparent),radial-gradient(60% 60% at 80% 75%,var(--b2),transparent)}.bgp[data-bg=stars]::before{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 75%,#fff,transparent),radial-gradient(80% 70% at 50% 0,var(--b2),transparent)}.bgp[data-bg=sunset]::before{background:linear-gradient(180deg,#1a0b3d,var(--b2),var(--b1))}.bgp[data-bg=ocean]::before{background:repeating-linear-gradient(100deg,transparent 0 10px,color-mix(in srgb,var(--b1) 30%,transparent) 10px 20px),linear-gradient(180deg,var(--b2),#020b2a)}.bgp[data-bg=sakura]::before{background:radial-gradient(4px 3px at 20% 25%,var(--b1),transparent),radial-gradient(4px 3px at 65% 50%,var(--b2),transparent),radial-gradient(4px 3px at 40% 80%,var(--b1),transparent),linear-gradient(160deg,#3a0f33,#1a0b2a)}.bgp[data-bg=flames]::before{background:radial-gradient(80% 70% at 50% 120%,var(--b2),var(--b1) 40%,transparent 75%),#12050a}.bgp[data-bg=circuit]::before{background:linear-gradient(color-mix(in srgb,var(--b1) 40%,transparent) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,color-mix(in srgb,var(--b2) 40%,transparent) 1px,transparent 1px) 0 0/10px 10px,#04110f}.bgp[data-bg=storm]::before{background:radial-gradient(50% 50% at 70% 10%,var(--b1),transparent),linear-gradient(180deg,#0b1030,#03050f)}.bgp[data-bg=nebula]::before{background:radial-gradient(50% 50% at 25% 30%,var(--b1),transparent),radial-gradient(55% 55% at 78% 70%,var(--b2),transparent),#0a0618}.bgp[data-bg=snow]::before{background:radial-gradient(2px 2px at 20% 25%,#fff,transparent),radial-gradient(2px 2px at 65% 45%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,var(--b1),transparent),radial-gradient(2px 2px at 85% 75%,#fff,transparent),linear-gradient(180deg,#0c1a3a,#14294f)}.bgp[data-bg=gold]::before{background:linear-gradient(115deg,transparent 35%,#fff6c8aa 50%,transparent 65%),linear-gradient(160deg,#2a1c05,var(--b2) 62%,#1a1003)}.bgp[data-bg=synth]::before{background:radial-gradient(circle at 50% 54%,var(--b1) 0,var(--b2) 24%,transparent 25%),linear-gradient(180deg,#14052e,#3a0a58 55%,#12031f 56%)}.bgp[data-bg=desert]::before{background:radial-gradient(circle at 76% 24%,#fff3b0,transparent 16%),radial-gradient(130% 55% at 15% 112%,#1a0a0099 0 58%,transparent 59%),linear-gradient(180deg,#2b1a3a,var(--b2) 45%,var(--b1))}.bgp[data-bg=forest]::before{background:radial-gradient(2px 2px at 25% 30%,var(--b1),transparent),radial-gradient(2px 2px at 70% 25%,var(--b1),transparent),radial-gradient(2px 2px at 50% 70%,var(--b1),transparent),radial-gradient(70% 50% at 50% 120%,var(--b2),transparent),linear-gradient(180deg,#04140c,#0a2a1a)}.bgp[data-bg=prism]::before{background:radial-gradient(60% 60% at 50% 50%,#0a0f2ab0,transparent),conic-gradient(from 0deg,#ff5ea8,#ffb400,#2ee59d,#2f7bff,var(--b2),#ff5ea8)}.bgp[data-bg=candy]::before{background:radial-gradient(circle,color-mix(in srgb,var(--b1) 45%,transparent) 0 2px,transparent 3px) 0 0/12px 12px,linear-gradient(135deg,color-mix(in srgb,var(--b1) 50%,#1a0b2a),color-mix(in srgb,var(--b2) 50%,#0b1a2a))}.bgp[data-bg=midnight]::before{background:radial-gradient(circle at 80% 25%,var(--b1) 0 6%,transparent 26%),radial-gradient(1.2px 1.2px at 25% 30%,#fff,transparent),linear-gradient(180deg,#02040f,var(--b2) 160%)}.bgp[data-bg=ice]::before{background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 26%,#06142a) 0 30%,transparent 30%),linear-gradient(225deg,color-mix(in srgb,var(--b2) 34%,#06142a) 0 24%,transparent 24%),linear-gradient(180deg,#0a2a4a,#04101f)}
 @media(prefers-reduced-motion:reduce){.pcard[data-bg]::after{animation:none!important}}
 
+/* استوديو البروفايل */
+body.pfs-lock{overflow:hidden}
+.pfs{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% -10%,#241a78 0,#0a0f30 55%,#050816 100%);overscroll-behavior:contain;animation:pfsin .22s ease-out}
+@keyframes pfsin{from{opacity:0;transform:translateY(14px)}}
+.pfs-hd{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:#070a1ccc;backdrop-filter:blur(10px)}
+.pfs-hd b{font:800 18px Changa,Cairo;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfs-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#0e1440;color:#fff;font-size:15px;cursor:pointer}
+.pfs-dirty{flex:none;font-size:12px;font-weight:800;color:#ffd86a;background:#ffb40022;border:1px solid #ffb40055;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pfs-dirty[hidden]{display:none}
+.pfs-main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1100px;margin:0 auto}
+.pfs-prev{flex:none;padding:10px 14px 6px}
+.pfs .pfs-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;text-align:start;padding:12px 16px;margin:0;border-radius:22px;min-width:0;cursor:default}
+.pfs-pa{position:relative;width:84px;height:84px;display:grid;place-items:center;font-size:46px;border-radius:50%;background:#111838;box-shadow:0 0 26px color-mix(in srgb,var(--pc1,#ffb400) 50%,transparent)}
+.pfs-pa .avfr{display:flex;width:100%;height:100%}.pfs-pa .aimg{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pfs-pa i{position:absolute;inset-inline-end:-4px;bottom:-4px;z-index:20;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;border-radius:99px;background:linear-gradient(135deg,var(--pc1,#ffb400),var(--pc2,#ff7a00));color:#070a1c;font:900 13px Changa,Cairo;font-style:normal;border:2px solid #0a0f30}
+.pfs-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pfs .pc-name{margin:0;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.pfs .pc-title{margin:2px 0 6px;align-self:flex-start;max-width:100%;font-size:13px;padding:3px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfs-xp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.pfs-xp .bar{flex:1}
+.pfs-pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.pfs-tabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 14px 8px;scrollbar-width:none}.pfs-tabs::-webkit-scrollbar{display:none}
+.pfs-tabs button{flex:0 0 auto;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#0e1440;color:var(--mut);font:700 14px Cairo;cursor:pointer;white-space:nowrap}
+.pfs-tabs button.on{background:linear-gradient(135deg,#ffb400,#ff7a00);color:#1a1200;border-color:transparent}
+.pfs-body{flex:1;min-height:0;overflow-y:auto;padding:4px 14px calc(96px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.pfs-sec{margin-bottom:18px}.pfs-sec>label,.pfs-ah b{display:block;font:800 15px Changa,Cairo;margin-bottom:6px}
+.pfs-nm{position:relative}.pfs-nm input{width:100%;padding-inline-end:56px}.pfs-nm span{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mut)}
+.pfs-ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pfs-ah b{margin:0}.pfs-ah input{flex:1;min-width:160px}
+.pfs-gr{margin-bottom:14px}.pfs-gr h4{display:flex;align-items:center;gap:6px;margin:0 0 8px;font:800 14px Changa,Cairo;color:#cfd6ff}.pfs-gr h4 small{font-weight:600;color:var(--mut);font-size:12px}
+.pfs-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.pfs-ab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:16px;border:2px solid transparent;background:#0e1440;color:#fff;cursor:pointer;font-family:inherit;content-visibility:auto;contain-intrinsic-size:92px}
+.pfs-ab:hover{border-color:#3a4a9a}.pfs-ab.on{border-color:var(--gold);background:#1a1c4a;box-shadow:0 0 14px #ffb40055}
+.pfs-ab.on::after{content:"✓";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1200;font:900 12px/20px Cairo;text-align:center}
+.pfs-aw{display:grid;place-items:center;width:52px;height:52px;font-size:30px;border-radius:50%;overflow:hidden}.pfs-aw .aimg{width:100%;height:100%;object-fit:cover}.pfs-aw .avfr{display:flex;width:100%;height:100%}
+.pfs-ab small{font-size:10.5px;line-height:1.2;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfs-more{width:100%;margin-top:8px}
+.pfs-ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pfs-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:18px;border:2px solid color-mix(in srgb,var(--rc,#4c5bd6) 40%,var(--line));background:#0a0f2a;color:#fff;font-family:inherit;cursor:pointer;text-align:center;content-visibility:auto;contain-intrinsic-size:150px}
+.pfs-it:hover{transform:translateY(-2px)}.pfs-it.on{border-color:var(--gold);box-shadow:0 0 16px #ffb40055;background:#17194a}
+.pfs-it.on::after{content:"✓";position:absolute;top:5px;inset-inline-start:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a1200;font:900 13px/22px Cairo}
+.pfs-it b{font:700 13px Changa,Cairo;line-height:1.3}.pfs-it small{font-size:11px;color:var(--rc,var(--mut))}
+.pfs-pv{display:grid;place-items:center;min-height:62px;width:100%;font-size:30px}.pfs-it.none .pfs-pv{opacity:.7}
+.pfs-shop{display:block;margin:14px 0 0;text-align:center;text-decoration:none}
+.pfs-ft{position:absolute;inset-inline:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#070a1cee;backdrop-filter:blur(12px)}
+.pfs-ft .btn{flex:1}.pfs-ft .btn:first-child{flex:0 0 52px}.pfs-ft .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.pfs-cta{display:flex;align-items:center;gap:12px}.pfs-cta .g{flex:1;min-width:0}.pfs-cta .g b{display:block}
+@media(min-width:900px){
+  .pfs-main{flex-direction:row;gap:22px;padding:18px 18px 0;align-items:flex-start}
+  .pfs-prev{flex:0 0 360px;position:sticky;top:0;padding:0}
+  .pfs .pfs-card{grid-template-columns:1fr;justify-items:center;text-align:center;gap:10px;padding:22px 18px}
+  .pfs-pa{width:130px;height:130px;font-size:70px}.pfs-tx{align-items:center;width:100%}.pfs .pc-name{font-size:28px;text-align:center}.pfs .pc-title{align-self:center}.pfs-xp{width:100%}
+  .pfs-pane{height:100%;min-width:0}.pfs-body{padding-inline:2px}
+  .pfs-ft{max-width:1100px;margin:0 auto;border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.pfs{animation:none}.pfs-it:hover{transform:none}}
 #rxb{position:fixed;z-index:40;inset-inline-start:12px;bottom:calc(140px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}.rxo{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:#0e1440;font-size:22px;cursor:pointer;box-shadow:0 6px 18px #0008;transition:transform .15s}.rxo.on{border-color:var(--gold);transform:scale(1.08)}.rxt{display:flex;gap:2px;padding:6px 8px;border-radius:26px;background:#0b1030f2;border:1px solid var(--line);box-shadow:0 10px 30px #000a;max-width:calc(100vw - 90px);overflow-x:auto;scrollbar-width:none;animation:rxin .18s ease-out}.rxt::-webkit-scrollbar{display:none}.rxt button{flex:0 0 auto;width:38px;height:38px;border:0;background:none;font-size:23px;cursor:pointer;border-radius:50%;transition:transform .12s}.rxt button:active{transform:scale(1.35)}
 #rxl{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.rxf{position:absolute;bottom:90px;left:var(--x);display:flex;flex-direction:column;align-items:center;animation:rxup 2.4s ease-out forwards}.rxf b{font-size:38px;line-height:1;filter:drop-shadow(0 4px 8px #0008)}.rxf small{font-size:11px;background:#000a;color:#fff;border-radius:8px;padding:1px 6px;margin-top:2px}
 @keyframes rxup{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1;transform:translate(0,-30px) scale(1.2)}100%{transform:translate(var(--dx),-58vh) scale(1);opacity:0}}@keyframes rxin{from{opacity:0;transform:translateX(-10px)}}
@@ -2932,7 +2986,7 @@ async function viewProfile(uid){
     <div class="pc-xp"><div class="pc-xpt"><span>Lv ${l}</span><span>باقي ${fmtN(Math.max(0,pcN-(p.xp||0)))} XP</span><span>Lv ${l+1}</span></div><div class="bar"><i style="width:${Math.round(pcP*100)}%"></i></div></div>${mine?`<div class="pc-bal">💰 رصيدك: <b>${gzT(gzBal(p))}</b> • <b>${fmtN(bal(p))}</b> XP • <a href="/shop">🛍️ المتجر</a></div>`:''}
     <div class="pc-stats"><div><em>🎮</em><b>${p.played||0}</b>ألعاب</div><div><em>🏆</em><b>${p.wins||0}</b>انتصارات</div><div><em>⭐</em><b title="${bal(p)}">${fmtN(bal(p))}</b>XP الحالي</div><div><em>🪙</em><b title="${gzBal(p)}">${fmtN(gzBal(p))}</b>عملات GZ</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}${pcSince?`<div class="pc-since">عضو من ${pcSince}</div>`:''}
-    <div class="row pc-btns"><button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button>${mine&&S.admin?'<a class="btn ghost" href="/admin" style="text-decoration:none;border-color:#4c5bd6">⚙️ لوحة الأدمن</a>':''}</div></div>
+    <div class="row pc-btns">${mine?'<button class="btn" data-a="pstudio">✏️ تعديل</button>':''}<button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button>${mine&&S.admin?'<a class="btn ghost" href="/admin" style="text-decoration:none;border-color:#4c5bd6">⚙️ لوحة الأدمن</a>':''}</div></div>
   ${mine?unCardHTML(p)+'<div class="card" id="frc"></div>':'<div class="card center" id="frb"></div>'}
   ${clWrap('ti','🏷️ الألقاب',`<span class="chip">${TITLES.filter(t=>t.ok(p)).length}/${TITLES.length}</span>`,`<div>${TITLES.map(t=>{const on=t.ok(p);return `<span class="badge ${on?'':'lock'}" title="${t.d}">${t.n}${on?'':' — '+t.d}</span>`}).join('')}</div>`)}
   <div class="card"><b>🎮 أفضل 3 ألعاب</b>${st.top.map(([k,v],i)=>`<div class="item"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><span style="font-size:26px">${GI[k]}</span><div class="g"><b>${GN[k]}</b><div class="muted">${v.p} مرة لعب • ${WING.has(k)?(v.w||0)+' فوز':bestTxt(k,p)}</div></div></div>`).join('')||'<p class="muted">العب كام لعبة وهتظهر هنا ألعابك المفضلة</p>'}</div>
@@ -2940,16 +2994,97 @@ async function viewProfile(uid){
   ${clWrap('rc','🕘 آخر المباريات',`<span class="dots">${rec.slice(0,6).map(x=>`<i class="${x.r==='w'?'ok':x.r==='l'?'bad':''}"></i>`).join('')}</span><span class="chip">${rec.length}</span>`,`${rec.map(x=>{const r=x.r==='w'?['فوز','ok']:x.r==='l'?['خسارة','bad']:['فردي',''];return `<div class="item"><span style="font-size:24px">${GI[x.g]}</span><div class="g"><b>${GN[x.g]}</b><div class="muted">${x.sc?esc(x.sc)+' • ':''}+${+x.xp||0} XP • ${ago(+x.t||0)}</div></div><span class="rs ${r[1]}">${r[0]}</span></div>`}).join('')||'<p class="muted">مفيش مباريات متسجّلة لسه — العب وهتظهر هنا</p>'}`)}
   <div id="moc">${moCard(p)}</div>
   ${clWrap('ac','🎖️ الإنجازات',`<span class="chip">${have.size}/${BADGES.length}</span>`,`<div>${(p.inv||[]).map(i=>SHOPC[i]).filter(x=>x&&x.type==='pack'&&x.fam).map(x=>`<span class="badge pkb" title="حزمة مشهورة">${esc(x.icon||'⭐')} ${esc(x.perk||x.name)}</span>`).join('')}${BADGES.map(b=>`<span class="badge ${have.has(b.id)?'':'lock'}" title="${b.d}">${b.n}${have.has(b.id)?'':' — '+b.d}</span>`).join('')}</div>`)}
-  ${mine?clWrap('ed','✏️ تعديل البروفايل',`<span class="fav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span>`,`<div class="av">${AV.map(a=>`<button data-a="pickav" data-v="${a}" class="${a===p.avatar?'on':''}">${a}</button>`).join('')}</div>
-  <div class="avt">🖼️ أفاتارات أساسية</div><div class="avi">${AVIMG.map(([f,n])=>`<button data-a="pickav" data-v="img:${f}" class="${'img:'+f===p.avatar?'on':''}" title="${n}"><img class="${avCls(AVDIR+f)}" src="${AVDIR}${f}" alt="${n}" decoding="async"><span>${n}</span></button>`).join('')}</div>${(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).length?`<div class="avt">⭐ أفاتارات حصرية ليك</div><div class="avi">${p.exAv.filter(v=>avFile(v)&&String(v).startsWith('img:ex/')).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>حصري</span></button>`).join('')}</div>`:''}${shAvList(p).length?`<div class="avt">🛍️ أفاتارات من المتجر</div><div class="avi">${shAvList(p).map(v=>`<button data-a="pickav" data-v="${esc(v)}" class="${v===p.avatar?'on':''}"><img class="${avCls(AVDIR+avFile(v))}" src="${AVDIR}${avFile(v)}" alt="" decoding="async"><span>${esc(avNm(v))}</span></button>`).join('')}</div>`:''}<input id="pn" value="${esc(p.name)}" maxlength="16"><button class="btn" style="margin-top:6px" data-a="saveprof">حفظ</button>`)+`
+  ${mine?`<div class="card pfs-cta"><span class="fav">${AVH(p.avatar,p.eq&&p.eq.frame)}</span><div class="g"><b>✏️ استوديو البروفايل</b><div class="muted">الاسم والأفاتار والإطار واللقب والخلفية — بمعاينة حية وحفظ مرة واحدة</div></div><button class="btn gold" data-a="pstudio">افتح</button></div>`+`
   <button class="btn ghost" data-a="accsw" style="width:100%;margin-bottom:8px">🔄 تبديل الحساب</button><button class="btn ghost" data-a="logout" style="width:100%">تسجيل خروج</button>`:`<a class="btn ghost" href="/leaderboard" style="width:100%;text-align:center">← رجوع للمتصدرين</a>`}`;
-  frDraw();if(mine&&NET.on)loadFrUsers(true).then(frDraw);
+  frDraw();if(mine&&NET.on)loadFrUsers(true).then(frDraw);if(mine&&/[?&]edit=1/.test(location.search))ACT.pstudio();
   drawCard(p).then(b=>{if(CARD.id===id)CARD.blob=b}).catch(()=>{});
 }
 ACT.pickav=el=>{pickedAv=el.dataset.v;document.querySelectorAll('.av button,.avi button').forEach(b=>b.classList.toggle('on',b.dataset.v===pickedAv));$('#bigav').innerHTML=AVH(pickedAv,CARD.p&&CARD.p.eq&&CARD.p.eq.frame)};
 ACT.saveprof=async()=>{const n=$('#pn').value.trim();if(n.length<2)return toast('الاسم قصير','bad');const pt={name:n,avatar:pickedAv};
   if(!NET.on||S.off){const q=offQ().filter(x=>!(x.t==='p'&&x.u===me()));q.push({t:'p',u:me(),a:{...offPend(me()),...pt}});offQSet(q);Object.assign(S.profile,pt);try{localStorage.setItem('gz_pf',JSON.stringify({uid:me(),p:S.profile}))}catch{}toast('📴 اتحفظ على جهازك وهيظهر للعامة لما النت يرجع','ok');viewProfile();return}
   await updateDoc(doc(db,'users',me()),pt);Object.assign(S.profile,pt);toast('اتحفظ ✅','ok');viewProfile()};
+
+/* ===== استوديو البروفايل (PST-BEGIN): شاشة كاملة بمعاينة حية + تبويبات + حفظ كل التغييرات بكتابة واحدة ===== */
+const PSTT=[['id','👤','الهوية'],['frame','🖼️','الإطار'],['color','🎨','لون الاسم'],['title','🏷️','اللقب'],['bg','🌄','الخلفية']];
+const PSTN={frame:'بدون إطار',color:'لون عادي',title:'لقب تلقائي',bg:'خلفية افتراضية'};
+const PSTK=['frame','title','color','bg'];
+const pcTone=l=>l>=50?['#ff4d9a','#ffb400']:l>=30?['#c18bff','#4f6cff']:l>=15?['#2f7bff','#00e5ff']:l>=5?['#00e5ff','#2ee59d']:['#c8d0e0','#8d97b0'];
+const pstNorm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
+let PST=null,PSTQT=0;
+const pstDraft=p=>({name:p.name||'',avatar:p.avatar||'😎',eq:Object.fromEntries(PSTK.map(k=>[k,(p.eq&&p.eq[k])||'']))});
+function pstDiff(){if(!PST)return {};const {o,d}=PST,c={},nm=d.name.trim();
+  if(nm!==o.name)c.name=nm;if(d.avatar!==o.avatar)c.avatar=d.avatar;
+  PSTK.forEach(k=>{if((d.eq[k]||'')!==(o.eq[k]||''))c['eq.'+k]=d.eq[k]||''});return c}
+const pstPd=()=>({...PST.p,name:PST.d.name.trim()||'اسمك',avatar:PST.d.avatar,eq:PST.d.eq});
+function pstPrev(){const p=PST.p,pd=pstPd(),l=lvl(p.xp),t=pcTone(l),b=bgIt(pd),B=lvlBase(l),N=lvlBase(l+1),pr=Math.max(0,Math.min(1,((p.xp||0)-B)/Math.max(1,N-B)));
+  const st=b?bgAttr(pd).replace('style="','style="--pc1:'+cssC(b.c1)+';--pc2:'+cssC(b.c2||b.c1)+';'):`style="--pc1:${t[0]};--pc2:${t[1]}"`;
+  return `<div class="pcard pfs-card" ${st}><div class="pc-glow"></div><div class="pfs-pa">${AVH(pd.avatar,pd.eq.frame)}<i>${l}</i></div>
+  <div class="pfs-tx"><h2 class="pc-name">${NM(pd.name,pd)}</h2><div class="pc-title" style="${titleSty(pd)}">${esc(titleOf(pd))}</div><div class="pfs-xp"><span>Lv ${l}</span><div class="bar"><i style="width:${Math.round(pr*100)}%"></i></div></div></div></div>`}
+function pstAvGroups(p){const g=[];
+  g.push({id:'emo',t:'😎 إيموجي',l:AV.map(a=>({v:a,n:a}))});
+  g.push({id:'base',t:'🖼️ أساسية',l:AVIMG.map(([f,n])=>({v:'img:'+f,n}))});
+  const ex=(p.exAv||[]).filter(v=>avFile(v)&&String(v).startsWith('img:ex/'));if(ex.length)g.push({id:'ex',t:'⭐ حصرية ليك',l:ex.map(v=>({v,n:'حصري'}))});
+  const left=new Set(shAvList(p));
+  Object.values(SHOPC).filter(x=>x.type==='pack').sort((a,b)=>(+a.ord||0)-(+b.ord||0)).forEach(x=>{const l=packAv(x).filter(v=>left.has(v));if(l.length){l.forEach(v=>left.delete(v));g.push({id:'pk_'+x.id,t:(x.icon||'📦')+' '+x.name,tot:packAv(x).length,l:l.map(v=>({v,n:avNm(v)||'أفاتار'}))})}});
+  if(left.size)g.push({id:'sh',t:'🛍️ من المتجر',l:[...left].map(v=>({v,n:avNm(v)||'أفاتار'}))});
+  return g}
+const pstAb=(it,on)=>`<button class="pfs-ab${on?' on':''}" data-a="pstav" data-v="${esc(it.v)}" aria-pressed="${on}" title="${esc(it.n)}"><span class="pfs-aw">${AVH(it.v)}</span>${avFile(it.v)?`<small>${esc(it.n)}</small>`:''}</button>`;
+function pstAvHTML(){const {p,d,q,n}=PST,qq=pstNorm(q),gs=pstAvGroups(p);
+  if(qq){const hit=[];gs.forEach(g=>g.l.forEach(it=>{if(pstNorm(it.n).includes(qq)||pstNorm(g.t).includes(qq))hit.push(it)}));
+    return hit.length?`<div class="pfs-ag">${hit.slice(0,60).map(it=>pstAb(it,it.v===d.avatar)).join('')}</div>${hit.length>60?`<p class="muted center">+${hit.length-60} كمان — دوّر بكلمة أدق</p>`:''}`:'<p class="muted center" style="padding:18px">مفيش أفاتار بالاسم ده</p>'}
+  return gs.map(g=>{const lim=n[g.id]||24;return `<section class="pfs-gr"><h4>${g.t} <small>${g.l.length}${g.tot?'/'+g.tot:''}</small></h4><div class="pfs-ag">${g.l.slice(0,lim).map(it=>pstAb(it,it.v===d.avatar)).join('')}</div>${g.l.length>lim?`<button class="btn sm ghost pfs-more" data-a="pstmore" data-v="${g.id}">عرض ${g.l.length-lim} كمان</button>`:''}</section>`}).join('')}
+function pstItem(x,pd,on){const rc=RAR[x.rarity]||RAR.common;
+  return `<button class="pfs-it${on?' on':''}" style="--rc:${rc[1]}" data-a="pstpick" data-t="${x.type}" data-v="${esc(x.id)}" aria-pressed="${on}"><span class="pfs-pv">${shPrev(x,pd)}</span><b>${esc(x.name)}</b><small>${rc[0]}</small></button>`}
+function pstItems(t){const {p,d}=PST,pd=pstPd(),own=bagData(p)[t]||[],cur=d.eq[t]||'';
+  const more=Object.values(SHOPC).filter(x=>x.type===t&&shAvail(x)&&!(p.inv||[]).includes(x.id)).length;
+  return `<div class="pfs-ig"><button class="pfs-it none${cur===''?' on':''}" data-a="pstpick" data-t="${t}" data-v="" aria-pressed="${cur===''}"><span class="pfs-pv">🚫</span><b>${PSTN[t]}</b></button>${own.map(x=>pstItem(x,pd,x.id===cur)).join('')}</div>
+  ${own.length?'':'<p class="muted center" style="padding:14px 6px">لسه ماعندكش عناصر من النوع ده</p>'}${more?`<a class="btn gold pfs-shop" href="/shop" data-a="pstquit">🛍️ ${more} عنصر تاني في المتجر</a>`:''}`}
+function pstBody(){const {tab,d}=PST;
+  if(tab!=='id')return pstItems(tab);
+  return `<div class="pfs-sec"><label for="pstn">اسمك في الأرينا</label><div class="pfs-nm"><input id="pstn" value="${esc(d.name)}" maxlength="16" autocomplete="off" data-a-input="pstname"><span id="pstc">${d.name.length}/16</span></div><small class="muted">من 2 لـ16 حرف</small></div>
+  <div class="pfs-sec"><div class="pfs-ah"><b>الأفاتار</b><input id="pstq" type="search" placeholder="🔎 دوّر باسم الأفاتار" value="${esc(PST.q)}" data-a-input="pstq"></div><div id="pstav">${pstAvHTML()}</div></div>`}
+function pstShell(){return `<div class="pfs-hd"><button class="pfs-x" data-a="pstclose" aria-label="إغلاق">✕</button><b>✏️ استوديو البروفايل</b><span class="pfs-dirty" id="pstd" hidden>● تغييرات غير محفوظة</span></div>
+  <div class="pfs-main"><div class="pfs-prev" id="pstp">${pstPrev()}</div><div class="pfs-pane"><div class="pfs-tabs" role="tablist">${PSTT.map(([k,i,n])=>`<button role="tab" aria-selected="${PST.tab===k}" class="${PST.tab===k?'on':''}" data-a="psttab" data-v="${k}">${i} ${n}</button>`).join('')}</div><div class="pfs-body" id="pstb">${pstBody()}</div></div></div>
+  <div class="pfs-ft"><button class="btn ghost" data-a="pstrand" title="مزج عشوائي من اللي بتملكه">🎲</button><button class="btn ghost" data-a="pstreset" id="pstrs" disabled>↩️ رجّع</button><button class="btn gold" data-a="pstsave" id="pstsv" disabled>💾 احفظ</button></div>`}
+function pstFt(){const n=Object.keys(pstDiff()).length,d=document.getElementById('pstd'),s=document.getElementById('pstsv'),r=document.getElementById('pstrs');
+  if(d)d.hidden=!n;if(s){s.disabled=!n||PST.busy;s.textContent=n?'💾 احفظ ('+n+')':'💾 احفظ'}if(r)r.disabled=!n}
+function pstSync(){if(!PST)return;const pv=document.getElementById('pstp');if(pv)pv.innerHTML=pstPrev();
+  document.querySelectorAll('#pfs [data-a=pstav]').forEach(b=>{const on=b.dataset.v===PST.d.avatar;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#pfs [data-a=pstpick]').forEach(b=>{const on=(PST.d.eq[b.dataset.t]||'')===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});pstFt()}
+function pstEnd(){const e=document.getElementById('pfs');if(e)e.remove();document.body.classList.remove('pfs-lock');document.removeEventListener('keydown',pstKey);PST=null}
+function pstKey(e){if(e.key==='Escape'&&PST&&!document.querySelector('#modal .modal'))ACT.pstclose()}
+ACT.pstudio=async()=>{if(!S.profile||S.guest||PST)return;await warmShop();const p=S.profile;
+  PST={p,o:pstDraft(p),d:pstDraft(p),tab:'id',q:'',n:{},busy:false};
+  const e=document.createElement('div');e.id='pfs';e.className='pfs';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','استوديو البروفايل');e.innerHTML=pstShell();
+  document.body.appendChild(e);document.body.classList.add('pfs-lock');document.addEventListener('keydown',pstKey);pstFt()};
+ACT.pstclose=async()=>{if(!PST)return;if(Object.keys(pstDiff()).length&&!await gzConfirm('فيه تغييرات ماتحفظتش — تخرج وتلغيها؟',{icon:'✏️',danger:true,ok:'اخرج'}))return;pstEnd()};
+ACT.pstquit=()=>pstEnd();
+ACT.psttab=el=>{if(!PST||PST.tab===el.dataset.v)return;PST.tab=el.dataset.v;
+  document.querySelectorAll('#pfs .pfs-tabs button').forEach(b=>{const on=b.dataset.v===PST.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});try{el.scrollIntoView({inline:'center',block:'nearest'})}catch{}
+  const b=document.getElementById('pstb');if(b){b.innerHTML=pstBody();b.scrollTop=0}};
+ACT.pstav=el=>{if(!PST)return;PST.d.avatar=el.dataset.v;pstSync()};
+ACT.pstpick=el=>{if(!PST)return;const t=el.dataset.t,v=el.dataset.v;PST.d.eq[t]=(PST.d.eq[t]===v)?'':v;pstSync()};
+ACT.pstmore=el=>{if(!PST)return;const g=el.dataset.v;PST.n[g]=(PST.n[g]||24)+36;const a=document.getElementById('pstav'),y=document.getElementById('pstb').scrollTop;if(a){a.innerHTML=pstAvHTML();document.getElementById('pstb').scrollTop=y}};
+ACT.pstreset=()=>{if(!PST)return;PST.d=pstDraft(PST.o);PST.q='';const b=document.getElementById('pstb');if(b)b.innerHTML=pstBody();pstSync()};
+ACT.pstrand=()=>{if(!PST)return;const p=PST.p,o=bagData(p),pick=a=>a[Math.floor(Math.random()*a.length)];
+  PSTK.forEach(k=>{const l=o[k]||[];PST.d.eq[k]=l.length&&Math.random()<.85?pick(l).id:''});
+  const av=pstAvGroups(p).flatMap(g=>g.id==='emo'?[]:g.l);if(av.length)PST.d.avatar=pick(av).v;
+  const b=document.getElementById('pstb');if(b)b.innerHTML=pstBody();pstSync()};
+document.addEventListener('input',e=>{const t=e.target;if(!PST||!t||!t.dataset)return;
+  if(t.dataset.aInput==='pstname'){PST.d.name=t.value;const c=document.getElementById('pstc');if(c)c.textContent=t.value.length+'/16';pstSync()}
+  else if(t.dataset.aInput==='pstq'){clearTimeout(PSTQT);PSTQT=setTimeout(()=>{if(!PST)return;PST.q=t.value;const a=document.getElementById('pstav');if(a)a.innerHTML=pstAvHTML()},140)}});
+ACT.pstsave=async()=>{if(!PST||PST.busy)return;const c=pstDiff();if(!Object.keys(c).length)return;
+  if('name' in c&&(c.name.length<2||c.name.length>16))return toast('الاسم لازم يكون من 2 لـ16 حرف','bad');
+  const off=!NET.on||S.off;if(off&&Object.keys(c).some(k=>k.startsWith('eq.')))return toast('لبس الإطار واللقب واللون والخلفية محتاج إنترنت','bad');
+  PST.busy=true;const sv=document.getElementById('pstsv');if(sv){sv.disabled=true;sv.textContent='⏳ بيحفظ…'}
+  try{
+    if(off){const pt={};if(c.name)pt.name=c.name;if(c.avatar)pt.avatar=c.avatar;const q=offQ().filter(x=>!(x.t==='p'&&x.u===me()));q.push({t:'p',u:me(),a:{...offPend(me()),...pt}});offQSet(q);Object.assign(S.profile,pt);try{localStorage.setItem('gz_pf',JSON.stringify({uid:me(),p:S.profile}))}catch{}toast('📴 اتحفظ على جهازك وهيظهر للعامة لما النت يرجع','ok')}
+    else{await updateDoc(doc(db,'users',me()),c);
+      if('name' in c)S.profile.name=c.name;if('avatar' in c)S.profile.avatar=c.avatar;
+      const eq={...(S.profile.eq||{})};Object.keys(c).forEach(k=>{if(k.startsWith('eq.'))eq[k.slice(3)]=c[k]});S.profile.eq=eq;toast('اتحفظ ✅','ok')}
+    pickedAv=S.profile.avatar;avBoot();updateHeader();pstEnd();viewProfile()}
+  catch(e){console.error('pstsave',e);if(PST){PST.busy=false;pstFt()}if(e&&e.code==='permission-denied')await permWhy('حفظ البروفايل');else toast('معرفتش أحفظ — جرّب تاني','bad')}};
+/* ===== PST-END ===== */
 
 /* ---------- متجر XP ---------- */
 let SHF='all',SHBUSY=false,SHE=null;
