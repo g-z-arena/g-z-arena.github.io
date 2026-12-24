@@ -51,10 +51,12 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .lbh small{display:block;font:700 10.5px Cairo;opacity:.75;margin-top:1px}
 .fnb{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:5;background:#c0102aee;color:#fff;font:800 13px Cairo;padding:6px 12px;border-radius:12px;border:2px solid #fff6;pointer-events:none;white-space:nowrap;animation:fnb .25s}
 @keyframes fnb{from{transform:translate(-50%,-8px) scale(.8);opacity:0}}
-.emt{position:absolute;right:8px;bottom:100px;z-index:6;display:grid;grid-template-columns:repeat(3,52px);gap:6px;direction:rtl}
+.emt{position:absolute;right:8px;bottom:126px;z-index:6;display:flex;gap:4px;padding:4px;border-radius:14px;background:#141a44ee;border:2px solid #fff4;box-shadow:0 3px 0 #0007;direction:ltr}
 .emt[hidden],.fnb[hidden]{display:none}
-.emt button{font:22px/1.1 sans-serif;padding:5px 0 3px;border-radius:12px;border:2px solid #fff5;background:#243070f2;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #0007}
-.emt button small{display:block;font:700 10px Cairo;opacity:.85}
+.emt button{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;border:0;background:#243070;color:#fff;cursor:pointer;touch-action:manipulation}
+.emt button:active{background:#3a4ba8;transform:scale(.92)}
+.emt .ms{margin:0;font-size:21px;line-height:1}
+.im .ab .ms{margin-inline:0 4px;font-size:18px;vertical-align:-.25em}
 .im .ab.g{background:#1f7a4a}
 .im .lbb{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.im .lbs[hidden]{display:none}
 .im.fs{position:fixed;inset:0;height:100vh;height:100dvh;width:100vw;z-index:30;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#05030c;display:flex;flex-direction:column;overflow:auto;box-sizing:border-box}
@@ -728,6 +730,7 @@ const LX={mansion:{seats:[{x:328,y:379,b:382,d:1},{x:352,y:426,b:427,d:1,f:1},{x
  alley:{seats:[{x:341,y:127,b:132,d:1},{x:429,y:127,b:132,d:-1},{x:385,y:151,b:156,d:1},{x:298,y:159,b:162,d:1},{x:318,y:159,b:162,d:1},{x:444,y:159,b:162,d:-1},{x:464,y:159,b:162,d:-1}]},
  bunker:{seats:[{x:341,y:127,b:132,d:1},{x:429,y:127,b:132,d:-1},{x:385,y:151,b:156,d:1}]},
  ship:{seats:[{x:398,y:99,b:102,d:1},{x:418,y:99,b:102,d:1},{x:480,y:99,b:102,d:-1},{x:500,y:99,b:102,d:-1},{x:438,y:129,b:132,d:1},{x:458,y:129,b:132,d:-1}]}};
+const EMI={dance:'music_note',wave:'waving_hand',cheer:'celebration',spin:'sync',sleep:'bedtime',love:'favorite'};
 const lx=()=>LX[CURMAP]||LX.mansion,lbtn=()=>lx().btn||D.btn;
 let IXP=0,IXBY='',IXBT=0,IXLAST=0,IXRL={},IXCUR='',IXFB=false;
 function lobNear(){if(!ME)return null;if(ME.seat)return{k:'stand'};let best=null,bd=999;
@@ -768,7 +771,7 @@ function lobDrawX(ents,g,S,Z,now){const b=lbtn(),pr=IXP&&now-IXP<1400?1-(now-IXP
   lx().seats.forEach(st=>{if(!st.f)return;ents.push({y:st.b-1,f(){const[a,c]=S(st.x,st.y);g.fillStyle='#0007';g.beginPath();g.ellipse(a,c+1*Z,8*Z,2.6*Z,0,0,7);g.fill();g.fillStyle='#7a3a8c';g.beginPath();g.ellipse(a,c-2*Z,7.5*Z,4.2*Z,0,0,7);g.fill();g.fillStyle='#a45ab8';g.beginPath();g.ellipse(a,c-3.4*Z,6*Z,2.8*Z,0,0,7);g.fill()}})})}
 const lobbyFull=r=>{const g=G.imp,host=r.host===me(),n=r.playerIds.filter(u=>r.players[u]).length,ready=n>=g.min;
   return `<div class="im lb"><div class="lbt"><div class="lbc"><span class="muted">كود الغرفة</span><b>${r.code}</b><button class="btn sm ghost" data-a="copycode" title="انسخ الكود"><span class="ms">content_copy</span></button><button class="btn sm ghost" data-a="copylink" title="انسخ الرابط"><span class="ms">link</span></button></div><div class="lbn${ready?' ok':''}">👥 ${n}/${g.max}${ready?' • جاهزين':' • محتاجين '+g.min+' على الأقل'}</div></div>
-  <div class="vw lvw"><canvas id="imlcv"></canvas><div class="lbh">${host?'إنت الهوست — ابدأ لما الكل يجهز':'مستني الهوست يبدأ الجولة…'}<small>🪑 اقعد على الكراسي • 😄 جرّب الحركات • 🔴 دوس الزر للهزار</small></div><div class="fnb" id="imfun" hidden></div><div class="emt" id="imemt" hidden>${EMK.map((k,i)=>`<button data-a="imem" data-k="${k}" title="${EMD[k][1]} (${i+1})">${EMD[k][0]}<small>${EMD[k][1]}</small></button>`).join('')}</div><div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><button class="ab g" id="imlact" data-a="imlact" hidden></button><button class="ab" id="imemo" data-a="imemo">😄 حركة</button></div></div></div>
+  <div class="vw lvw"><canvas id="imlcv"></canvas><div class="lbh">${host?'إنت الهوست — ابدأ لما الكل يجهز':'مستني الهوست يبدأ الجولة…'}<small>🪑 اقعد على الكراسي • 😄 جرّب الحركات • 🔴 دوس الزر للهزار</small></div><div class="fnb" id="imfun" hidden></div><div class="emt" id="imemt" hidden>${EMK.map((k,i)=>`<button data-a="imem" data-k="${k}" title="${EMD[k][1]} (${i+1})" aria-label="${EMD[k][1]}"><span class="ms">${EMI[k]}</span></button>`).join('')}</div><div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><button class="ab g" id="imlact" data-a="imlact" hidden></button><button class="ab" id="imemo" data-a="imemo" aria-label="حركات"><span class="ms">mood</span> حركة</button></div></div></div>
   <div class="lbb">${host?`<button class="btn gold lg${ready?' rl-start':''}" data-a="start" ${ready?'':'disabled'}>▶ ابدأ اللعب</button><button class="btn ghost" data-a="imsetp">⚙ غرفة التحكم</button>`:`<p class="rl-wait">⏳ مستني الهوست يبدأ<span class="rl-dots"><i></i><i></i><i></i></span></p><button class="btn ghost" data-a="imsetp">⚙ غرفة التحكم</button>`}</div>
   <div class="lbs"${SETOPEN?'':' hidden'}>${lobbyOpts(r)}</div></div>`};
 const lobbyOptsOld=r=>'<div class="rs-panel"><div class="rs-hd"><span>⚙️ إعدادات الغرفة</span><small>'+(r.host===me()?'اضغط على أي اختيار لتغييره':'🔒 الهوست بس هو اللي بيغيّر')+'</small></div><div class="rs-grid">'+['immap','imtk','imic','imkc','imsp','imvi'].map(k=>optR(r,k)).join('')+optRow(r,'imchat','💬 الشات وقت الاجتماع',[['on','مفتوح'],['off','مقفول']])+optRow(r,'chat','💬 شات الغرفة',[['on','مفعّل'],['off','مقفول']])+'</div></div>'+
