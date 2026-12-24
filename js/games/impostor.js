@@ -40,8 +40,8 @@ const mapOf=r=>{const st=r&&r.state;if(st&&st.map&&r.status!=='lobby')return st.
 /* ---------- CSS ---------- */
 if(!document.getElementById('imcss')){const s=document.createElement('style');s.id='imcss';s.textContent=`
 .im{position:relative;max-width:780px;margin:0 auto;user-select:none;-webkit-user-select:none}
-.im .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap}
-.im .prog{flex:1;min-width:140px;height:12px;border-radius:8px;background:#1b2260;overflow:hidden;border:1px solid #3a46a8}.im .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ee59d,#7dffcf);transition:width .5s}
+.im .ibr{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;min-height:46px;padding:4px 2px}
+.im .prog{flex:1;min-width:70px;height:12px;border-radius:8px;background:#1b2260;overflow:hidden;border:1px solid #3a46a8}.im .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ee59d,#7dffcf);transition:width .5s}
 .im .role{font:800 14px Changa;padding:3px 12px;border-radius:20px;background:#1b2260}.im .role.imp{background:#7a1228;color:#ffd0d8;box-shadow:0 0 12px #ff3355aa}.im .role.crew{background:#12402f;color:#bfffe2}.im .role.ghost{background:#2a3050;color:#c9d6ff}
 .im.lb{max-width:780px}.im .lbt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .im .lbc{display:flex;align-items:center;gap:8px;background:#0c0a22;border:2px dashed #ffb400;border-radius:12px;padding:4px 10px}.im .lbc b{font:900 24px Changa;letter-spacing:.15em;color:#ffd24a}
@@ -60,11 +60,11 @@ if(!document.getElementById('imcss')){const s=document.createElement('style');s.
 .im .ab.g{background:#1f7a4a}
 .im .lbb{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}.im .lbs[hidden]{display:none}
 .im.fs{position:fixed;inset:0;height:100vh;height:100dvh;width:100vw;z-index:30;max-width:none;margin:0;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#05030c;display:flex;flex-direction:column;overflow:auto;box-sizing:border-box}
-.im.fs .vw{flex:1;min-height:0;aspect-ratio:auto;border-radius:12px}.im.fs .bar{margin-bottom:4px}
+.im.fs .vw{flex:1;min-height:0;aspect-ratio:auto;border-radius:12px}.im.fs .ibr{margin-bottom:4px}
 html.imfs,html.imfs body,html.imfit,html.imfit body{overflow:hidden;overscroll-behavior:none}
 .im.fit{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;max-width:none}.im.fit .vw{flex:1;min-height:0;aspect-ratio:auto}
 @media(min-width:900px){.im.fs .ab{font-size:16px;padding:12px 18px;min-width:96px}.im.fs .joy{width:150px;height:150px}.im.fs .joy i{width:62px;height:62px;margin:-31px}.im.fs .tl{font-size:14px;padding:8px 12px}}
-@media(max-height:520px){.im.fs .bar{margin-bottom:2px;gap:4px}.im.fs .bar .btn{padding:3px 8px}.im.fs .role{font-size:12px;padding:2px 8px}.im.fs .joy{width:92px;height:92px}.im.fs .joy i{width:38px;height:38px;margin:-19px}
+@media(max-height:520px){.im.fs .ibr{margin-bottom:2px;gap:4px}.im.fs .ibr .btn{padding:3px 8px}.im.fs .role{font-size:12px;padding:2px 8px}.im.fs .joy{width:92px;height:92px}.im.fs .joy i{width:38px;height:38px;margin:-19px}
  .im.fs .ab{font-size:12px;padding:6px 9px;min-width:60px}.im.fs .tl{font-size:10.5px;padding:3px 6px;line-height:1.5;max-width:42%}.im.fs .ov{padding:4px}.im.fs .ov .cd{padding:8px}.im.fs .ctl{height:110px}}
 @media(max-width:480px){.im.fs .prog{min-width:70px}.im.fs .tl{max-width:55%;font-size:11px}}
 .im .vw{position:relative;width:100%;aspect-ratio:16/10;background:#05030c;border-radius:14px;overflow:hidden;border:2px solid #3a2a5a;touch-action:none}
@@ -384,7 +384,7 @@ function fsOff(){const H=document.documentElement;H.classList.remove('imfs','imf
 ACT.imfs=()=>{const r=$('#im');FSM=fsMode(r)==='fit'?'full':'fit';try{localStorage.setItem('gz_imfs',FSM)}catch{}fsApply(r);try{if(FSM==='full'&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(FSM==='fit'&&document.fullscreenElement)document.exitFullscreen()}catch{}};
 function build(r,st){
   const root=$('#im');if(!root)return;
-  root.innerHTML=`<div class="bar"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
+  root.innerHTML=`<div class="ibr"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="imrole"></span><div class="prog" title="تقدّم المهام"><i id="improg"></i></div><span class="muted" id="imrd"></span><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="imfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
   <div class="vw" id="imvw"><canvas id="imcv"></canvas><div class="tl" id="imtl"></div><div class="sab" id="imsab" hidden></div>
    <div class="ctl"><div class="joy" id="imjoy"><i id="imknob"></i></div><div class="acts"><div class="row2"><button class="ab s" id="imsl" data-a="imsab" data-k="lights" hidden>💡 إطفاء النور</button><button class="ab s" id="imsd" data-a="imsab" data-k="doors" hidden>🚪 قفل الأبواب</button></div>
    <div class="row2"><button class="ab k" id="imkill" hidden>🔪 اقتل</button><button class="ab s" id="imvent" data-a="imvent" hidden>🕳 تهوية</button></div>
