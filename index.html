@@ -2269,9 +2269,9 @@ const snOn=()=>!!(SNC&&SNC.id&&SNC.on!==false&&Date.now()>=+SNC.start&&Date.now(
 /* قوالب جاهزة للأدمن (الموسم نفسه بيتخزّن كامل في config/season، فالتطبيق مش محتاج يعرف القوالب دي) */
 const SN_PRE={
  aura:{name:'محاربو الهالة',emoji:'⚡',blurb:'طاقة ولهب وهالة حوالين الأرينا كلها — عناصر حصرية بتختفي لما الموسم يخلص!',banner:'assets/seasons/aura.webp',items:'aura',th:{c1:'#ff8a1f',c2:'#ff4d1a',c3:'#ffc21a',l:'#fff6b0',d:'#2a1200',bg:'#0c0806',card:'#1a120bd0',line:'#6a4018'},fx:{k:'rise',c:['255,214,74','255,150,30','255,106,0','255,240,170']}},
- frost:{name:'ليالي الجليد',emoji:'❄️',blurb:'ثلج وصقيع وزجاج متجمّد — شتا الأرينا وصل!',banner:'',th:{c1:'#5fc8ff',c2:'#2f7bff',c3:'#bfefff',l:'#ffffff',d:'#04243a',bg:'#050c16',card:'#0c1a2bd0',line:'#1f4a78'},fx:{k:'fall',c:['255,255,255','190,235,255','140,210,255']}},
- neon:{name:'نيون ريسر',emoji:'🏎️',blurb:'سرعة ونيون وأضواء مدينة بالليل!',banner:'',th:{c1:'#ff2bd6',c2:'#00b8d4',c3:'#ffe14d',l:'#ffffff',d:'#1a0030',bg:'#07020f',card:'#170a2ad0',line:'#5a1f7a'},fx:{k:'twinkle',c:['255,43,214','0,229,255','255,225,77']}},
- space:{name:'رحلة المجرّة',emoji:'🚀',blurb:'نجوم وسديم وكواكب — الأرينا في الفضاء!',banner:'',th:{c1:'#8b6bff',c2:'#2f7bff',c3:'#ffd24a',l:'#e8e4ff',d:'#0a0630',bg:'#04030f',card:'#0d0a2ad0',line:'#2f2a7a'},fx:{k:'twinkle',c:['255,255,255','180,170,255','255,210,90']}}};
+ frost:{name:'ليالي الجليد',emoji:'❄️',blurb:'ثلج وصقيع وزجاج متجمّد — شتا الأرينا وصل!',banner:'assets/seasons/frost.webp',th:{c1:'#5fc8ff',c2:'#2f7bff',c3:'#bfefff',l:'#ffffff',d:'#04243a',bg:'#050c16',card:'#0c1a2bd0',line:'#1f4a78'},fx:{k:'fall',c:['255,255,255','190,235,255','140,210,255']}},
+ neon:{name:'نيون ريسر',emoji:'🏎️',blurb:'سرعة ونيون وأضواء مدينة بالليل!',banner:'assets/seasons/neon.webp',th:{c1:'#ff2bd6',c2:'#00b8d4',c3:'#ffe14d',l:'#ffffff',d:'#1a0030',bg:'#07020f',card:'#170a2ad0',line:'#5a1f7a'},fx:{k:'twinkle',c:['255,43,214','0,229,255','255,225,77']}},
+ space:{name:'رحلة المجرّة',emoji:'🚀',blurb:'نجوم وسديم وكواكب — الأرينا في الفضاء!',banner:'assets/seasons/space.webp',th:{c1:'#8b6bff',c2:'#2f7bff',c3:'#ffd24a',l:'#e8e4ff',d:'#0a0630',bg:'#04030f',card:'#0d0a2ad0',line:'#2f2a7a'},fx:{k:'twinkle',c:['255,255,255','180,170,255','255,210,90']}}};
 const snVars=t=>({'--sn1':t.c1,'--sn2':t.c2,'--sn3':t.c3,'--snl':t.l,'--snd':t.d,'--snbg':t.bg,'--sncard':t.card,'--snline':t.line});
 const SN_KEYS=['--sn1','--sn2','--sn3','--snl','--snd','--snbg','--sncard','--snline'];
 let SNT=0,SNI=0,SNL=0;

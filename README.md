@@ -488,6 +488,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **Season banners**: added `assets/seasons/{neon,frost,space}.webp` (1600×900) and wired them into the ready-made season templates (Neon Racer, Frost Nights, Galaxy Trip), so choosing a template in admin → shop → seasons fills in its banner.
 - **Impostor top bar fix**: its `.bar` class collided with the global progress-bar rule (10px high, overflow hidden) which clipped the exit, role, sound and fullscreen buttons; renamed to `.ibr` and made it taller.
 - **Clean in-game room screen**: once a group game starts, the default room controls (exit, title, sound, link, delete) disappear like in Shadow Escape. Only the reaction bar stays on top, plus a small ☰ menu (sound, copy link, host: end round / delete room, exit with confirmation). Impostor also hides the score chips; other games keep a compact scoreboard. Everything returns in the lobby.
 - **Impostor lobby interactions**: while waiting in the lobby, players can sit on chairs/benches/stool and stand up, do emotes from a small icon-only bar (dance, wave, cheer, spin, sleep, love; keys 1-6) and press the table button for fun (no vote happens). Works on all four maps, lobby only. State travels over the existing Supabase broadcast (new `x` event + `s/st/e/et` fields), so it adds zero Firestore reads/writes; in the Firestore fallback it stays local.
