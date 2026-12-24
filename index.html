@@ -385,7 +385,11 @@ main:has(#rzb)+.gzf{display:none}
 @keyframes flup{to{transform:translateY(-280px) scale(1.25);opacity:0}}
 .rx{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;max-width:100%}@media(max-width:380px){.rx{gap:4px}.rx button{padding:4px 8px!important}.rx .ms{font-size:20px!important}}
 .rx button{background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:4px 12px;cursor:pointer;color:inherit}
-.rx button:active{transform:scale(.88)}.rx .ms{font-size:22px}
+.rx button:active{transform:scale(.88)}
+.rzbar{position:relative;display:flex;align-items:center;gap:6px;animation:rzin .3s}.rzbar .rx{margin:0;flex:1}@keyframes rzin{from{opacity:0;transform:translateY(-6px)}}
+.rzmb{flex:none;padding:6px 10px}.rzmb .ms{font-size:22px;margin:0}
+.rzm{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:40;display:flex;flex-direction:column;gap:6px;min-width:210px;padding:10px;border-radius:14px;background:#0b1233f7;border:1px solid var(--line);box-shadow:0 14px 34px #000b;animation:rzin .18s}.rzm .btn{justify-content:flex-start;text-align:start}.rzm .ms{margin:0;margin-inline-end:6px;font-size:20px;vertical-align:-.3em}.rzc{font:800 13px Cairo;color:var(--gold);padding:2px 4px 6px;border-bottom:1px solid #ffffff1a}.rzm .rzl{color:#ff7a7a;border-color:#ff7a7a55}
+@media(prefers-reduced-motion:reduce){.rzbar,.rzm{animation:none}}.rx .ms{font-size:22px}
 .lobi{font-size:58px}
 .plg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0a0f2a;border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-width:92px;color:inherit;font-family:inherit;cursor:pointer}
@@ -2733,8 +2737,14 @@ ACT.copycode=async()=>{if(!CR)return;if(await copyText(CR.code))toast('اتنس�
 function paint(el){
   const r=CR,g=G[r.game],host=r.host===me(),sp=isSpec(r),spN=(r.specIds||[]).filter(u=>r.players[u]).length;
   const pls=r.playerIds.filter(u=>r.players[u]).map(u=>`<span class="pl ${r.status==='playing'&&g.turn&&g.turn(r)===u?'turn':''}">${AVH(r.players[u].avatar,r.players[u].fr)} ${esc(r.players[u].name)} ${u===r.host?'👑':''} <b class="gold">${r.players[u].score||0}</b></span>`).join('');
-  const top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${r.pv?"🔒 ":""}${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink" title="انسخ الرابط"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
-  <div class="center" style="margin:8px 0">${pls}</div>${sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==="playing"?`<div class="center muted">👀 ${spN} متفرج</div>`:'')}<div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}" title="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
+  const rxh=`<div class="rx">${Object.entries(RX).map(([k,v])=>`<button data-a="react" data-v="${k}" title="${k}"><span class="ms ${v[1]}">${v[0]}</span></button>`).join('')}</div>`;
+  const spn=sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==='playing'?`<div class="center muted">👀 ${spN} متفرج</div>`:'');
+  let top;
+  if(r.status!=='playing'){RZM=false;top=`<div class="row" style="justify-content:space-between"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="chip">${r.pv?"🔒 ":""}${g.icon} ${g.name} • #${r.code}</span><span class="row"><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span></button><button class="btn ghost sm" data-a="copylink" title="انسخ الرابط"><span class="ms">link</span></button>${host?'<button class="btn ghost sm" data-a="delroom">🗑</button>':''}</span></div>
+  <div class="center" style="margin:8px 0">${pls}</div>${sp?'<div class="center"><span class="chip gold">👀 إنت متفرج — هتدخل اللعب في الجولة الجاية</span></div>':(spN&&r.status==="playing"?`<div class="center muted">👀 ${spN} متفرج</div>`:'')}${rxh}`}
+  else{/* أثناء اللعب: أزرار الغرفة الافتراضية بتختفي — بيفضل بس شريط ردود الفعل + قائمة ☰ صغيرة (خروج/صوت/رابط/إنهاء الجولة) */
+    const menu=RZM?`<div class="rzm" role="menu"><div class="rzc">${g.icon} ${esc(g.name)} • #${r.code}</div><button class="btn ghost sm" data-a="rzx" data-v="sfx"><span class="ms">${SFX_ON?'volume_up':'volume_off'}</span> الصوت</button><button class="btn ghost sm" data-a="rzx" data-v="copylink"><span class="ms">link</span> نسخ رابط الغرفة</button>${host?'<button class="btn ghost sm" data-a="rzend"><span class="ms">undo</span> إنهاء الجولة والرجوع للوبي</button><button class="btn ghost sm" data-a="rzx" data-v="delroom">🗑 حذف الغرفة</button>':''}<button class="btn ghost sm rzl" data-a="rzleave"><span class="ms">logout</span> خروج من اللعبة</button></div>`:'';
+    top=`<div class="rzbar">${rxh}<button class="btn ghost sm rzmb${RZM?' on':''}" data-a="rzmenu" aria-label="القائمة" aria-expanded="${RZM}"><span class="ms">${RZM?'close':'menu'}</span></button>${menu}</div>${g.immersive?'':`<div class="center" style="margin:4px 0">${pls}</div>`}${spn}`}
   const sig=r.game+'|'+r.status+'|'+(r.status==='playing'&&g.sig?g.sig(r):'');
   if(r.status==='playing'&&g.patch&&sig===SIG&&$('#rzb')){$('#rzt').innerHTML=top;if(!sp)g.patch(r);return}
   SIG=sig;
@@ -2745,6 +2755,12 @@ function paint(el){
   if(r.status==='playing'&&!sp)g.after?.(r);
   else if(r.status==='lobby'&&g.lobbyAfter)g.lobbyAfter(r);
 }
+let RZM=false;
+ACT.rzmenu=()=>{RZM=!RZM;if(CR)paint(view())};
+ACT.rzx=el=>{RZM=false;const f=ACT[el.dataset.v];if(f)f(el);if(CR&&el.dataset.v!=='sfx')paint(view())};
+ACT.rzend=async()=>{RZM=false;if(!CR||CR.host!==me())return;paint(view());if(await gzConfirm('تنهي الجولة وترجّع الكل للوبي؟',{icon:'↩️',ok:'إنهاء'}))ACT.tolobby();else paint(view())};
+ACT.rzleave=async()=>{RZM=false;if(!CR)return;paint(view());if(await gzConfirm('تخرج من اللعبة؟',{icon:'🚪',danger:true,ok:'خروج'}))ACT.leave();else paint(view())};
+document.addEventListener('click',e=>{if(RZM&&!e.target.closest('.rzm,.rzmb')){RZM=false;if(CR)try{paint(view())}catch{}}});
 ACT.start=async()=>{const g=G[CR.game];if(CR.playerIds.length<g.min)return toast(`محتاجين ${g.min} لاعبين على الأقل`,'bad');const st=await g.start(CR);const o={status:'playing',state:st};CR.playerIds.forEach(u=>o[`players.${u}.score`]=0);await upd(o)};
 const promoteSpecs=(r,o)=>{const sp=(r.specIds||[]).filter(u=>r.players[u]);
   if(sp.length){sp.forEach(u=>{o[`players.${u}.spec`]=deleteField();o[`players.${u}.score`]=0});o.playerIds=[...r.playerIds,...sp.filter(u=>!r.playerIds.includes(u))]}
@@ -2774,7 +2790,7 @@ const G={
   memory:{name:'دبل الذاكرة',icon:'🃏',desc:'كروت بتتقلب بالدور… طابق الأزواج وسلسلة التطابق بتزود نقاطك!',min:1,max:4},
   who:{name:'خمّن الشخصية',icon:'🎭',desc:'واحد بيفكر في شخصية أو لعبة أو حاجة، والباقي يسألوه أسئلة نعم/لا ويخمّنوا — الأسرع بأقل أسئلة يكسب أكتر!',min:2,max:8},
   det:{name:'المحقق',icon:'🕵️‍♂️',mix:true,open:'detopen',desc:'قضية غامضة وأدلة وشخصيات… واحد منكم هو المجرم! العب محلي على نفس الجهاز مع صحابك (بتمرير الموبايل)، أو أونلاين في غرفة (4 لـ 9) — 8 قضايا مختلفة',min:4,max:9},
-  imp:{name:'المخادع الأفضل',icon:'🤖',desc:'قصر مسكون وروبوتات… واحد (أو اتنين) منكم مخادع بيقتل ويخرّب! خلّصوا المهام أو اكشفوه بالتصويت — لعبة بكسل آرت بحركة حرة',min:4,max:8},
+  imp:{name:'المخادع الأفضل',icon:'🤖',desc:'قصر مسكون وروبوتات… واحد (أو اتنين) منكم مخادع بيقتل ويخرّب! خلّصوا المهام أو اكشفوه بالتصويت — لعبة بكسل آرت بحركة حرة',min:4,max:8,immersive:true},
   zero:{name:'العملية صفر',icon:'💣',desc:'قنبلة وشفرة ووقت بيخلص! كل واحد ليه وظيفته: مفكّك وخبير ومراقب… اتكلموا وفكّوها مع بعض قبل ما تنفجر (تقدر تلعبها لوحدك للتدريب)',min:1,max:6},
   chess:{name:'الشطرنج',icon:'♟️',mix:true,spectate:true,min:2,max:8,desc:'العب لوحدك ضد البوت أو مع صاحبك، أو أونلاين في غرفة بجولات ومتفرجين'}
 };
