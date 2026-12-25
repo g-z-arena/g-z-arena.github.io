@@ -386,6 +386,10 @@ main:has(#rzb)+.gzf{display:none}
 .rx{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;max-width:100%}@media(max-width:380px){.rx{gap:4px}.rx button{padding:4px 8px!important}.rx .ms{font-size:20px!important}}
 .rx button{background:#0a0f2a;border:1px solid var(--line);border-radius:12px;padding:4px 12px;cursor:pointer;color:inherit}
 .rx button:active{transform:scale(.88)}
+.ghsep{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--muted);font-size:12px}.ghsep:before,.ghsep:after{content:'';flex:1;height:1px;background:var(--line)}
+.ghc{max-width:380px}.ghid{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:#ffffff0d;border:1px dashed #8b3dff88}.ghid div{display:flex;flex-direction:column;align-items:flex-start;text-align:start}.ghid small{color:var(--muted);font-size:11px}.ghid b{font-size:16px;color:var(--gold)}.ghid .ms{margin:0}
+.ghl{list-style:none;margin:10px 0 0;padding:0;text-align:start;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}
 .rzbar{position:relative;display:flex;align-items:center;gap:6px;animation:rzin .3s}.rzbar .rx{margin:0;flex:1}@keyframes rzin{from{opacity:0;transform:translateY(-6px)}}
 .rzmb{flex:none;padding:6px 10px}.rzmb .ms{font-size:22px;margin:0}
 .rzm{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:40;display:flex;flex-direction:column;gap:6px;min-width:210px;padding:10px;border-radius:14px;background:#0b1233f7;border:1px solid var(--line);box-shadow:0 14px 34px #000b;animation:rzin .18s}.rzm .btn{justify-content:flex-start;text-align:start}.rzm .ms{margin:0;margin-inline-end:6px;font-size:20px;vertical-align:-.3em}.rzc{font:800 13px Cairo;color:var(--gold);padding:2px 4px 6px;border-bottom:1px solid #ffffff1a}.rzm .rzl{color:#ff7a7a;border-color:#ff7a7a55}
@@ -1738,6 +1742,7 @@ const newProfile=n=>({name:n,avatar:pick(AV),xp:0,wins:0,played:0,spyWins:0,badg
 onAuthStateChanged(auth,async u=>{
   cleanup();S.pu&&S.pu();S.pu=null;stopSocial();
   if(u)acStart();else acStop();
+  S.ghost=!!(u&&isGhMail(u.email));
   if(!u){const lost=HAD_USER&&!LO_OK&&!sessionStorage.getItem('gz_accchk');HAD_USER=false;
     if(lost){ /* خروج مش بإيد اللاعب: نسجّل السبب ونديه فرصة تانية قبل ما نرميه برّه */
       try{localStorage.setItem('gz_lo',JSON.stringify({t:Date.now(),vis:document.visibilityState,on:navigator.onLine,slot:SLOT}))}catch{}
@@ -1755,14 +1760,14 @@ onAuthStateChanged(auth,async u=>{
   if(S.admin)admBoot(u);
   const ref=doc(db,'users',u.uid);
   try{const sn=await getDoc(ref);if(!sn.exists()){
-    const pr=newProfile(S.reg?.name||u.displayName||u.email.split('@')[0]),un=S.reg?.un;
+    const pr=newProfile(S.reg?.name||u.displayName||u.email.split('@')[0]),un=S.reg?.un;if(S.ghost)pr.ghost=true;
     if(un){ /* حساب جديد: البروفايل واليوزرنيم بيتكتبوا مع بعض (batch) */
       try{const b=writeBatch(db);b.set(ref,{...pr,username:un});b.set(doc(db,'usernames',un),{uid:u.uid,t:Date.now()});await b.commit()}
       catch(e){await setDoc(ref,pr);toast('اليوزرنيم اتاخد قبل ما تكمّل — اختار غيره من بروفايلك','bad')}
     }else await setDoc(ref,pr)}}
   catch(e){toast('تأكد من قواعد Firestore: '+(e.code||''),'bad')}
   let first=true;
-  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));try{if(window.GZN&&GZN.applyCfg){if(GZN.cfgFresh&&S.profile.ac){GZN.applyCfg(S.profile.ac);applyUi()}else if(!S.profile.ac&&!GZN.cfgFresh)cfgSync()}}catch{}if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
+  S.pu=onSnapshot(ref,s=>{if(!s.exists())return;S.profile=Object.assign(s.data(),offPend(u.uid));if(S.profile.ghost&&!S.ghost&&!S.pgf){S.pgf=1;updateDoc(ref,{ghost:false}).catch(()=>{S.pgf=0})}try{if(window.GZN&&GZN.applyCfg){if(GZN.cfgFresh&&S.profile.ac){GZN.applyCfg(S.profile.ac);applyUi()}else if(!S.profile.ac&&!GZN.cfgFresh)cfgSync()}}catch{}if(typeof renderQuests==='function')renderQuests();try{localStorage.setItem('gz_pf',JSON.stringify({uid:u.uid,p:S.profile}))}catch{}
     const bn=banInfo(S.profile);if(bn){S.banned=true;showBan(bn);return}
     if(S.banned){S.banned=false;first=true}
     if(S.admin&&S.profile.verified!==true&&!S.vfSet){S.vfSet=1;updateDoc(ref,{verified:true}).catch(()=>{S.vfSet=0})}
@@ -1918,6 +1923,50 @@ let BANT=null;
 function showBan(b){cleanup();clearTimeout(BANT);$('#modal').innerHTML='';const c=document.getElementById('chat');if(c)c.remove();
   $('#app').innerHTML=`<div class="boot"><div style="font-size:64px">${b.perm?'🚫':'⏳'}</div><h2>${b.perm?'حسابك محظور':'اتطردت مؤقتًا من الموقع'}</h2>${b.perm?'<p class="muted">الأدمن حظر الحساب ده.</p>':`<p class="muted">تقدر ترجع بعد <b style="color:var(--gold)">${fmtLeft(b.until-Date.now())}</b></p>`}${b.reason?`<div class="card" style="max-width:320px">السبب: ${esc(b.reason)}</div>`:''}<button class="btn ghost" data-a="logout">تسجيل خروج</button></div>`;
   if(!b.perm)BANT=setTimeout(()=>location.reload(),Math.max(1000,b.until-Date.now()+800))}
+/* ---------- وضع Ghost: لعب من غير إيميل (يوزرنيم gz_ عشوائي + باسورد). الحساب فيه إيميل داخلي بدومين Ghost، والقواعد بتعرفه منه ---------- */
+const GH_DOM='ghost.gzarena.app',GH_RE=/^gz_[a-z0-9_]{1,13}$/;
+const ghMail=id=>id+'@'+GH_DOM,isGhMail=e=>String(e||'').toLowerCase().endsWith('@'+GH_DOM);
+const GH_W=['Gamer','Ninja','Falcon','Viper','Pixel','Nova','Blaze','Storm','Wolf','Tiger','Rogue','Comet','Titan','Raven','Phantom','Cobra','Rider','Hunter','Shadow','Sniper','Racer','Knight','Spark','Turbo'];
+const ghN=n=>Math.floor(Math.random()*n),ghPick=()=>GH_W[ghN(GH_W.length)];
+const ghRoll=()=>({name:ghPick()+(100+ghN(900)),un:'gz_'+ghPick().toLowerCase()+(100+ghN(900))});
+let GH=null,GHT=0;
+function ghNoXp(){if(Date.now()-GHT<45000)return;GHT=Date.now();toast('👻 وضع Ghost: مفيش XP — اربط إيميل من بروفايلك عشان تكسب','bad')}
+function showGhost(mode='new'){
+  if(mode==='new'&&!GH)GH=ghRoll();
+  $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center ghc"><button class="x" data-a="closeauth">✕</button><div style="font-size:46px">👻</div>
+  <h2>${mode==='new'?'العب كـ Ghost':'دخول Ghost'}</h2>
+  ${mode==='new'?`<p class="muted">من غير إيميل — هويتك عشوائية وبتاخد باسورد بس.</p>
+  <div class="ghid"><div><small>اسمك</small><b id="ghn">${esc(GH.name)}</b></div><div><small>يوزرنيمك</small><b dir="ltr" id="ghu">@${esc(GH.un)}</b></div><button class="btn ghost sm" data-a="ghostroll" aria-label="هوية تانية"><span class="ms">casino</span></button></div>
+  <input id="gpw" type="password" placeholder="اختار باسورد (6 حروف على الأقل)" dir="ltr" autocomplete="new-password" data-enter="ghostmake">
+  <button class="btn" style="width:100%;margin-top:8px" data-a="ghostmake">ابدأ اللعب 👻</button>
+  <ul class="ghl"><li>✅ بتلعب وتضيف أصحاب عادي</li><li>🚫 مفيش XP ولا متجر ولا مهام ولا عجلة</li><li>🔑 مفيش استرجاع للباسورد — احفظه، أو اربط إيميل بعدين</li></ul>
+  <p class="muted" style="margin-top:10px">عندك Ghost؟ <a href="#" data-a="ghostopen" data-v="login" style="color:var(--gold)">ادخل هنا</a></p>`
+  :`<p class="muted">اكتب يوزرنيم الـ Ghost والباسورد.</p>
+  <div class="unin"><span>@</span><input id="gun" placeholder="gz_gamer290" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="username" spellcheck="false" data-a-input="unfmt"></div>
+  <input id="gpw" type="password" placeholder="الباسورد" dir="ltr" autocomplete="current-password" data-enter="ghostlogin">
+  <button class="btn" style="width:100%;margin-top:8px" data-a="ghostlogin">دخول 👻</button>
+  <p class="muted" style="margin-top:10px"><a href="#" data-a="ghostopen" data-v="new" style="color:var(--gold)">حساب Ghost جديد</a> • <a href="#" data-a="authtab" data-v="login" style="color:var(--gold)">دخول بإيميل</a></p>`}
+  </div></div>`;
+  setTimeout(()=>{const f=$(mode==='new'?'#gpw':'#gun');if(f)f.focus()},60)}
+ACT.ghostopen=el=>showGhost(el&&el.dataset&&el.dataset.v==='login'?'login':'new');
+ACT.ghostroll=()=>{GH=ghRoll();const a=$('#ghn'),b=$('#ghu');if(a)a.textContent=GH.name;if(b)b.textContent='@'+GH.un};
+let GHBUSY=false;
+ACT.ghostmake=async()=>{if(GHBUSY||!GH)return;const pw=($('#gpw')||{}).value||'';if(pw.length<6)return toast('الباسورد 6 حروف على الأقل','bad');
+  GHBUSY=true;try{
+    let tries=0;for(;tries<6;tries++){let t=false;try{t=await unTaken(GH.un)}catch{toast('مشكلة في الاتصال، جرّب تاني','bad');GHBUSY=false;return}if(!t)break;GH=ghRoll()}
+    if(tries>=6){toast('مقدرتش أطلّع هوية فاضية، جرّب تاني','bad');return}
+    S.reg={name:GH.name,un:GH.un,ghost:true};
+    try{const c=await createUserWithEmailAndPassword(auth,ghMail(GH.un),pw);await updateProfile(c.user,{displayName:GH.name});GH=null;toast('أهلاً '+c.user.displayName+' 👻 احفظ الباسورد!','ok')}
+    catch(e){S.reg=null;toast(ERR[e.code]||e.code,'bad')}
+  }finally{GHBUSY=false}};
+ACT.ghostlogin=async()=>{const id=unNorm(($('#gun')||{}).value),pw=($('#gpw')||{}).value||'';if(!GH_RE.test(id))return toast('يوزرنيم Ghost بيبدأ بـ gz_','bad');if(!pw)return toast('اكتب الباسورد','bad');
+  try{await signInWithEmailAndPassword(auth,ghMail(id),pw)}catch(e){toast(ERR[e.code]||e.code,'bad')}};
+/* ترقية Ghost لحساب كامل: بيربط إيميل حقيقي (لينك تأكيد) ويحتفظ بالأصحاب واليوزرنيم */
+ACT.ghostup=()=>{if(!S.ghost)return;$('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center"><button class="x" data-a="closeauth">✕</button><div style="font-size:42px">⬆️</div><h3>اربط إيميل واكسب XP</h3><p class="muted">هنبعتلك لينك تأكيد. بعد ما تأكّد الإيميل بتدخل بيه عادي، وأصحابك ويوزرنيمك @${esc(S.profile?S.profile.username||'':'')} بيفضلوا زي ما هما.</p>
+  <input id="gue" type="email" placeholder="إيميلك الحقيقي" dir="ltr" autocomplete="email"><input id="gup" type="password" placeholder="باسورد Ghost الحالي" dir="ltr" autocomplete="current-password" data-enter="ghostup2"><button class="btn gold" style="width:100%;margin-top:8px" data-a="ghostup2">ابعت لينك التأكيد</button></div></div>`};
+ACT.ghostup2=async()=>{const em=($('#gue')||{}).value.trim(),pw=($('#gup')||{}).value||'';if(!S.ghost||!S.user)return;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||isGhMail(em))return toast('اكتب إيميل صحيح','bad');if(!pw)return toast('اكتب باسورد Ghost الحالي','bad');
+  try{await reauthenticateWithCredential(S.user,EmailAuthProvider.credential(S.user.email,pw));await verifyBeforeUpdateEmail(S.user,em);$('#modal').innerHTML='';toast('📧 بعتنالك لينك على '+em+' — أكّده وبعدين ادخل بالإيميل','ok')}catch(e){toast(ERR[e.code]||e.code,'bad')}};
+const ghCardHTML=()=>`<div class="card ghw"><b>👻 وضع Ghost</b><p class="muted" style="margin:4px 0 8px">بتلعب وتضيف أصحاب، لكن من غير XP ولا متجر ولا مهام يومية ولا عجلة. اربط إيميل عشان تحوّل الحساب لحساب كامل وتحتفظ بأصحابك.</p><button class="btn gold sm" data-a="ghostup">⬆️ اربط إيميل</button></div>`;
 function showAuth(mode='login'){
   const reg=mode==='reg';
   $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card center"><button class="x" data-a="closeauth">✕</button>${LOGOH('width:90px;border-radius:20px;box-shadow:0 0 30px #8b3dff88')}
@@ -1925,18 +1974,19 @@ function showAuth(mode='login'){
   ${reg?'<input id="nm" placeholder="اسمك في الأرينا" maxlength="16"><div class="unin"><span>@</span><input id="un" placeholder="username (إنجليزي)" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt"></div><p class="muted" style="font-size:12px;margin:0 0 4px">اليوزرنيم بيستخدمه صحابك عشان يضيفوك — حروف إنجليزي وأرقام و _ (3 لـ 16) ومش بيتغيّر بعد كده</p>':''}
   <input id="em" type="email" placeholder="الإيميل" dir="ltr"><input id="pw" type="password" placeholder="الباسورد" dir="ltr" data-enter="${reg?'register':'login'}">
   <button class="btn" style="width:100%;margin-top:8px" data-a="${reg?'register':'login'}">${reg?'إنشاء حساب':'دخول'}</button>
-  <p class="muted" style="margin-top:12px">${reg?'عندك حساب؟':'معندكش حساب؟'} <a href="#" data-a="authtab" data-v="${reg?'login':'reg'}" style="color:var(--gold)">${reg?'ادخل هنا':'سجّل هنا'}</a></p></div></div>`;
+  <p class="muted" style="margin-top:12px">${reg?'عندك حساب؟':'معندكش حساب؟'} <a href="#" data-a="authtab" data-v="${reg?'login':'reg'}" style="color:var(--gold)">${reg?'ادخل هنا':'سجّل هنا'}</a></p>
+  <div class="ghsep"><span>أو</span></div><button class="btn ghost" style="width:100%" data-a="ghostopen">👻 العب كـ Ghost — من غير إيميل</button></div></div>`;
   setTimeout(()=>{const f=$(reg?'#nm':'#em');if(f)f.focus()},60);
 }
 ACT.authtab=el=>showAuth(el.dataset.v);
 ACT.authopen=el=>showAuth(el.dataset.v);
 ACT.needauth=()=>{toast('🔒 سجّل دخولك الأول عشان تلعب','bad');showAuth('reg')};
 ACT.closeauth=(t,e)=>{if(t.classList.contains('modal')&&e&&e.target!==t)return;$('#modal').innerHTML=''};
-ACT.login=async()=>{try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(e){toast(ERR[e.code]||e.code,'bad')}};
+ACT.login=async()=>{let em=$('#em').value.trim();if(!em.includes('@')&&GH_RE.test(unNorm(em)))em=ghMail(unNorm(em));try{await signInWithEmailAndPassword(auth,em,$('#pw').value)}catch(e){toast(ERR[e.code]||e.code,'bad')}};
 /* ---------- username (إجباري في التسجيل) ---------- */
 const UN_RE=/^[a-z0-9_]{3,16}$/;
 const unNorm=s=>String(s||'').trim().replace(/^@+/,'').toLowerCase();
-const unErr=u=>UN_RE.test(u)?'':'اليوزرنيم من 3 لـ 16 حرف إنجليزي صغير أو أرقام أو _ بس';
+const unErr=u=>!UN_RE.test(u)?'اليوزرنيم من 3 لـ 16 حرف إنجليزي صغير أو أرقام أو _ بس':/^gz_/.test(u)?'البادئة gz_ محجوزة لحسابات Ghost':'';
 const unTaken=async u=>(await getDoc(doc(db,'usernames',u))).exists();
 /* بيحوّل اللي بيتكتب في خانة اليوزرنيم لحروف صغيرة وبيشيل أي حرف مش مسموح */
 document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='chl')chatJump()},true);
@@ -1951,9 +2001,9 @@ let LO_OK=false,HAD_USER=false;
 ACT.logout0=()=>{LO_OK=true;return signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')})};
 
 /* ---------- username في البروفايل (للحسابات القديمة) ---------- */
-const unCardHTML=p=>p.username
+const unCardHTML=p=>(S.ghost?ghCardHTML():'')+(p.username
   ?`<div class="card unc"><b>🪪 اليوزرنيم بتاعك</b><div class="unrow"><span class="unv" dir="ltr">@${esc(p.username)}</span><button class="btn ghost sm" data-a="copyun">📋 نسخ</button></div><p class="muted" style="font-size:12px;margin-top:6px">ابعته لصحابك عشان يضيفوك</p></div>`
-  :`<div class="card unw"><b>⚠️ لازم تحط يوزرنيم</b><p class="muted" style="margin:4px 0 8px">من غيره مش هتقدر تضيف أصحاب ولا حد هيقدر يضيفك. اختاره بعناية — مش بيتغيّر بعد ما تحفظه.</p><div class="unin"><span>@</span><input id="unin" placeholder="username" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="saveun"></div><button class="btn gold" style="width:100%;margin-top:6px" data-a="saveun">حفظ اليوزرنيم</button></div>`;
+  :`<div class="card unw"><b>⚠️ لازم تحط يوزرنيم</b><p class="muted" style="margin:4px 0 8px">من غيره مش هتقدر تضيف أصحاب ولا حد هيقدر يضيفك. اختاره بعناية — مش بيتغيّر بعد ما تحفظه.</p><div class="unin"><span>@</span><input id="unin" placeholder="username" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="saveun"></div><button class="btn gold" style="width:100%;margin-top:6px" data-a="saveun">حفظ اليوزرنيم</button></div>`);
 ACT.saveun=async()=>{const p=S.profile;if(p.username)return;const u=unNorm($('#unin').value);if(!u)return toast('اكتب اليوزرنيم','bad');const e=unErr(u);if(e)return toast(e,'bad');
   if(!await gzConfirm('اليوزرنيم @'+u+' مش هتقدر تغيّره بعد كده. متأكد؟',{icon:'🪪',ok:'أيوه، احفظه'}))return;
   if(await unTaken(u))return toast('اليوزرنيم ده اتاخد، جرّب غيره','bad');
@@ -2215,7 +2265,7 @@ const HM={};const hmGet=(k,f,ttl)=>{const c=HM[k];if(c&&Date.now()-c.t<ttl)retur
 async function top5(){if(T5&&Date.now()-T5.t<18e4)return T5.l;try{const q=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(6)));T5={t:Date.now(),l:q.docs.filter(d=>d.id!==OWNER_UID).slice(0,5).map(d=>({id:d.id,xp:+d.data().xp||0}))}}catch{return T5?T5.l:[]}return T5.l}
 async function ovTrack(before,gain){try{if(!(gain>0)||!S.user)return;const l=await top5(),after=before+gain;
   for(const t of l){if(t.id===S.user.uid)continue;if(before<=t.xp&&after>t.xp){pushNotify('overtake',t.id);break}}T5=null}catch{}}
-async function finalize(key,args){if(!NET.on||!S.user||S.guest||S.off)return offSave('f',key,args);const {xp:xp0,win,extra={},g,sc,ql,qk}=args;let xp=xp0;if(fin[key])return;fin[key]=1;await warmXp();xp=adjXp(g,xp);const o={xp:increment(xp),played:increment(1),...extra};if(win)o.wins=increment(1);
+async function finalize(key,args){if(S.ghost)return ghNoXp();if(!NET.on||!S.user||S.guest||S.off)return offSave('f',key,args);const {xp:xp0,win,extra={},g,sc,ql,qk}=args;let xp=xp0;if(fin[key])return;fin[key]=1;await warmXp();xp=adjXp(g,xp);const o={xp:increment(xp),played:increment(1),...extra};if(win)o.wins=increment(1);
   if(g&&GN[g]){
     o['games.'+g+'.p']=increment(1);if(win)o['games.'+g+'.w']=increment(1);
     const m='monthly.'+MK();o[m+'.xp']=increment(xp);o[m+'.p']=increment(1);if(win)o[m+'.w']=increment(1);
@@ -2223,7 +2273,7 @@ async function finalize(key,args){if(!NET.on||!S.user||S.guest||S.off)return off
     o.recent=[{g,r:win?'w':(WING.has(g)?'l':'s'),xp,sc:String(sc||'').slice(0,30),t:Date.now()},...rec].slice(0,10);
   }
   const xb=+S.profile?.xp||0;await updateDoc(doc(db,'users',S.user.uid),o);LBC={};toast('+'+xp+' XP ⭐','ok');logStat(g,win,xp,ql,qk);qTrack(g,!!win,xp);ovTrack(xb,xp)}
-async function best(key,val,higher=true){if(!NET.on||!S.user||S.guest||S.off)return offSave('b',key,[key,val,higher]);const cur=(S.profile.scores||{})[key];if(cur==null||(higher?val>cur:val<cur))await updateDoc(doc(db,'users',S.user.uid),{['scores.'+key]:val})}
+async function best(key,val,higher=true){if(S.ghost)return;if(!NET.on||!S.user||S.guest||S.off)return offSave('b',key,[key,val,higher]);const cur=(S.profile.scores||{})[key];if(cur==null||(higher?val>cur:val<cur))await updateDoc(doc(db,'users',S.user.uid),{['scores.'+key]:val})}
 let bcBusy=false;
 function badgeCheck(){const p=S.profile;if(!p||bcBusy)return;const have=new Set(p.badges||[]);const add=BADGES.filter(b=>!have.has(b.id)&&b.ok(p));if(!add.length)return;bcBusy=true;
   updateDoc(doc(db,'users',S.user.uid),{badges:arrayUnion(...add.map(b=>b.id))}).then(()=>toast('🎖️ شارة جديدة: '+add[0].n,'ok')).catch(()=>{}).finally(()=>bcBusy=false)}
@@ -2335,7 +2385,7 @@ let WKOV=null,NEWS=null;
 const qcOf=()=>(S.profile&&S.profile.qc)||{};
 const wkNow=()=>DQ.weeklyFor(DQ.weekKey(),WKOV);
 const qDoneSet=s=>{const dk=DQ.dayKey(),a=new Set();DQ.questsFor(dk).forEach(q=>{if(DQ.val(s.d.p,q.m)>=q.n)a.add('d'+q.idx)});const w=wkNow();if(DQ.val(s.w.p,w.m)>=w.n)a.add('w');return a};
-function qTrack(g,win,xp){try{if(!S.user||S.guest)return;const b=qDoneSet(DQ.load(S.user.uid)),mp=!!(G[g]&&(!G[g].mix||CR));
+function qTrack(g,win,xp){try{if(!S.user||S.guest||S.ghost)return;const b=qDoneSet(DQ.load(S.user.uid)),mp=!!(G[g]&&(!G[g].mix||CR));
   const s=DQ.track(S.user.uid,{g,win,xp,mp},wkNow()),a=qDoneSet(s);const nw=[...a].filter(x=>!b.has(x));
   if(nw.length)setTimeout(()=>toast(nw.includes('w')?'🏆 خلّصت تحدي الأسبوع! استلم مكافأتك من الرئيسية':'🎯 خلّصت مهمة! استلم مكافأتك من الرئيسية','ok'),1400);
   renderQuests()}catch(e){console.error('qt',e)}}
@@ -2353,11 +2403,11 @@ function stkHtml(dk,now){const {st,done,cur,next}=stkState(dk),left=DQ.dayEnd(no
   const dots=[1,2,3,4,5,6,7].map(i=>`<i class="${i<=pos&&cur>0?'on':''}${i===7?' big':''}">${i===7?'🎁':'🔥'}</i>`).join('');
   const rw=STK.rew(next);
   return `<div class="stkc${risk?' risk':''}"><div class="qh"><b>🔥 سلسلة الأيام <span class="cnt">${cur}</span></b><small>${done?'اتستلمت النهارده ✅':'بتتجدد بعد '+DQ.left(left)}</small></div><div class="stf">${dots}</div><div class="stb"><small>${st.b?'أطول سلسلة: '+st.b+' يوم · ':''}${risk?'⚠️ السلسلة هتتقطع — استلم دلوقتي!':next%7===0&&!done?'🎁 النهارده يوم الجائزة الكبيرة!':done?'بكرة: +'+STK.rew(cur+1)+' XP'+((cur+1)%7===0?' 🎁':''):'مكافأة النهارده +'+rw+' XP'}</small>${done?'':`<button class="btn sm" data-a="stclaim">استلم +${rw} XP</button>`}</div></div>`}
-ACT.stclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
+ACT.stclaim=async el=>{if(S.ghost)return ghNoXp();if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
   const dk=DQ.dayKey(),{done,next,st}=stkState(dk);if(done)return;el.disabled=true;const xp=STK.rew(next),ns={n:next,l:dk,b:Math.max(+st.b||0,next)};
   try{await updateDoc(doc(db,'users',S.user.uid),{xp:increment(xp),st:ns});S.profile.st=ns;S.profile.xp=(S.profile.xp||0)+xp;LBC={};toast('🔥 +'+xp+' XP — سلسلة '+next+' يوم','ok');if(next%7===0)confetti(120);renderQuests()}
   catch(e){console.error(e);if(e&&e.code==='permission-denied')await permWhy('استلام السلسلة');else toast('معرفتش أسلّم المكافأة ('+String(e&&e.code||e&&e.message||'').replace('firestore/','').slice(0,40)+') — جرّب تاني','bad');el.disabled=false}};
-ACT.qclaim=async el=>{if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
+ACT.qclaim=async el=>{if(S.ghost)return ghNoXp();if(!NET.on||S.off||S.guest)return toast('استلام المكافأة محتاج إنترنت','bad');if(el.disabled||!S.user)return;
   const v=el.dataset.v,dk=DQ.dayKey(),wk=DQ.weekKey(),qc=qcOf(),s=DQ.load(S.user.uid);let key,xp,ok;
   if(v==='w'){const w=wkNow();key='w'+wk;xp=w.xp;ok=DQ.val(s.w.p,w.m)>=w.n}
   else{const q=DQ.questsFor(dk)[+v];if(!q)return;key='d'+dk+'_'+q.idx;xp=q.xp;ok=DQ.val(s.d.p,q.m)>=q.n}
@@ -3227,7 +3277,7 @@ const wpGet=()=>{try{return JSON.parse(localStorage.getItem('gz_wp')||'{}')}catc
 const wpSet=m=>{try{localStorage.setItem('gz_wp',JSON.stringify(m))}catch{}};
 async function wishSave(list){const p=S.profile;list=[...new Set(list)].slice(-60);const old=p.wish;p.wish=list;
   try{await updateDoc(doc(db,'users',me()),{wish:list});return true}catch(e){console.error('wish',e);p.wish=old;toast('معرفتش أحفظ الأمنية دلوقتي','bad');return false}}
-ACT.shwish=async el=>{const id=el.dataset.v,p=S.profile;if(!p||!id||!S.user||p.guest)return;
+ACT.shwish=async el=>{const id=el.dataset.v,p=S.profile;if(!p||!id||!S.user||p.guest)return;if(S.ghost)return toast('👻 المتجر محتاج حساب كامل','bad');
   const w=wishOf(p),has=w.includes(id);
   if(!has&&w.length>=60){toast('قايمة الأمنيات وصلت 60 عنصر','bad');return}
   if(!has&&SHOPC[id]){const m=wpGet();m[id]=shPrice(SHOPC[id]);wpSet(m)}
@@ -3433,7 +3483,7 @@ function whTick(){const b=document.getElementById('whgo'),i=document.getElementB
   if(WH.busy)return;const left=WH.st.next-(Date.now()+WH.skew);
   if(left>0){b.disabled=true;b.textContent='🔒 '+whLeft(left);i.textContent='العجلة بتفتح كل '+WH.st.cd+' أيام — تقدر تلف مرة في كل فتحة'}
   else{b.disabled=false;b.textContent='🎡 لفّ العجلة';i.textContent='العجلة مفتوحة! جايزتك: GZ أو XP أو عنصر من المتجر أو صندوق غامض 🎁'}}
-ACT.wheel=async()=>{if(!S.user||!S.profile||S.profile.guest){toast('سجّل دخولك الأول عشان تلف العجلة','bad');return}
+ACT.wheel=async()=>{if(S.ghost){ghNoXp();return}if(!S.user||!S.profile||S.profile.guest){toast('سجّل دخولك الأول عشان تلف العجلة','bad');return}
   $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am whc"><button class="x" data-a="closeauth">✕</button><h3 style="margin:0 0 8px;text-align:center">🎡 عجلة الحظ</h3><div id="whb" class="center muted">بنفتح العجلة…</div></div></div>`;
   try{const st=await pushAdmin('/wheel',{op:'status'});WH.st=st;WH.skew=st.now-Date.now();WH.busy=false;
     const b=document.getElementById('whb');if(!b)return;b.className='';b.innerHTML=whHTML(st);whTick();clearInterval(WH.t);WH.t=setInterval(whTick,1000)}
@@ -3443,7 +3493,7 @@ ACT.whspin=async()=>{if(WH.busy||!WH.st)return;WH.busy=true;const b=document.get
   catch(e){WH.busy=false;const m=String(e.message||e);
     if(m==='cooldown'){try{const st=await pushAdmin('/wheel',{op:'status'});WH.st=st;WH.skew=st.now-Date.now()}catch{}toast('العجلة لسه مقفولة','bad')}
     else if(m==='apply-failed')toast('⚠️ حصلت مشكلة في تسليم الجايزة — لفّتك ما اتحسبتش، جرّب تاني بعد شوية (غالبًا صلاحية كتابة الـWorker على Firestore)','bad');
-    else if(m==='guest')toast('الحسابات الزائرة مش بتلف العجلة','bad');else toast('تعذّر اللفّ: '+m,'bad');
+    else if(m==='guest'||m==='ghost')toast('الحسابات الزائرة وGhost مش بتلف العجلة','bad');else toast('تعذّر اللفّ: '+m,'bad');
     whTick();return}
   const n=WH.st.slices.length,ang=360/n,center=(r.idx+.5)*ang,jit=(Math.random()-.5)*ang*.6,d=document.getElementById('whd');
   WH.rot=Math.ceil(WH.rot/360)*360+360*6+(360-center)+jit;
@@ -3534,6 +3584,7 @@ async function shWhy(id,all){
 /* رفض صلاحيات (permission-denied) في أي كتابة على حساب اللاعب: بيفحص حسابه ويقول السبب، ولو ملقاش يبقى القواعد المنشورة هي المشكلة */
 async function permWhy(what){let w='';try{w=await shWhy('')}catch{}toast('⛔ '+what+' اترفض'+(w?' — '+w:' — مفيش خلل في حسابك، غالبًا قواعد Firestore المنشورة قديمة (لازم تتنشر js/firestore.rules)'),'bad')}
 ACT.shbuy=async el=>{
+  if(S.ghost)return toast('👻 المتجر محتاج حساب كامل — اربط إيميل من بروفايلك','bad');
   const id=el.dataset.v,it=SHOPC[id];if(!it||SHBUSY)return;
   if(!await gzConfirm('تشتري "'+it.name+'" بـ '+shPrice(it)+' GZ؟',{icon:'🛒',ok:'اشتري'}))return;
   SHBUSY=true;$('#modal').innerHTML='';

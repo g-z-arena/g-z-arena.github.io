@@ -531,6 +531,7 @@ export default {
         const u = await fsGetFull(env, 'users/' + uid);
         if (!u) return json(req, {error: 'no-profile'}, 404);
         if ((claims.firebase || {}).sign_in_provider === 'anonymous') return json(req, {error: 'guest'}, 403);
+        if (/@ghost\.gzarena\.app$/i.test(String(claims.email || ''))) return json(req, {error: 'ghost'}, 403);
         /* حجز اللفّة بشكل ذرّي: لو طلبين جم مع بعض واحد بس بينجح */
         const claim = await env.DB.prepare('INSERT INTO wheel(uid,last,nt) VALUES(?1,?2,0) ON CONFLICT(uid) DO UPDATE SET last=?2, nt=0 WHERE last<=?3').bind(uid, now, now - cd).run();
         if (!claim.meta.changes) return json(req, {error: 'cooldown', now, next: now + cd}, 429);
