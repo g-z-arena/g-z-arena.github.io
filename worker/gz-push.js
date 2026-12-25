@@ -141,7 +141,7 @@ async function wheelCfg(env) {
     const d = await fsGet(env, 'config/wheel');
     if (d && d.json) {
       const j = JSON.parse(d.json), sl = (Array.isArray(j.slices) ? j.slices : []).slice(0, 12).map(x => wClean(x, 0)).filter(Boolean);
-      if (sl.length >= 4 && sl.some(x => x.w > 0)) cfg = {cd: Math.max(1, Math.min(14, +j.cd || 3)), slices: sl};
+      if (sl.length >= 4 && sl.some(x => x.w > 0)) cfg = {cd: Math.max(1, Math.min(14, +j.cd || 3)), slices: sl, off: j.off === true};
     }
   } catch (e) { console.log('wheel cfg', e && e.message); }
   WCFG = {t: Date.now(), v: cfg};
@@ -520,10 +520,35 @@ export default {
         const cfg = await wheelCfg(env), cd = cfg.cd * 86400e3, now = Date.now();
         if (b.op === 'stats') {
           if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
-          const {results} = await env.DB.prepare('SELECT kind, COUNT(*) n, SUM(amt) s FROM wheel_log WHERE t>?1 GROUP BY kind').bind(now - 7 * 86400e3).all();
+          const w7 = now - 7 * 86400e3;
+          const {results} = await env.DB.prepare('SELECT kind, COUNT(*) n, SUM(amt) s FROM wheel_log WHERE t>?1 GROUP BY kind').bind(w7).all();
           const tot = await env.DB.prepare('SELECT COUNT(*) n FROM wheel_log').first(), pl = await env.DB.prepare('SELECT COUNT(*) n FROM wheel').first();
-          return json(req, {ok: true, week: results || [], total: tot && tot.n, players: pl && pl.n});
+          const dy = await env.DB.prepare('SELECT CAST(t/86400000 AS INTEGER) d, COUNT(*) n FROM wheel_log WHERE t>?1 GROUP BY d ORDER BY d').bind(now - 14 * 86400e3).all();
+          const un = await env.DB.prepare('SELECT COUNT(DISTINCT uid) n FROM wheel_log WHERE t>?1').bind(w7).first();
+          const it = await env.DB.prepare("SELECT item, COUNT(*) n FROM wheel_log WHERE t>?1 AND item!='' GROUP BY item ORDER BY n DESC LIMIT 5").bind(w7).all();
+          const op = await env.DB.prepare('SELECT COUNT(*) n FROM wheel WHERE last<=?1').bind(now - cd).first();
+          return json(req, {ok: true, week: results || [], total: tot && tot.n, players: pl && pl.n, days: (dy.results || []).map(x => ({d: x.d, n: x.n})), uniq7: un && un.n, items: it.results || [], open: op && op.n, off: !!cfg.off, now});
         }
+        if (b.op === 'recent') {
+          if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+          const {results} = await env.DB.prepare('SELECT uid, t, kind, amt, item FROM wheel_log ORDER BY id DESC LIMIT 15').all();
+          return json(req, {ok: true, rows: results || []});
+        }
+        /* إعادة فتح العجلة: لاعب واحد (uid) أو الكل. اللاعب بيقدر يلف تاني على طول */
+        if (b.op === 'reset') {
+          if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+          if (b.all === true) {
+            const r = await env.DB.prepare('UPDATE wheel SET last=0, nt=0').run();
+            await adminLog(env, 'wheel-reset-all', '', ip, cf.country);
+            return json(req, {ok: true, n: (r.meta && r.meta.changes) || 0});
+          }
+          const t = String(b.uid || '');
+          if (!/^[A-Za-z0-9]{10,40}$/.test(t)) return json(req, {error: 'uid'}, 400);
+          const r = await env.DB.prepare('UPDATE wheel SET last=0, nt=0 WHERE uid=?1').bind(t).run();
+          await adminLog(env, 'wheel-reset', t, ip, cf.country);
+          return json(req, {ok: true, n: (r.meta && r.meta.changes) || 0});
+        }
+        if (cfg.off) return json(req, {error: 'off'}, 503);
         const row = await env.DB.prepare('SELECT last FROM wheel WHERE uid=?1').bind(uid).first();
         const last = row ? +row.last : 0, next = last ? last + cd : 0;
         if (b.op !== 'spin') return json(req, {ok: true, now, next, cd: cfg.cd, slices: cfg.slices.map(wPub)});
