@@ -488,6 +488,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **5 new girls avatar packs (31 avatars)**: مقاتلات من كل مكان (7, 750), فتيات السحر والنجوم (6, 650), مغامرات وذكاء (6, 650), رومانسيات الأنمي (6, 650), أجواء هادية ونجمات (6, 650). 120 per avatar, epic, resized to 320×320 webp. A duplicated Kaoru image across the two zips was added once.
 - **Season banners**: added `assets/seasons/{neon,frost,space}.webp` (1600×900) and wired them into the ready-made season templates (Neon Racer, Frost Nights, Galaxy Trip), so choosing a template in admin → shop → seasons fills in its banner.
 - **Impostor top bar fix**: its `.bar` class collided with the global progress-bar rule (10px high, overflow hidden) which clipped the exit, role, sound and fullscreen buttons; renamed to `.ibr` and made it taller.
 - **Clean in-game room screen**: once a group game starts, the default room controls (exit, title, sound, link, delete) disappear like in Shadow Escape. Only the reaction bar stays on top, plus a small ☰ menu (sound, copy link, host: end round / delete room, exit with confirmation). Impostor also hides the score chips; other games keep a compact scoreboard. Everything returns in the lobby.
