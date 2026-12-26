@@ -30,11 +30,19 @@ async function viewQuiz(){
 let Q=null;
 const mult=s=>s>=5?2:s>=3?1.5:1;
 const LVQ={1:{n:'سهل',ic:'🟢',T:25,xp:1,d:'25 ثانية للسؤال • أسئلة بسيطة'},2:{n:'متوسط',ic:'🟡',T:20,xp:1.2,d:'20 ثانية للسؤال • XP ×1.2'},3:{n:'صعب',ic:'🔴',T:15,xp:1.5,d:'15 ثانية للسؤال • XP ×1.5'}};
+/* كاش لأسئلة Firestore: 20 دقيقة في الذاكرة + ساعة في المتصفح (بدل ما كل بداية لعبة تقرا مئات المستندات) */
+const QFC={};
+async function qfire(k){
+  const now=Date.now(),m=QFC[k];if(m&&now-m.t<12e5)return m.v;
+  try{const j=JSON.parse(localStorage.getItem('gz_qf_'+k)||'null');if(j&&now-j.t<36e5&&Array.isArray(j.v)){QFC[k]={t:j.t,v:j.v};return j.v}}catch{}
+  const v=(await getDocs(query(collection(db,'quizQuestions'),where('game','==',k)))).docs.map(d=>d.data());
+  QFC[k]={t:now,v};try{localStorage.setItem('gz_qf_'+k,JSON.stringify({t:now,v}))}catch{}
+  return v}
 let QDW=null;const qdata=()=>QDW||(QDW=import('/quizdata.js').then(m=>m.QDATA).catch(e=>{console.error('quizdata',e);return[]}));
 ACT.qlevel=el=>{const k=el.dataset.v,g=QG[k];if(!g)return;
   amodal(`<h3 class="ch">${gIco(g,30)} ${esc(g.name)}</h3><p class="muted">اختار مستوى الصعوبة</p><div class="xm" style="grid-template-columns:1fr">${[1,2,3].map(l=>`<button class="btn lg ${l===2?'gold':'ghost'}" data-a="qstart" data-v="${k}" data-l="${l}" style="justify-content:space-between"><span>${LVQ[l].ic} ${LVQ[l].n}</span><small>${LVQ[l].d}</small></button>`).join('')}</div>`)};
 ACT.qstart=async el=>{const k=el.dataset.v,lv=+el.dataset.l;if(!lv)return ACT.qlevel(el);$('#modal').innerHTML='';
-  let fire=[];try{fire=(await getDocs(query(collection(db,'quizQuestions'),where('game','==',k)))).docs.map(d=>d.data())}catch{}
+  let fire=[];try{fire=await qfire(k)}catch{}
   const all=fire.map(x=>({...x,l:x.l||2})).concat((await qdata()).filter(x=>x.game===k));
   if(!all.length)all.push(...BUILTIN_Q.filter(x=>x.game===k).map(x=>({...x,l:2})));
   if(!all.length)return toast('لسه مفيش أسئلة للعبة دي — الأدمن هيضيفها قريب','bad');

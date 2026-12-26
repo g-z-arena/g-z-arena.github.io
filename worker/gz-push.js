@@ -307,6 +307,36 @@ async function processGhost(env) {
   if (r.del) await adminLog(env, 'ghost-clean:' + r.del, '', '', '');
 }
 
+/* ---------- صحة الموقع: قراءات/كتابات Firestore الحقيقية من Cloud Monitoring ---------- */
+const SCOPE_MON = 'https://www.googleapis.com/auth/monitoring.read';
+async function monSeries(env, metric, hours) {
+  const end = new Date(), start = new Date(end.getTime() - hours * 3600e3);
+  const q = new URLSearchParams({filter: 'metric.type="' + metric + '"', 'interval.startTime': start.toISOString(), 'interval.endTime': end.toISOString(),
+    'aggregation.alignmentPeriod': '3600s', 'aggregation.perSeriesAligner': 'ALIGN_SUM', 'aggregation.crossSeriesReducer': 'REDUCE_SUM'});
+  const r = await fetch('https://monitoring.googleapis.com/v3/projects/' + env.FIREBASE_PROJECT_ID + '/timeSeries?' + q, {headers: {Authorization: 'Bearer ' + await accessToken(env, SCOPE_MON)}});
+  if (!r.ok) throw new Error('monitoring ' + r.status);
+  const j = await r.json(), pts = ((j.timeSeries || [])[0] || {}).points || [];
+  return pts.map(p => ({t: Date.parse(p.interval.endTime), v: +(p.value.int64Value || p.value.doubleValue || 0)})).sort((a, b) => a.t - b.t);
+}
+async function siteHealth(env) {
+  const now = Date.now(), out = {now}, one = async (sql, ...a) => { try { return await env.DB.prepare(sql).bind(...a).first(); } catch { return null; } };
+  const cl = await one("SELECT v FROM kv WHERE k='cron_last'");
+  out.cronLast = cl ? +cl.v : 0;
+  const g = async (k, sql, ...a) => { const r = await one(sql, ...a); out[k] = r ? +r.n : null; };
+  await Promise.all([
+    g('tokens', 'SELECT COUNT(*) n FROM tokens'), g('tokenUsers', 'SELECT COUNT(DISTINCT uid) n FROM tokens'),
+    g('wheel24', 'SELECT COUNT(*) n FROM wheel_log WHERE t>?1', now - 864e5), g('codes', 'SELECT COUNT(*) n FROM codes'),
+    g('codeUses24', 'SELECT COUNT(*) n FROM code_use WHERE t>?1', now - 864e5), g('adminEv24', 'SELECT COUNT(*) n FROM admin_log WHERE t>?1', now - 864e5),
+  ]);
+  try { const t = Date.now(); await fsGet(env, 'config/shopv'); out.fs = {ok: true, ms: Date.now() - t}; } catch (e) { out.fs = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
+  try { const t = Date.now(); await ghBatch(env, '', 1); out.auth = {ok: true, ms: Date.now() - t}; } catch (e) { out.auth = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
+  try {
+    const [r, w] = await Promise.all([monSeries(env, 'firestore.googleapis.com/document/read_count', 24), monSeries(env, 'firestore.googleapis.com/document/write_count', 24)]);
+    out.mon = {ok: true, reads: r, writes: w};
+  } catch (e) { out.mon = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
+  return out;
+}
+
 /* ---------- D1 ---------- */
 let READY = false;
 async function ensureDb(env) {
@@ -551,6 +581,7 @@ export default {
     ctx.waitUntil((async () => {
       try {
         await ensureDb(env); await scheduleAuto(env);
+        await env.DB.prepare("INSERT INTO kv(k,v) VALUES('cron_last',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(String(Date.now())).run().catch(() => {});
         const cfg = await getAuto(env), t = cairoNow();
         await processShop(env, cfg, t);
         try { await processEvents(env, cfg, t); } catch (e) { console.log('events error', e && e.message); }
@@ -779,6 +810,8 @@ export default {
           return json(req, {ok: true});
         }
         if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+
+        if (op === 'health') return json(req, {ok: true, ...await siteHealth(env)});
 
         if (op === 'ghost') {
           const gc = await ghCfg(env);

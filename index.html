@@ -391,7 +391,7 @@ main:has(#rzb)+.gzf{display:none}
 .ghsep{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--muted);font-size:12px}.ghsep:before,.ghsep:after{content:'';flex:1;height:1px;background:var(--line)}
 .ghc{max-width:380px}.ghid{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:#ffffff0d;border:1px dashed #8b3dff88}.ghid div{display:flex;flex-direction:column;align-items:flex-start;text-align:start}.ghid small{color:var(--muted);font-size:11px}.ghid b{font-size:16px;color:var(--gold)}.ghid .ms{margin:0}
 .ghl{list-style:none;margin:10px 0 0;padding:0;text-align:start;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}.botpv img{display:block;height:100%;width:auto;image-rendering:pixelated;margin:auto}.botpv{display:grid;place-items:center}.botbig{height:160px;image-rendering:pixelated}.botst{text-align:center;padding:10px 0}.cdc{border-color:#ffb40066;background:linear-gradient(135deg,#ffb40018,transparent)}.cd-gift{font-size:54px;line-height:1;margin:6px 0}.cd-rw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.cd-rw .chip{font-size:14px;padding:6px 12px}.cda-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#ffffff14)}.cda-row .cn{font-family:ui-monospace,monospace;letter-spacing:1px;font-weight:700;direction:ltr}.cda-it{display:inline-flex;gap:4px;align-items:center;background:#ffffff10;border-radius:8px;padding:2px 8px;font-size:12px}.cda-sg{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}.cda-sg button{text-align:right;background:#ffffff0c;border:0;color:inherit;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit}.cda-sg button:hover{background:#ffffff1c}
+.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}.botpv img{display:block;height:100%;width:auto;image-rendering:pixelated;margin:auto}.botpv{display:grid;place-items:center}.botbig{height:160px;image-rendering:pixelated}.botst{text-align:center;padding:10px 0}.hl-bars{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:6px;direction:ltr}.hl-bars i{flex:1;background:var(--c,#2f7bff);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}.hl-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}.hl-kp>div{background:#ffffff0d;border-radius:12px;padding:8px 10px}.hl-kp b{display:block;font:800 20px Changa}.hl-q{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden;margin-top:6px}.hl-q>i{display:block;height:100%;background:linear-gradient(90deg,#2ee59d,#ffb400,#ff4d6d)}.cdc{border-color:#ffb40066;background:linear-gradient(135deg,#ffb40018,transparent)}.cd-gift{font-size:54px;line-height:1;margin:6px 0}.cd-rw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.cd-rw .chip{font-size:14px;padding:6px 12px}.cda-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#ffffff14)}.cda-row .cn{font-family:ui-monospace,monospace;letter-spacing:1px;font-weight:700;direction:ltr}.cda-it{display:inline-flex;gap:4px;align-items:center;background:#ffffff10;border-radius:8px;padding:2px 8px;font-size:12px}.cda-sg{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}.cda-sg button{text-align:right;background:#ffffff0c;border:0;color:inherit;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit}.cda-sg button:hover{background:#ffffff1c}
 .rzbar{position:relative;display:flex;align-items:center;gap:6px;animation:rzin .3s}.rzbar .rx{margin:0;flex:1}@keyframes rzin{from{opacity:0;transform:translateY(-6px)}}
 .rzmb{flex:none;padding:6px 10px}.rzmb .ms{font-size:22px;margin:0}
 .rzm{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:40;display:flex;flex-direction:column;gap:6px;min-width:210px;padding:10px;border-radius:14px;background:#0b1233f7;border:1px solid var(--line);box-shadow:0 14px 34px #000b;animation:rzin .18s}.rzm .btn{justify-content:flex-start;text-align:start}.rzm .ms{margin:0;margin-inline-end:6px;font-size:20px;vertical-align:-.3em}.rzc{font:800 13px Cairo;color:var(--gold);padding:2px 4px 6px;border-bottom:1px solid #ffffff1a}.rzm .rzl{color:#ff7a7a;border-color:#ff7a7a55}
@@ -1537,7 +1537,7 @@ const QG={hollow:{name:'Hollow Knight',icon:'🪲'},bomb:{name:'Bomb Squad',icon
 /* شعارات ألعاب الكويز: بتتخزن في Firestore (collection: quizGames) وبتتدار من لوحة الأدمن */
 const QG0=JSON.parse(JSON.stringify(QG));
 let QGW=null,QGT=0;
-const warmGames=()=>{if(QGW&&Date.now()-QGT>300000)QGW=null;return QGW||(QGW=loadGames().then(()=>{QGT=Date.now()}))};
+const warmGames=()=>{if(QGW&&Date.now()-QGT>1800000)QGW=null;return QGW||(QGW=loadGames().then(()=>{QGT=Date.now()}))};
 async function loadGames(){try{const sn=await getDocs(collection(db,'quizGames'));
   Object.keys(QG).forEach(k=>{if(QG0[k])QG[k]={...QG0[k]};else delete QG[k]});
   sn.docs.forEach(d=>{const x=d.data();QG[d.id]={...(QG0[d.id]||{icon:'🎮'}),name:x.name||QG0[d.id]?.name||d.id,logo:String(x.logo||'').startsWith('data:image/')?x.logo:''}})}catch(e){console.error(e)}}
@@ -2180,7 +2180,7 @@ function buildShell(){
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} <span class="hdn">${NM(p.name,p)}</span>${VF(p)} • Lv ${lvl(p.xp)}${(FR.inc.length+FR.gin.length)?`<b class="dotb">${FR.inc.length+FR.gin.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
-const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',wheel:'wh',codes:'cd',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
+const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',health:'hl',wheel:'wh',codes:'cd',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
 const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات',sponsor:'ادعمنا'};
@@ -3573,6 +3573,43 @@ function whaStatHTML(st,er){if(!st)return `<div class="muted" style="color:var(-
   return `<div class="wha-st"><div><b>${nf(st.total||0)}</b><small>كل اللفّات</small></div><div><b>${nf(n7)}</b><small>لفّات 7 أيام</small></div><div><b>${nf(st.uniq7||0)}</b><small>لاعبين نشطين 7 أيام</small></div><div><b>${nf(st.players||0)}</b><small>لعبوا العجلة قبل كده</small></div><div><b>${nf(st.open||0)}</b><small>العجلة مفتوحة قدامهم</small></div><div><b>🪙 ${nf(g('gz'))}</b><small>GZ اتوزّع (7 أيام)</small></div><div><b>⭐ ${nf(g('xp'))}</b><small>XP اتوزّع (7 أيام)</small></div></div>
   <div class="muted" style="margin:10px 0 2px">لفّات آخر 14 يوم</div><div class="wha-bars">${d.map(([k,v])=>`<i style="height:${Math.max(3,v/mx*100)}%" title="${new Date(k*864e5).toLocaleDateString('ar-EG')}: ${v}"></i>`).join('')}</div>
   ${(st.items||[]).length?`<div class="muted" style="margin-top:8px">أكتر عناصر اتوزّعت: ${st.items.map(x=>esc(nm(x.item))+' ×'+x.n).join(' • ')}</div>`:''}`}
+/* ===== HEALTH-BEGIN: لوحة صحة الموقع ===== */
+const hlAgo=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<90?s+' ث':s<5400?Math.round(s/60)+' د':s<172800?Math.round(s/3600)+' س':Math.round(s/86400)+' يوم'};
+const hlBars=(a,c)=>{const m=Math.max(1,...a.map(x=>x.v));return `<div class="hl-bars" style="--c:${c}">${a.map(x=>`<i style="height:${Math.max(3,Math.round(x.v/m*100))}%" title="${new Date(x.t-36e5).toLocaleTimeString('ar-EG',{hour:'2-digit'})}: ${nf(x.v)}"></i>`).join('')}</div>`};
+async function adminHealth(box){
+  if(!box)return;
+  box.innerHTML='<div class="card center muted">🩺 بنفحص الموقع…</div>';
+  const t0=Date.now(),cnt=async q=>{try{return (await getCountFromServer(q)).data().count}catch{return null}};
+  const [w,on5,on15,dau,users]=await Promise.all([
+    pushAdmin('/admin/health').catch(e=>({err:String(e.message||e)})),
+    cnt(query(collection(db,'presence'),where('t','>',t0-300000))),
+    cnt(query(collection(db,'presence'),where('t','>',t0-900000))),
+    cnt(collection(db,'stats','d'+DK(),'act')),
+    cnt(collection(db,'users'))]);
+  if(!$('#at')||AT!=='hl')return;
+  const ok=(b,t,h)=>`<div class="item" style="gap:8px"><span style="font-size:18px">${b===true?'✅':b===false?'❌':'⚠️'}</span><div class="g"><b>${t}</b>${h?`<div class="muted" style="font-size:12.5px">${h}</div>`:''}</div></div>`;
+  let st='',wk='',rd='';
+  if(w.err){st=ok(false,'الـWorker مش بيرد',esc(w.err)+' — اتأكد إن آخر نسخة اتنشرت على Cloudflare')}
+  else{
+    const age=w.cronLast?w.now-w.cronLast:null;
+    st=ok(age==null?null:age<18e4,'الـCron شغّال',age==null?'لسه مفيش نبضة — هيظهر بعد أول دقيقة من نشر النسخة دي':'آخر نبضة من '+hlAgo(age)+(age>=18e4?' — الـCron واقف أو متأخر':''))
+      +ok(w.fs.ok,'Firestore عبر الـWorker',w.fs.ok?'بيرد في '+w.fs.ms+' ms':esc(w.fs.err))
+      +ok(w.auth.ok,'صلاحية Firebase Auth',w.auth.ok?'بيرد في '+w.auth.ms+' ms':esc(w.auth.err)+' — محتاج دور «Firebase Authentication Admin»')
+      +ok(w.mon.ok,'قراءة الإحصائيات الحقيقية (Cloud Monitoring)',w.mon.ok?'شغّال':esc(w.mon.err)+' — اديه دور «Monitoring Viewer» من Google Cloud ← IAM وفعّل Cloud Monitoring API');
+    wk=`<div class="hl-kp"><div><b>${nf(w.tokens||0)}</b><span class="muted">جهاز مسجّل للإشعارات</span></div><div><b>${nf(w.tokenUsers||0)}</b><span class="muted">لاعب بإشعارات</span></div><div><b>${nf(w.wheel24||0)}</b><span class="muted">لفّات العجلة (24س)</span></div><div><b>${nf(w.codes||0)}</b><span class="muted">أكواد (${nf(w.codeUses24||0)} استخدام اليوم)</span></div><div><b>${nf(w.adminEv24||0)}</b><span class="muted">أحداث أدمن (24س)</span></div></div>`;
+    if(w.mon.ok){
+      const r=w.mon.reads,wr=w.mon.writes,sr=r.reduce((a,x)=>a+x.v,0),sw=wr.reduce((a,x)=>a+x.v,0),pc=Math.min(100,Math.round(sr/500));
+      rd=`<div class="card" style="margin-top:12px"><b>📊 قراءات وكتابات Firestore (آخر 24 ساعة)</b>
+       <div class="hl-kp"><div><b>${nf(sr)}</b><span class="muted">قراءة</span></div><div><b>${nf(sw)}</b><span class="muted">كتابة</span></div><div><b>${on5!=null&&sr?nf(Math.round(sr/Math.max(1,dau||1))):'—'}</b><span class="muted">قراءة لكل لاعب نشط اليوم</span></div></div>
+       <div class="muted" style="margin-top:8px;font-size:12.5px">حد الخطة المجانية 50,000 قراءة/يوم — استهلكت ${pc}%</div><div class="hl-q"><i style="width:${pc}%"></i></div>
+       <div class="muted" style="margin-top:10px;font-size:12.5px">القراءات كل ساعة</div>${hlBars(r,'#2f7bff')}<div class="muted" style="margin-top:8px;font-size:12.5px">الكتابات كل ساعة</div>${hlBars(wr,'#ffb400')}</div>`}
+  }
+  box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>🩺 صحة الموقع</b><button class="btn ghost sm" data-a="hlrf">🔄 تحديث</button></div><div class="list" style="margin-top:8px">${st}</div><div class="muted" style="margin-top:6px;font-size:12px">اتفحص ${new Date().toLocaleTimeString('ar-EG')}</div></div>
+   <div class="card" style="margin-top:12px"><b>👥 النشاط الحالي</b><div class="hl-kp"><div><b>${on5==null?'—':nf(on5)}</b><span class="muted">أونلاين دلوقتي (5 د)</span></div><div><b>${on15==null?'—':nf(on15)}</b><span class="muted">آخر 15 دقيقة</span></div><div><b>${dau==null?'—':nf(dau)}</b><span class="muted">نشطين النهاردة</span></div><div><b>${users==null?'—':nf(users)}</b><span class="muted">إجمالي اللاعبين</span></div></div></div>
+   ${rd}${wk?`<div class="card" style="margin-top:12px"><b>📦 الـWorker</b>${wk}</div>`:''}`;
+}
+ACT.hlrf=()=>adminTab('hl');
+/* ===== HEALTH-END ===== */
 /* ===== CODES-BEGIN: أكواد الهدايا + تنظيف Ghost ===== */
 const CD_ERR={invalid:'الكود ده مش صح ❌ اتأكد من الكتابة',used:'إنت استخدمت الكود ده قبل كده',expired:'الكود ده انتهى ⌛',full:'الكود ده خلص استخداماته',rate:'محاولات كتير غلط — جرّب بعد شوية',ghost:'وضع Ghost مفيهوش أكواد — اربط إيميل الأول',guest:'سجّل دخولك الأول',nothing:'الكود ده مفيهوش حاجة جديدة ليك (كل عناصره عندك)','no-profile':'مفيش بروفايل — سجّل دخول تاني','apply-failed':'معرفناش نسلّم الجايزة دلوقتي — جرّب تاني بعد شوية (الكود لسه سليم)'};
 let CDBUSY=false;
@@ -4255,7 +4292,7 @@ function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
   if(window.top!==window.self){view().innerHTML='<div class="card center">🔒 لوحة الأدمن مش بتفتح جوه إطار (iframe)</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
-  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['wh','🎡','عجلة الحظ'],['cd','🎟️','أكواد الهدايا'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان']]]];
+  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['wh','🎡','عجلة الحظ'],['cd','🎟️','أكواد الهدايا'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان'],['hl','🩺','صحة الموقع']]]];
   view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><button class="btn sm ghost adrf" data-a="hardrf" title="بيمسح الكاش والـService Worker ويجبر المتصفح يحمّل أحدث نسخة من الموقع">🔄 تحديث إجباري</button><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
   admCount();adminTab(AT)}
 /* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
@@ -4286,6 +4323,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='ac'){await adminAc(box)}
   if(t==='wh'){await adminWheel(box)}
   if(t==='cd'){await adminCodes(box)}
+  if(t==='hl'){await adminHealth(box)}
   if(t==='sec'){await adminSec(box)}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};

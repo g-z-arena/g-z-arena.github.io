@@ -50,9 +50,17 @@ function gInfo(r){const st=r.state,p=st.seq[st.round],m=Math.min(14,4+(p.level||
   const raw=Date.now()-st.rStart,el=Math.max(0,raw),intro=Math.max(0,-raw),play=st.phase==='play';
   return{p,m,mode,el,intro,full:!play,prog:play?Math.min(1,el/ROUND):1,hf:play?Math.max(0,m-el/(ROUND/(m+1))):0}}
 function hintText(ans,prog){const lv=prog>.75?2:prog>.5?1:0;return [...ans].map((ch,k)=>{if(ch===' ')return '  ';return (lv>=1&&k===0)||(lv>=2&&k%3===0)?ch:'_'}).join(' ')+'   ('+ans.replace(/ /g,'').length+' حروف)'}
+/* كاش للألغاز (20 دقيقة ذاكرة + ساعة في المتصفح) */
+let PZC=null;
+async function pzfire(){
+  const now=Date.now();if(PZC&&now-PZC.t<12e5)return PZC.v;
+  try{const j=JSON.parse(localStorage.getItem('gz_pz')||'null');if(j&&now-j.t<36e5&&Array.isArray(j.v)){PZC=j;return j.v}}catch{}
+  const v=(await getDocs(collection(db,'puzzles'))).docs.map(d=>d.data());
+  PZC={t:now,v};try{localStorage.setItem('gz_pz',JSON.stringify(PZC))}catch{}
+  return v}
 Object.assign(G.guess,{
   lobby:r=>optRow(r,'rounds','عدد الجولات',[['5','5'],['8','8'],['12','12']]),
-  async start(r){let ps=[];try{ps=(await getDocs(collection(db,'puzzles'))).docs.map(d=>d.data())}catch{}
+  async start(r){let ps=[];try{ps=await pzfire()}catch{}
     const n=+opt(r,'rounds','5'),seq=shuffle([...BUILTIN_PUZZLES,...ps]).slice(0,n).sort((a,b)=>(a.level||1)-(b.level||1));
     return{phase:'play',round:0,total:seq.length,seq,rStart:Date.now()+INTRO,solved:{},streak:{},v:Date.now()}},
   render(r){const st=r.state;if(st.phase==='end')return rankHTML(r,'🏁 خلصت اللعبة!');
