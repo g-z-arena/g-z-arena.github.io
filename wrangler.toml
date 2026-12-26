@@ -1,0 +1,8 @@
+name = "gz-push"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "g-z-arena"
+database_id = "ebbf0790-00f2-4636-8d0c-01fa9ac668ec"
