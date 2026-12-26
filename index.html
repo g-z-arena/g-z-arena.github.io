@@ -391,7 +391,7 @@ main:has(#rzb)+.gzf{display:none}
 .ghsep{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--muted);font-size:12px}.ghsep:before,.ghsep:after{content:'';flex:1;height:1px;background:var(--line)}
 .ghc{max-width:380px}.ghid{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:#ffffff0d;border:1px dashed #8b3dff88}.ghid div{display:flex;flex-direction:column;align-items:flex-start;text-align:start}.ghid small{color:var(--muted);font-size:11px}.ghid b{font-size:16px;color:var(--gold)}.ghid .ms{margin:0}
 .ghl{list-style:none;margin:10px 0 0;padding:0;text-align:start;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}.cdc{border-color:#ffb40066;background:linear-gradient(135deg,#ffb40018,transparent)}.cd-gift{font-size:54px;line-height:1;margin:6px 0}.cd-rw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.cd-rw .chip{font-size:14px;padding:6px 12px}.cda-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#ffffff14)}.cda-row .cn{font-family:ui-monospace,monospace;letter-spacing:1px;font-weight:700;direction:ltr}.cda-it{display:inline-flex;gap:4px;align-items:center;background:#ffffff10;border-radius:8px;padding:2px 8px;font-size:12px}.cda-sg{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}.cda-sg button{text-align:right;background:#ffffff0c;border:0;color:inherit;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit}.cda-sg button:hover{background:#ffffff1c}
+.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}.botpv img{display:block;height:100%;width:auto;image-rendering:pixelated;margin:auto}.botpv{display:grid;place-items:center}.botbig{height:160px;image-rendering:pixelated}.botst{text-align:center;padding:10px 0}.cdc{border-color:#ffb40066;background:linear-gradient(135deg,#ffb40018,transparent)}.cd-gift{font-size:54px;line-height:1;margin:6px 0}.cd-rw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.cd-rw .chip{font-size:14px;padding:6px 12px}.cda-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#ffffff14)}.cda-row .cn{font-family:ui-monospace,monospace;letter-spacing:1px;font-weight:700;direction:ltr}.cda-it{display:inline-flex;gap:4px;align-items:center;background:#ffffff10;border-radius:8px;padding:2px 8px;font-size:12px}.cda-sg{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}.cda-sg button{text-align:right;background:#ffffff0c;border:0;color:inherit;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit}.cda-sg button:hover{background:#ffffff1c}
 .rzbar{position:relative;display:flex;align-items:center;gap:6px;animation:rzin .3s}.rzbar .rx{margin:0;flex:1}@keyframes rzin{from{opacity:0;transform:translateY(-6px)}}
 .rzmb{flex:none;padding:6px 10px}.rzmb .ms{font-size:22px;margin:0}
 .rzm{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:40;display:flex;flex-direction:column;gap:6px;min-width:210px;padding:10px;border-radius:14px;background:#0b1233f7;border:1px solid var(--line);box-shadow:0 14px 34px #000b;animation:rzin .18s}.rzm .btn{justify-content:flex-start;text-align:start}.rzm .ms{margin:0;margin-inline-end:6px;font-size:20px;vertical-align:-.3em}.rzc{font:800 13px Cairo;color:var(--gold);padding:2px 4px 6px;border-bottom:1px solid #ffffff1a}.rzm .rzl{color:#ff7a7a;border-color:#ff7a7a55}
@@ -1231,6 +1231,7 @@ setTimeout(function(){var b=document.getElementById('bootSlow');if(b)b.style.dis
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {artSvg} from "/js/frames-art.js";
+import {BOT_ITEMS,botPv} from "/js/botfx.js?v=1";
 import * as DQ from "/js/daily.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,reauthenticateWithCredential,EmailAuthProvider,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch,getCountFromServer,getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1303,7 +1304,7 @@ function avBoot(){const f=avFile(S.profile?.avatar);try{f?localStorage.setItem('
 (()=>{const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
   if('serviceWorker' in navigator&&!window.GZAPP&&/^https?:$/.test(location.protocol)){document.readyState==='complete'?reg():addEventListener('load',reg)}})();
 /* ===== متجر XP: الكتالوج الافتراضي + عرض الإطارات ===== */
-const FXS=['solid','glow','spin','pulse','rainbow','dash','double','orbit','fire','neon','hue','sq','sqspin','oct','ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura','auraG','auraB','auraR','cosmos','nebula','smoke','barbed','blade','rosestar','raven'],ARTFX=['ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura','auraG','auraB','auraR','cosmos','nebula','smoke','barbed','blade','rosestar','raven'],NFX=['flow','shimmer','glow','rainbow','neon','fire'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة'};
+const FXS=['solid','glow','spin','pulse','rainbow','dash','double','orbit','fire','neon','hue','sq','sqspin','oct','ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura','auraG','auraB','auraR','cosmos','nebula','smoke','barbed','blade','rosestar','raven'],ARTFX=['ink','royal','soul','bolt','heritage','manga','thorn','rage','frost','sakura','auraG','auraB','auraR','cosmos','nebula','smoke','barbed','blade','rosestar','raven'],NFX=['flow','shimmer','glow','rainbow','neon','fire'],RAR={common:['عادي','#97a0d0'],rare:['نادر','#2f7bff'],epic:['ملحمي','#8b3dff'],legend:['أسطوري','#ffb400']},TYN={frame:'🖼️ إطار',title:'🏷️ لقب',color:'🎨 لون اسم',avatar:'🎭 أفاتار',pack:'📦 حزمة',bg:'🌄 خلفية',hat:'🎩 قبعة روبوت',trl:'✨ أثر روبوت'};
 const cssC=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#ffb400';
 const DEF_SHOP=[
 {id:'fr_bronze',type:'frame',name:'إطار برونزي',price:15,rarity:'common',c1:'#cd7f32',c2:'#e9a96a',fx:'solid',ord:10},
@@ -1414,6 +1415,7 @@ const RET_SHOP=[{id:'fr_rainbow',type:'frame',name:'إطار قوس قزح',pric
 {id:'nc_aurora',type:'color',name:'اسم الشفق',price:130,rarity:'epic',c1:'#2ee59d',c2:'#8b3dff',ord:87},
 {id:'bg_ocean',type:'bg',name:'خلفية الأعماق',price:220,rarity:'epic',c1:'#00b4ff',c2:'#0a3fb0',fx:'ocean',ord:303},
 {id:'bg_circuit',type:'bg',name:'خلفية الدائرة',price:380,rarity:'legend',c1:'#00ffa3',c2:'#00e5ff',fx:'circuit',ord:306}];
+DEF_SHOP.push(...BOT_ITEMS);
 const DEFI=Object.fromEntries([...DEF_SHOP,...RET_SHOP].map(x=>[x.id,x]));
 let SHOPC={},SHW=null,SHT=0,LVR={};
 /* الكتالوج الحي من Firestore (collection shop) — بيتخزّن 5 دقايق */
@@ -2549,7 +2551,7 @@ function roomsLive(el){if(!el)return;
     const rc=$('#rcnt');if(rc)rc.textContent=a.length;
     el.innerHTML=a.map(r=>`<div class="item"><span style="font-size:26px">${G[r.game].icon}</span><div class="g"><b>${G[r.game].name}</b><div class="muted">الهوست: ${esc(r.hostName)} • ${r.playerIds.length}/${G[r.game].max}</div></div><button class="btn sm" data-a="join" data-v="${r.id}">ادخل</button></div>`).join('')||'<p class="muted">مفيش غرف مفتوحة — اعمل غرفتك من صفحة الألعاب</p>'}));
 }
-const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,fr:(S.profile.eq&&S.profile.eq.frame)||'',score:0});
+const newPl=()=>({name:S.profile.name,avatar:S.profile.avatar,fr:(S.profile.eq&&S.profile.eq.frame)||'',hat:(S.profile.eq&&S.profile.eq.hat)||'',trl:(S.profile.eq&&S.profile.eq.trl)||'',score:0});
 ACT.mk=el=>{if(offMP())return lanNeed();const k=el.dataset.v;if(!G[k])return;
   amodal(`<h3 style="margin:0 0 4px;font:800 22px Changa">${G[k].icon} إنشاء غرفة — ${G[k].name}</h3><p class="muted" style="margin:0 0 12px">اختار نوع الغرفة</p>
   <div class="mkc"><button class="btn lg gold" data-a="mkgo" data-v="${k}" data-p="0"><b>🌐 غرفة عامة</b><small>بتظهر لكل اللاعبين في «غرف مفتوحة»</small></button>
@@ -3009,9 +3011,9 @@ ACT.mom=el=>{MOM=el.dataset.v;const c=document.getElementById('moc');if(c&&CARD&
 
 /* ---------- حقيبتي: كل اللي معاك من المتجر والهدايا + لبس مباشر ---------- */
 let BAGT='frame';
-const BAGC=[['frame','🖼️','إطارات'],['bg','🌄','خلفيات'],['color','🎨','ألوان'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['pack','📦','حزم']];
+const BAGC=[['frame','🖼️','إطارات'],['bg','🌄','خلفيات'],['color','🎨','ألوان'],['title','🏷️','ألقاب'],['hat','🎩','قبعات الروبوت'],['trl','✨','آثار الروبوت'],['avatar','🎭','أفاتارات'],['pack','📦','حزم']];
 function bagData(p){
-  const inv=(p.inv||[]).map(id=>FRX(id)).filter(Boolean),o={frame:[],bg:[],color:[],title:[],pack:[],avatar:[]};
+  const inv=(p.inv||[]).map(id=>FRX(id)).filter(Boolean),o={frame:[],bg:[],color:[],title:[],pack:[],avatar:[],hat:[],trl:[]};
   inv.forEach(x=>{if(o[x.type]&&x.type!=='avatar')o[x.type].push(x)});
   const seen=new Set();[...(p.shAv||[]),...(p.exAv||[])].forEach(v=>{v=String(v);if(!avFile(v)||seen.has(v))return;seen.add(v);o.avatar.push({id:v,type:'avatar',v,name:avNm(v)||'أفاتار',rarity:v.startsWith('img:ex/')?'legend':'common'})});
   Object.values(o).forEach(a=>a.sort((x,y)=>(RAR_ORD[y.rarity]||0)-(RAR_ORD[x.rarity]||0)));
@@ -3166,8 +3168,8 @@ const shLeft=x=>(+x.stock>0)?Math.max(0,+x.stock-(+x.sold||0)):Infinity;
 const shExpired=x=>(+x.until||0)>0&&+x.until<=Date.now();
 const shAvail=x=>x.on!==false&&!shExpired(x)&&shLeft(x)>0;
 const packAv=x=>(x.av||[]).filter(v=>avFile(v)),shPk=(x,n)=>{const a=packAv(x).slice(0,n);return `<span class="pkg n${a.length}">${a.map(v=>AVH(v)).join('')}</span>`};
-const shPrev=(x,p)=>x.type==='pack'?shPk(x,4):x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='bg'?`<span class="bgp" data-bg="${esc(x.fx||'aurora')}" style="--b1:${cssC(x.c1)};--b2:${cssC(x.c2||x.c1)}"></span>`:x.type==='color'?`<span class="nmc shnm${NFX.includes(x.fx)?' nf-'+x.fx:''}" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
-const shMini=x=>x.type==='pack'?`<span class="shp sm">${x.icon||'📦'}</span>`:x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='bg'?`<span class="bgp sm" data-bg="${esc(x.fx||'aurora')}" style="--b1:${cssC(x.c1)};--b2:${cssC(x.c2||x.c1)}"></span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:'<span class="shp sm">🏷️</span>';
+const shPrev=(x,p)=>x.type==='pack'?shPk(x,4):x.type==='frame'?`<span class="shp">${frWrap(x,AVH(p.avatar))}</span>`:x.type==='title'?`<span class="pc-title" style="${titleStyI(x)}">${esc(x.name)}</span>`:x.type==='bg'?`<span class="bgp" data-bg="${esc(x.fx||'aurora')}" style="--b1:${cssC(x.c1)};--b2:${cssC(x.c2||x.c1)}"></span>`:x.type==='color'?`<span class="nmc shnm${NFX.includes(x.fx)?' nf-'+x.fx:''}" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)}">${esc(p.name)}</span>`:(x.type==='hat'||x.type==='trl')?`<span class="shp botpv"><img src="${botPv(x,false)}" alt=""></span>`:`<span class="shp">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`;
+const shMini=x=>x.type==='pack'?`<span class="shp sm">${x.icon||'📦'}</span>`:x.type==='frame'?`<span class="shp sm">${frWrap(x,'😎')}</span>`:x.type==='avatar'?`<span class="shp sm">${x.file&&validAvFile(x.file)?AVH('img:sh/'+x.file):'🎭'}</span>`:x.type==='bg'?`<span class="bgp sm" data-bg="${esc(x.fx||'aurora')}" style="--b1:${cssC(x.c1)};--b2:${cssC(x.c2||x.c1)}"></span>`:x.type==='color'?`<span class="nmc shp sm" style="--c1:${cssC(x.c1)};--c2:${cssC(x.c2||x.c1)};font:800 20px Changa">Aa</span>`:(x.type==='hat'||x.type==='trl')?`<span class="shp sm botpv"><img src="${botPv(x,false)}" alt=""></span>`:'<span class="shp sm">🏷️</span>';
 const shItems=()=>Object.values(SHOPC).sort((a,b)=>(+a.ord||0)-(+b.ord||0)||(+a.price||0)-(+b.price||0));
 async function viewShop(){
   view().innerHTML=SK(1,'h')+SK(4);
@@ -3175,7 +3177,7 @@ async function viewShop(){
   if(!location.pathname.startsWith('/shop'))return;
   drawShop();wishCheck();if(/[?&]wheel=1/.test(location.search))ACT.wheel()}
 let SHQ='',SHS='def',SHO=false;
-const SHCATS=[['all','🛍️','الكل'],['se','⚡','حصري الموسم'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['bg','🌄','خلفيات'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['lv','🎁','هدايا المستويات'],['wish','💖','أمنياتي'],['mine','🎒','ممتلكاتي']];
+const SHCATS=[['all','🛍️','الكل'],['se','⚡','حصري الموسم'],['deal','🔥','عروض'],['pack','📦','حزم'],['frame','🖼️','إطارات'],['color','🎨','ألوان'],['bg','🌄','خلفيات'],['title','🏷️','ألقاب'],['avatar','🎭','أفاتارات'],['hat','🎩','قبعات الروبوت'],['trl','✨','آثار الروبوت'],['lv','🎁','هدايا المستويات'],['wish','💖','أمنياتي'],['mine','🎒','ممتلكاتي']];
 const RAR_ORD={common:0,rare:1,epic:2,legend:3};
 const shIsDeal=x=>saleOn(x)||+x.stock>0||(+x.until||0)>0;
 function shCardHTML(x,p){
@@ -3249,7 +3251,7 @@ function shPvHTML(x,p){
   const eq=p.eq||{},inv=new Set(p.inv||[]),ownAv=new Set(shAvList(p)),pk=x.type==='pack',price=shPrice(x),rc=(RAR[x.rarity]||RAR.common);
   const own=inv.has(x.id)||(x.type==='avatar'&&!!x.file&&ownAv.has('img:sh/'+x.file)),need=price-gzBal(p),av=shAvail(x);
   const pick=(t,cur)=>x.type===t?x:cur;
-  const stage=pk?`<div class="pvpk">${packAv(x).map(v=>`<span class="shp">${AVH(v)}</span>`).join('')}</div>`
+  const stage=(x.type==='hat'||x.type==='trl')?`<div class="pvs botst"><img src="${botPv(x,true)}" alt="" class="botbig"><div class="muted" style="margin-top:6px;font-size:12.5px">بيظهر على الروبوت بتاعك في «المخادع الأفضل»</div></div>`:pk?`<div class="pvpk">${packAv(x).map(v=>`<span class="shp">${AVH(v)}</span>`).join('')}</div>`
    :`<div class="pvs"><span class="bgp pvbg"${pvBgA(pick('bg',bgIt(p)))}></span><div class="av2 pvav">${AVH(x.type==='avatar'&&x.file?'img:sh/'+x.file:p.avatar,x.type==='frame'?x.id:eq.frame)}</div><div class="pvn">${pvNm(pick('color',ncItem(p)),p.name)}</div><span class="pc-title" style="${titleStyI(pick('title',titleItem(p)))}">${esc(pick('title',titleItem(p))?pick('title',titleItem(p)).name:mainTitle(p))}</span></div>`;
   const btn=own?'<button class="btn gold" disabled>✅ مملوك</button>':!av?'<button class="btn" disabled>غير متاح</button>':need>0?`<button class="btn" disabled>🔒 ناقصك ${gzT(need)}</button>`:`<button class="btn gold" data-a="shbuy" data-v="${esc(x.id)}">🛒 اشتري بـ ${gzT(price)}</button>`;
   return `<h3 style="margin:0 0 4px">${esc(x.icon&&pk?x.icon+' ':'')}${esc(x.name)}</h3><div class="muted" style="margin-bottom:10px">${TYN[x.type]||''} • <em style="color:${rc[1]}">${rc[0]}</em>${pk?' • '+packAv(x).length+' أفاتار':''}</div>${stage}<div class="muted" style="margin:8px 0 12px;text-align:center">${pk?'الأفاتارات اللي هتاخدها':'كده هيبان على حسابك'}</div><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${btn}${own?'':`<button class="btn ghost" data-a="shwish" data-v="${esc(x.id)}">${wishOf(p).includes(x.id)?'💖 في أمنياتك':'🤍 ضيف لأمنياتي'}</button>`}<button class="btn ghost" data-a="closeauth">إغلاق</button></div>`}
@@ -3784,7 +3786,7 @@ async function shWhy(id,all){
     if(id&&((+u.gz||0)-(+u.gzSpent||0))<price)F.push('رصيد GZ مش كفاية ('+((+u.gz||0)-(+u.gzSpent||0))+' < '+price+')');
     if((+u.spent||0)>(+u.xp||0))F.push('spent ('+u.spent+') أكبر من xp ('+u.xp+') في حسابك');
     const eq=u.eq||{},inv=u.inv||[];
-    Object.keys(eq).forEach(k=>{if(!['frame','title','color','bg'].includes(k))F.push('مفتاح غريب في eq: '+k);else if(eq[k]&&!inv.includes(eq[k]))F.push('عنصر مرتدي ('+eq[k]+') مش في مشترياتك')});
+    Object.keys(eq).forEach(k=>{if(!['frame','title','color','bg','hat','trl'].includes(k))F.push('مفتاح غريب في eq: '+k);else if(eq[k]&&!inv.includes(eq[k]))F.push('عنصر مرتدي ('+eq[k]+') مش في مشترياتك')});
     if(String(u.avatar||'').startsWith('img:sh/')&&!(u.shAv||[]).includes(u.avatar))F.push('الأفاتار المرتدي مش في أفاتاراتك المشتراة');
     if(String(u.avatar||'').startsWith('img:ex/')&&!(u.exAv||[]).includes(u.avatar))F.push('الأفاتار الحصري المرتدي مش ممنوح لحسابك');
     if((u.recent||[]).length>10)F.push('عدد المباريات الأخيرة أكبر من 10');

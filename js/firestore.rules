@@ -264,11 +264,13 @@ service cloud.firestore {
       return e.get(k, '') == eb.get(k, '') || e.get(k, '') == '' || (e.get(k, '').matches(pre) && e.get(k, '') in inv);
     }
     function eqOk(e, eb, inv) {
-      return e is map && eb is map && e.diff(eb).affectedKeys().hasOnly(['frame', 'title', 'color', 'bg'])
+      return e is map && eb is map && e.diff(eb).affectedKeys().hasOnly(['frame', 'title', 'color', 'bg', 'hat', 'trl'])
         && eqKeyOk(e, eb, 'frame', 'fr_.*', inv)
         && eqKeyOk(e, eb, 'title', 'tt_.*', inv)
         && eqKeyOk(e, eb, 'color', 'nc_.*', inv)
-        && eqKeyOk(e, eb, 'bg', 'bg_.*', inv);
+        && eqKeyOk(e, eb, 'bg', 'bg_.*', inv)
+        && eqKeyOk(e, eb, 'hat', 'rh_.*', inv)
+        && eqKeyOk(e, eb, 'trl', 'rt_.*', inv);
     }
 
     // games: مفاتيح الألعاب المعروفة بس
