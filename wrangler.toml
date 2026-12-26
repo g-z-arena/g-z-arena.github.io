@@ -1,6 +1,6 @@
 
 name = "gz-push"
-main = "main/worker/gz-push.js"
+main = "worker/gz-push.js"
 compatibility_date = "2026-12-26"
 
 [vars]
