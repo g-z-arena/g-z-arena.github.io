@@ -217,6 +217,96 @@ async function processWheel(env) {
   }
 }
 
+/* ---------- أكواد الهدايا ---------- */
+const CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const codeNorm = v => String(v || '').toUpperCase().replace(/[\s_]+/g, '').replace(/[^A-Z0-9-]/g, '').slice(0, 32);
+function codeGen() {
+  const a = new Uint8Array(8); crypto.getRandomValues(a);
+  const c = Array.from(a, x => CODE_ALPHA[x % CODE_ALPHA.length]).join('');
+  return 'GZ-' + c.slice(0, 4) + '-' + c.slice(4);
+}
+async function codeRollback(env, code, uid) {
+  await env.DB.prepare('DELETE FROM code_use WHERE code=?1 AND uid=?2').bind(code, uid).run().catch(() => {});
+  await env.DB.prepare('UPDATE codes SET used=MAX(used-1,0) WHERE code=?1').bind(code).run().catch(() => {});
+}
+
+/* ---------- تنظيف حسابات Ghost ---------- */
+const GH_SUFFIX = '@ghost.gzarena.app';
+const ghDefault = () => ({on: false, days: 60, cur: '', last: 0, deleted: 0, lastRun: 0});
+async function ghCfg(env) {
+  const r = await env.DB.prepare("SELECT v FROM kv WHERE k='ghost_clean'").first();
+  let o = {}; try { o = r ? JSON.parse(r.v) : {}; } catch {}
+  const d = ghDefault();
+  return {on: o.on === true, days: Math.min(365, Math.max(14, Math.round(+o.days || d.days))), cur: String(o.cur || ''), last: +o.last || 0, deleted: +o.deleted || 0, lastRun: +o.lastRun || 0};
+}
+const ghSave = (env, c) => env.DB.prepare("INSERT INTO kv(k,v) VALUES('ghost_clean',?1) ON CONFLICT(k) DO UPDATE SET v=?1").bind(JSON.stringify(c)).run();
+async function ghBatch(env, token, size) {
+  const u = 'https://identitytoolkit.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/accounts:batchGet?maxResults=' + size + (token ? '&nextPageToken=' + encodeURIComponent(token) : '');
+  const r = await fetch(u, {headers: {Authorization: 'Bearer ' + await accessToken(env, SCOPE_AUTH)}});
+  if (!r.ok) throw new Error('batchGet ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 120));
+  const j = await r.json();
+  return {users: j.users || [], next: j.nextPageToken || ''};
+}
+/* بيمسح بيانات اللاعب من Firestore بـcommit واحد (المستند + اليوزرنيم + الحضور + عيّنة من المجموعات الفرعية) */
+async function ghWipeDocs(env, uid) {
+  const base = 'projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/';
+  const dels = [base + 'users/' + uid, base + 'presence/' + uid];
+  const u = await fsGetFull(env, 'users/' + uid).catch(() => null);
+  const un = u && String(u.username || '').toLowerCase();
+  if (un && /^gz_[a-z0-9_]{1,13}$/.test(un)) dels.push(base + 'usernames/' + un);
+  const tok = await accessToken(env);
+  for (const sub of ['friends', 'accs', 'pokes', 'invites']) {
+    try {
+      const r = await fetch('https://firestore.googleapis.com/v1/' + base + 'users/' + uid + '/' + sub + '?pageSize=50&mask.fieldPaths=__name__', {headers: {Authorization: 'Bearer ' + tok}});
+      if (r.ok) for (const d of ((await r.json()).documents || [])) dels.push(d.name);
+    } catch {}
+  }
+  const r = await fetch('https://firestore.googleapis.com/v1/' + base.replace(/documents\/$/, '') + 'documents:commit', {
+    method: 'POST', headers: {Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json'}, body: JSON.stringify({writes: dels.map(d => ({delete: d}))}),
+  });
+  if (!r.ok) throw new Error('wipe ' + r.status);
+  return dels.length;
+}
+/* فحص صفحات من حسابات Auth. dry=true بيعدّ بس ومابيمسحش. limit = أقصى عدد حسابات للمسح */
+async function ghScan(env, cfg, {pages, limit, dry}) {
+  const cut = Date.now() - cfg.days * 86400e3;
+  let tok = dry ? '' : cfg.cur, seen = 0, ghosts = 0, stale = 0, del = 0, sample = [];
+  for (let i = 0; i < pages; i++) {
+    const pg = await ghBatch(env, tok, 1000);
+    for (const a of pg.users) {
+      seen++;
+      if (!String(a.email || '').toLowerCase().endsWith(GH_SUFFIX)) continue;
+      ghosts++;
+      const lt = +a.lastLoginAt || +a.createdAt || 0;
+      if (!lt || lt > cut) continue;
+      stale++;
+      if (sample.length < 5) sample.push({id: String(a.email).split('@')[0], days: Math.floor((Date.now() - lt) / 86400e3)});
+      if (!dry && del < limit) {
+        try {
+          await ghWipeDocs(env, a.localId);
+          await idtCall(env, 'delete', {localId: a.localId});
+          del++;
+        } catch (e) { console.log('ghost del', e && e.message); }
+      }
+    }
+    tok = pg.next;
+    if (!tok) break;
+    if (!dry && del >= limit) break;
+  }
+  return {seen, ghosts, stale, del, sample, next: tok, more: !!tok};
+}
+async function processGhost(env) {
+  const cfg = await ghCfg(env), now = Date.now();
+  if (!cfg.on || now - cfg.lastRun < 5 * 60e3) return;
+  cfg.lastRun = now;
+  const r = await ghScan(env, cfg, {pages: 3, limit: 4, dry: false});
+  /* لو مسحنا حسابات بنرجع لنفس الصفحة عشان مانفوّتش حد، وإلا بنكمّل للصفحة اللي بعدها */
+  cfg.cur = r.del > 0 ? cfg.cur : r.next;
+  cfg.deleted += r.del; cfg.last = now;
+  await ghSave(env, cfg);
+  if (r.del) await adminLog(env, 'ghost-clean:' + r.del, '', '', '');
+}
+
 /* ---------- D1 ---------- */
 let READY = false;
 async function ensureDb(env) {
@@ -229,6 +319,9 @@ async function ensureDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_devices(id TEXT PRIMARY KEY, uid TEXT, label TEXT, ua TEXT, scr TEXT, tz TEXT, lang TEXT, ip TEXT, cc TEXT, city TEXT, asn TEXT, first INTEGER, last INTEGER, n INTEGER DEFAULT 1, trusted INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_log(id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, ev TEXT, dev TEXT, ip TEXT, cc TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wheel(uid TEXT PRIMARY KEY, last INTEGER, nt INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY, gz INTEGER DEFAULT 0, xp INTEGER DEFAULT 0, items TEXT DEFAULT \'[]\', max INTEGER DEFAULT 0, used INTEGER DEFAULT 0, exp INTEGER DEFAULT 0, active INTEGER DEFAULT 1, note TEXT DEFAULT \'\', t INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS code_use(code TEXT, uid TEXT, t INTEGER, PRIMARY KEY(code, uid))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS code_try(uid TEXT, t INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wheel_log(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, t INTEGER, kind TEXT, amt INTEGER, item TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS camp(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, url TEXT, cur TEXT, status TEXT, sent INTEGER DEFAULT 0, created INTEGER)'),
   ]);
@@ -463,6 +556,7 @@ export default {
         try { await processEvents(env, cfg, t); } catch (e) { console.log('events error', e && e.message); }
         try { await processComeback(env, cfg, t); } catch (e) { console.log('comeback error', e && e.message); }
         try { await processWheel(env); } catch (e) { console.log('wheel cron error', e && e.message); }
+        try { await processGhost(env); } catch (e) { console.log('ghost cron error', e && e.message); }
         await runCampaign(env);
       }
       catch (e) { console.log('cron error', e && e.message); }
@@ -583,6 +677,97 @@ export default {
         }
       }
 
+      if (url.pathname === '/code') {
+        const now = Date.now();
+        if (b.op && b.op !== 'redeem') {
+          if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+          if (b.op === 'list') {
+            const {results} = await env.DB.prepare('SELECT code,gz,xp,items,max,used,exp,active,note,t FROM codes ORDER BY t DESC LIMIT 300').all();
+            return json(req, {ok: true, now, rows: (results || []).map(x => ({...x, items: (() => { try { return JSON.parse(x.items); } catch { return []; } })()}))});
+          }
+          if (b.op === 'create') {
+            const gz = Math.min(100000, Math.max(0, Math.round(+b.gz || 0))), xp = Math.min(100000, Math.max(0, Math.round(+b.xp || 0)));
+            const items = [...new Set((Array.isArray(b.items) ? b.items : []).map(String))].filter(x => /^[\w.-]{1,80}$/.test(x)).slice(0, 10);
+            const max = Math.min(100000, Math.max(0, Math.round(+b.max || 0))), exp = +b.exp > now ? Math.round(+b.exp) : 0;
+            const note = String(b.note || '').slice(0, 80), cnt = Math.min(50, Math.max(1, Math.round(+b.count || 1)));
+            if (!gz && !xp && !items.length) return json(req, {error: 'empty'}, 400);
+            for (const id of items) if (!await fsGet(env, 'shop/' + id).catch(() => null)) return json(req, {error: 'no-item', item: id}, 400);
+            let custom = b.code ? codeNorm(b.code) : '';
+            if (custom && (custom.length < 4 || cnt > 1)) return json(req, {error: 'code'}, 400);
+            const made = [];
+            for (let i = 0; i < cnt; i++) {
+              for (let tr = 0; tr < 6; tr++) {
+                const c = custom || codeGen();
+                const r = await env.DB.prepare('INSERT OR IGNORE INTO codes(code,gz,xp,items,max,used,exp,active,note,t) VALUES(?1,?2,?3,?4,?5,0,?6,1,?7,?8)').bind(c, gz, xp, JSON.stringify(items), max, exp, note, now).run();
+                if (r.meta.changes) { made.push(c); break; }
+                if (custom) return json(req, {error: 'exists'}, 409);
+              }
+            }
+            await adminLog(env, 'code-create:' + made.length, '', ip, cf.country);
+            return json(req, {ok: true, codes: made});
+          }
+          const c = codeNorm(b.code);
+          if (b.op === 'toggle') {
+            const r = await env.DB.prepare('UPDATE codes SET active=CASE WHEN active=1 THEN 0 ELSE 1 END WHERE code=?1').bind(c).run();
+            return json(req, {ok: true, n: r.meta.changes});
+          }
+          if (b.op === 'delete') {
+            await env.DB.prepare('DELETE FROM codes WHERE code=?1').bind(c).run();
+            await env.DB.prepare('DELETE FROM code_use WHERE code=?1').bind(c).run();
+            await adminLog(env, 'code-delete', c, ip, cf.country);
+            return json(req, {ok: true});
+          }
+          if (b.op === 'who') {
+            const {results} = await env.DB.prepare('SELECT uid,t FROM code_use WHERE code=?1 ORDER BY t DESC LIMIT 30').bind(c).all();
+            const rows = [];
+            for (const x of (results || [])) { const u = await fsGet(env, 'users/' + x.uid).catch(() => null); rows.push({uid: x.uid, t: x.t, name: u && u.name || '', un: u && u.username || ''}); }
+            return json(req, {ok: true, rows});
+          }
+          return json(req, {error: 'op'}, 400);
+        }
+        /* ---- استخدام كود (لاعب) ---- */
+        if ((claims.firebase || {}).sign_in_provider === 'anonymous') return json(req, {error: 'guest'}, 403);
+        if (/@ghost\.gzarena\.app$/i.test(String(claims.email || ''))) return json(req, {error: 'ghost'}, 403);
+        const code = codeNorm(b.code);
+        if (code.length < 4) return json(req, {error: 'invalid'}, 400);
+        const tr = await env.DB.prepare('SELECT COUNT(*) n FROM code_try WHERE uid=?1 AND t>?2').bind(uid, now - 600e3).first();
+        if (tr && tr.n >= 8) return json(req, {error: 'rate'}, 429);
+        const bad = async e => { await env.DB.prepare('INSERT INTO code_try(uid,t) VALUES(?1,?2)').bind(uid, now).run(); env.DB.prepare('DELETE FROM code_try WHERE t<?1').bind(now - 3600e3).run().catch(() => {}); return json(req, {error: e}, 400); };
+        const row = await env.DB.prepare('SELECT * FROM codes WHERE code=?1').bind(code).first();
+        if (!row || !row.active) return bad('invalid');
+        if (row.exp > 0 && row.exp < now) return json(req, {error: 'expired'}, 400);
+        if (row.max > 0 && row.used >= row.max) return json(req, {error: 'full'}, 400);
+        if (await env.DB.prepare('SELECT 1 x FROM code_use WHERE code=?1 AND uid=?2').bind(code, uid).first()) return json(req, {error: 'used'}, 400);
+        const u = await fsGetFull(env, 'users/' + uid);
+        if (!u) return json(req, {error: 'no-profile'}, 404);
+        let ids = []; try { ids = JSON.parse(row.items || '[]'); } catch {}
+        const give = [], tf = [];
+        for (const id of ids) {
+          const it = await fsGetFull(env, 'shop/' + id).catch(() => null);
+          if (!it) continue;
+          const own = (u.inv || []).includes(id) || (it.type === 'avatar' && it.file && (u.shAv || []).includes('img:sh/' + it.file));
+          if (own) continue;
+          give.push({id, type: it.type, name: String(it.name || '').slice(0, 40), file: it.file || ''});
+          tf.push({fieldPath: 'inv', appendMissingElements: {values: [{stringValue: id}]}});
+          if (it.type === 'avatar' && it.file) tf.push({fieldPath: 'shAv', appendMissingElements: {values: [{stringValue: 'img:sh/' + it.file}]}});
+        }
+        if (row.gz > 0) tf.push({fieldPath: 'gz', increment: {integerValue: String(row.gz)}});
+        if (row.xp > 0) tf.push({fieldPath: 'xp', increment: {integerValue: String(row.xp)}});
+        if (!tf.length) return json(req, {error: 'nothing'}, 400);
+        /* حجز ذرّي: مرة واحدة لكل لاعب (المفتاح الأساسي) وعدد الاستخدامات الكلي */
+        const ins = await env.DB.prepare('INSERT OR IGNORE INTO code_use(code,uid,t) VALUES(?1,?2,?3)').bind(code, uid, now).run();
+        if (!ins.meta.changes) return json(req, {error: 'used'}, 400);
+        const up = await env.DB.prepare('UPDATE codes SET used=used+1 WHERE code=?1 AND active=1 AND (max=0 OR used<max)').bind(code).run();
+        if (!up.meta.changes) { await env.DB.prepare('DELETE FROM code_use WHERE code=?1 AND uid=?2').bind(code, uid).run(); return json(req, {error: 'full'}, 400); }
+        try { await fsTransform(env, 'users/' + uid, tf); }
+        catch (e) {
+          console.log('code apply', e && e.message);
+          await codeRollback(env, code, uid);
+          return json(req, {error: 'apply-failed', detail: String(e && e.message || e).slice(0, 200)}, 502);
+        }
+        return json(req, {ok: true, gz: row.gz, xp: row.xp, items: give, after: {gz: (+u.gz || 0) + row.gz, xp: (+u.xp || 0) + row.xp}});
+      }
+
       if (url.pathname.startsWith('/admin/')) {
         const op = url.pathname.slice(7);
         if (op === 'claim') {
@@ -594,6 +779,25 @@ export default {
           return json(req, {ok: true});
         }
         if (!isAdmin) return json(req, {error: 'forbidden'}, 403);
+
+        if (op === 'ghost') {
+          const gc = await ghCfg(env);
+          if (b.act === 'set') {
+            gc.on = b.on === true; gc.days = Math.min(365, Math.max(14, Math.round(+b.days || 60)));
+            await ghSave(env, gc);
+            await adminLog(env, 'ghost-set:' + (gc.on ? 'on' : 'off') + ':' + gc.days, '', ip, cf.country);
+          } else if (b.act === 'preview') {
+            const r = await ghScan(env, gc, {pages: 5, limit: 0, dry: true});
+            return json(req, {ok: true, ...gc, scan: r});
+          } else if (b.act === 'run') {
+            const r = await ghScan(env, gc, {pages: 3, limit: 4, dry: false});
+            gc.cur = r.del > 0 ? gc.cur : r.next; gc.deleted += r.del; gc.last = Date.now();
+            await ghSave(env, gc);
+            if (r.del) await adminLog(env, 'ghost-clean:' + r.del, '', ip, cf.country);
+            return json(req, {ok: true, ...gc, scan: r});
+          }
+          return json(req, {ok: true, ...gc});
+        }
 
         if (op === 'seen') {
           const id = String(b.dev || '');

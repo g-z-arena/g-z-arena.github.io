@@ -391,7 +391,7 @@ main:has(#rzb)+.gzf{display:none}
 .ghsep{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--muted);font-size:12px}.ghsep:before,.ghsep:after{content:'';flex:1;height:1px;background:var(--line)}
 .ghc{max-width:380px}.ghid{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:#ffffff0d;border:1px dashed #8b3dff88}.ghid div{display:flex;flex-direction:column;align-items:flex-start;text-align:start}.ghid small{color:var(--muted);font-size:11px}.ghid b{font-size:16px;color:var(--gold)}.ghid .ms{margin:0}
 .ghl{list-style:none;margin:10px 0 0;padding:0;text-align:start;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}
+.ghw{border-color:#8b3dff88;background:linear-gradient(135deg,#8b3dff22,transparent)}.cdc{border-color:#ffb40066;background:linear-gradient(135deg,#ffb40018,transparent)}.cd-gift{font-size:54px;line-height:1;margin:6px 0}.cd-rw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.cd-rw .chip{font-size:14px;padding:6px 12px}.cda-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#ffffff14)}.cda-row .cn{font-family:ui-monospace,monospace;letter-spacing:1px;font-weight:700;direction:ltr}.cda-it{display:inline-flex;gap:4px;align-items:center;background:#ffffff10;border-radius:8px;padding:2px 8px;font-size:12px}.cda-sg{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:4px}.cda-sg button{text-align:right;background:#ffffff0c;border:0;color:inherit;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit}.cda-sg button:hover{background:#ffffff1c}
 .rzbar{position:relative;display:flex;align-items:center;gap:6px;animation:rzin .3s}.rzbar .rx{margin:0;flex:1}@keyframes rzin{from{opacity:0;transform:translateY(-6px)}}
 .rzmb{flex:none;padding:6px 10px}.rzmb .ms{font-size:22px;margin:0}
 .rzm{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:40;display:flex;flex-direction:column;gap:6px;min-width:210px;padding:10px;border-radius:14px;background:#0b1233f7;border:1px solid var(--line);box-shadow:0 14px 34px #000b;animation:rzin .18s}.rzm .btn{justify-content:flex-start;text-align:start}.rzm .ms{margin:0;margin-inline-end:6px;font-size:20px;vertical-align:-.3em}.rzc{font:800 13px Cairo;color:var(--gold);padding:2px 4px 6px;border-bottom:1px solid #ffffff1a}.rzm .rzl{color:#ff7a7a;border-color:#ff7a7a55}
@@ -1861,7 +1861,8 @@ async function adminSec(box){
     <p class="muted" style="margin:6px 0 0">تغيير الباسورد بيلغي الجلسات التانية تلقائيًا.</p></div>
   <div class="card"><b>⏱️ قفل الأدمن عند الخمول</b>
     <select data-ch="secidle"><option value="0" ${im===0?'selected':''}>مقفول</option>${[15,30,60,120].map(m=>`<option value="${m}" ${im===m?'selected':''}>بعد ${m} دقيقة</option>`).join('')}</select>
-    <p class="muted" style="margin:6px 0 0">لو سبت الموقع مفتوح من غير ما تلمسه، الحساب بيتقفل لوحده.</p></div>`}
+    <p class="muted" style="margin:6px 0 0">لو سبت الموقع مفتوح من غير ما تلمسه، الحساب بيتقفل لوحده.</p></div>
+  <div class="card" id="ghadm"><b>👻 تنظيف حسابات Ghost</b><div class="muted" style="margin-top:6px">بنحمّل…</div></div>`;ghAdminLoad()}
 ACT.secrf=()=>adminTab('sec');
 ACT.secclaim=async el=>{el.disabled=true;try{await pushAdmin('/admin/claim');await S.user.getIdToken(true);S.aclaim=(await S.user.getIdTokenResult()).claims.admin===true;toast(S.aclaim?'✅ الحماية اتفعّلت':'اتفعّلت — حدّث الصفحة','ok');adminTab('sec')}
   catch(e){toast('فشل التفعيل: '+(e.message||e),'bad');el.disabled=false}};
@@ -2003,6 +2004,7 @@ let LO_OK=false,HAD_USER=false;
 ACT.logout0=()=>{LO_OK=true;return signOut(auth).then(()=>{const a=accGet();delete a[SLOT];accPut(a);const ks=Object.keys(a);if(ks.length){accSwitchTo(ks[0]);return}try{localStorage.setItem(SLK,'0')}catch{}go('/')})};
 
 /* ---------- username في البروفايل (للحسابات القديمة) ---------- */
+const cdCardHTML=()=>(S.ghost||S.guest||!S.user||!S.profile||S.profile.guest)?'':`<div class="card cdc"><b>🎟️ كود هدية</b><p class="muted" style="margin:4px 0 8px;font-size:12.5px">معاك كود؟ اكتبه هنا واستلم جايزتك. كل كود بتستخدمه مرة واحدة بس.</p><div class="row" style="gap:6px"><input id="cdin" placeholder="GZ-XXXX-XXXX" dir="ltr" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:1;text-transform:uppercase;letter-spacing:1px" data-enter="redeem"><button class="btn gold" data-a="redeem">استلم</button></div></div>`;
 const unCardHTML=p=>(S.ghost?ghCardHTML():'')+(p.username
   ?`<div class="card unc"><b>🪪 اليوزرنيم بتاعك</b><div class="unrow"><span class="unv" dir="ltr">@${esc(p.username)}</span><button class="btn ghost sm" data-a="copyun">📋 نسخ</button></div><p class="muted" style="font-size:12px;margin-top:6px">ابعته لصحابك عشان يضيفوك</p></div>`
   :`<div class="card unw"><b>⚠️ لازم تحط يوزرنيم</b><p class="muted" style="margin:4px 0 8px">من غيره مش هتقدر تضيف أصحاب ولا حد هيقدر يضيفك. اختاره بعناية — مش بيتغيّر بعد ما تحفظه.</p><div class="unin"><span>@</span><input id="unin" placeholder="username" dir="ltr" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" data-a-input="unfmt" data-enter="saveun"></div><button class="btn gold" style="width:100%;margin-top:6px" data-a="saveun">حفظ اليوزرنيم</button></div>`);
@@ -2176,7 +2178,7 @@ function buildShell(){
 function updateHeader(){const h=$('#hd');if(!h)return;const p=S.profile;try{accSave()}catch{}if(p&&S.user)lvNote();
   h.innerHTML=S.user&&p?`<a href="/profile" class="chip" style="text-decoration:none;color:inherit">${AVH(p.avatar,p.eq&&p.eq.frame)} <span class="hdn">${NM(p.name,p)}</span>${VF(p)} • Lv ${lvl(p.xp)}${(FR.inc.length+FR.gin.length)?`<b class="dotb">${FR.inc.length+FR.gin.length}</b>`:''}</a>`:`<button class="btn ghost sm" data-a="authopen" data-v="login">دخول</button> <button class="btn sm" data-a="authopen" data-v="reg">إنشاء حساب</button>`}
 const pth=k=>k==='home'?'/':'/'+k;
-const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',wheel:'wh',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
+const ADMIN_TABS={questions:'q','quiz-games':'g','anti-cheat':'ac',security:'sec',wheel:'wh',codes:'cd',puzzles:'p',events:'e',news:'nw',rooms:'r',avatars:'av',shop:'sh',stats:'st','xp-rewards':'xp',players:'u',notifications:'nt'};
 const ADMIN_SLUG=Object.fromEntries(Object.entries(ADMIN_TABS).map(([k,v])=>[v,k]));
 const HOME_TITLE=document.title; /* العنوان الكامل من الـ<title> الثابت */
 const PAGE_T={shop:'متجر GZ',games:'الألعاب',leaderboard:'المتصدرين',events:'الفعاليات',profile:'البروفايل',admin:'لوحة الأدمن',room:'غرفة لعب',play:'لعب فردي',quiz:'جيمر كويز',diag:'فحص الصلاحيات',sponsor:'ادعمنا'};
@@ -3055,7 +3057,7 @@ async function viewProfile(uid){
     <div class="pc-stats"><div><em>🎮</em><b>${p.played||0}</b>ألعاب</div><div><em>🏆</em><b>${p.wins||0}</b>انتصارات</div><div><em>⭐</em><b title="${bal(p)}">${fmtN(bal(p))}</b>XP الحالي</div><div><em>🪙</em><b title="${gzBal(p)}">${fmtN(gzBal(p))}</b>عملات GZ</div></div>
     ${st.top.length?`<div class="pc-top3">${st.top.map(([k])=>`<span class="chip">${GI[k]} ${GN[k]}</span>`).join('')}</div>`:''}${pcSince?`<div class="pc-since">عضو من ${pcSince}</div>`:''}
     <div class="row pc-btns">${mine?'<button class="btn" data-a="pstudio">✏️ تعديل</button>':''}<button class="btn gold" data-a="sharecard">📤 مشاركة الكارت</button><button class="btn ghost" data-a="copyprofile">🔗 نسخ الرابط</button>${mine&&S.admin?'<a class="btn ghost" href="/admin" style="text-decoration:none;border-color:#4c5bd6">⚙️ لوحة الأدمن</a>':''}</div></div>
-  ${mine?unCardHTML(p)+'<div class="card" id="frc"></div>':'<div class="card center" id="frb"></div>'}
+  ${mine?unCardHTML(p)+cdCardHTML()+'<div class="card" id="frc"></div>':'<div class="card center" id="frb"></div>'}
   ${clWrap('ti','🏷️ الألقاب',`<span class="chip">${TITLES.filter(t=>t.ok(p)).length}/${TITLES.length}</span>`,`<div>${TITLES.map(t=>{const on=t.ok(p);return `<span class="badge ${on?'':'lock'}" title="${t.d}">${t.n}${on?'':' — '+t.d}</span>`}).join('')}</div>`)}
   <div class="card"><b>🎮 أفضل 3 ألعاب</b>${st.top.map(([k,v],i)=>`<div class="item"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><span style="font-size:26px">${GI[k]}</span><div class="g"><b>${GN[k]}</b><div class="muted">${v.p} مرة لعب • ${WING.has(k)?(v.w||0)+' فوز':bestTxt(k,p)}</div></div></div>`).join('')||'<p class="muted">العب كام لعبة وهتظهر هنا ألعابك المفضلة</p>'}</div>
   <div class="card"><b>📈 معدل الفوز في الألعاب</b>${wr||'<p class="muted">لسه مفيش مباريات متسجّلة</p>'}</div>
@@ -3569,6 +3571,112 @@ function whaStatHTML(st,er){if(!st)return `<div class="muted" style="color:var(-
   return `<div class="wha-st"><div><b>${nf(st.total||0)}</b><small>كل اللفّات</small></div><div><b>${nf(n7)}</b><small>لفّات 7 أيام</small></div><div><b>${nf(st.uniq7||0)}</b><small>لاعبين نشطين 7 أيام</small></div><div><b>${nf(st.players||0)}</b><small>لعبوا العجلة قبل كده</small></div><div><b>${nf(st.open||0)}</b><small>العجلة مفتوحة قدامهم</small></div><div><b>🪙 ${nf(g('gz'))}</b><small>GZ اتوزّع (7 أيام)</small></div><div><b>⭐ ${nf(g('xp'))}</b><small>XP اتوزّع (7 أيام)</small></div></div>
   <div class="muted" style="margin:10px 0 2px">لفّات آخر 14 يوم</div><div class="wha-bars">${d.map(([k,v])=>`<i style="height:${Math.max(3,v/mx*100)}%" title="${new Date(k*864e5).toLocaleDateString('ar-EG')}: ${v}"></i>`).join('')}</div>
   ${(st.items||[]).length?`<div class="muted" style="margin-top:8px">أكتر عناصر اتوزّعت: ${st.items.map(x=>esc(nm(x.item))+' ×'+x.n).join(' • ')}</div>`:''}`}
+/* ===== CODES-BEGIN: أكواد الهدايا + تنظيف Ghost ===== */
+const CD_ERR={invalid:'الكود ده مش صح ❌ اتأكد من الكتابة',used:'إنت استخدمت الكود ده قبل كده',expired:'الكود ده انتهى ⌛',full:'الكود ده خلص استخداماته',rate:'محاولات كتير غلط — جرّب بعد شوية',ghost:'وضع Ghost مفيهوش أكواد — اربط إيميل الأول',guest:'سجّل دخولك الأول',nothing:'الكود ده مفيهوش حاجة جديدة ليك (كل عناصره عندك)','no-profile':'مفيش بروفايل — سجّل دخول تاني','apply-failed':'معرفناش نسلّم الجايزة دلوقتي — جرّب تاني بعد شوية (الكود لسه سليم)'};
+let CDBUSY=false;
+ACT.redeem=async el=>{
+  if(S.ghost)return ghNoXp();
+  if(!S.user||!S.profile||S.profile.guest||S.guest)return toast('سجّل دخولك الأول','bad');
+  const inp=document.getElementById('cdin'),code=((inp&&inp.value)||'').trim();
+  if(code.length<4)return toast('اكتب الكود الأول','bad');
+  if(CDBUSY)return;CDBUSY=true;const btn=el&&el.tagName==='BUTTON'?el:document.querySelector('.cdc button');if(btn)btn.disabled=true;
+  try{
+    const r=await pushAdmin('/code',{op:'redeem',code}),pf=S.profile;
+    if(r.after){pf.xp=r.after.xp;pf.gz=r.after.gz}
+    const its=r.items||[];
+    for(const i of its){pf.inv=[...(pf.inv||[]),i.id];if(i.type==='avatar'&&i.file)pf.shAv=[...(pf.shAv||[]),'img:sh/'+i.file]}
+    try{await warmShop();for(const i of its)if(!SHOPC[i.id])await shOne(i.id)}catch{}
+    if(inp)inp.value='';
+    const chips=[r.gz>0?`<span class="chip">🪙 +${nf(r.gz)} GZ</span>`:'',r.xp>0?`<span class="chip">⭐ +${nf(r.xp)} XP</span>`:'',...its.map(i=>{const x=SHOPC[i.id];return `<span class="chip">${x?shMini(x):'🎁'} ${esc(i.name||(x&&x.name)||'عنصر')}</span>`})].join('');
+    $('#modal').innerHTML=`<div class="modal" data-a="closeauth"><div class="card am center"><button class="x" data-a="closeauth">✕</button><div class="cd-gift">🎁</div><h3 style="margin:0">استلمت الهدية!</h3><div class="cd-rw">${chips}</div>${its.length?'<div class="muted" style="font-size:12.5px">العناصر اتضافت لحقيبتك — ألبسها من «ممتلكاتي»</div>':''}<button class="btn gold" style="margin-top:12px" data-a="closeauth">تمام 🎉</button></div></div>`;
+    try{navigator.vibrate&&navigator.vibrate([60,30,60])}catch{}
+    updateHeader();
+  }catch(e){toast(CD_ERR[e.message]||('⚠️ '+(e.message||'خطأ')+' — اتأكد إن الـWorker الجديد منشور'),'bad')}
+  finally{CDBUSY=false;if(btn)btn.disabled=false}
+};
+/* ---- لوحة الأدمن ---- */
+let CDA={rows:[],items:[],q:'',err:''};
+const cdaDate=ms=>ms>0?new Date(ms).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'}):'من غير انتهاء';
+const cdaItem=id=>{const x=SHOPC[id];return `<span class="cda-it">${x?shMini(x):'🎁'} ${esc(x?x.name:id)}</span>`};
+function cdaRows(now){
+  if(!CDA.rows.length)return '<div class="muted" style="padding:10px 0">مفيش أكواد لسه.</div>';
+  return CDA.rows.map(r=>{const ex=r.exp>0&&r.exp<now,fl=r.max>0&&r.used>=r.max,st=!r.active?['⏸ موقوف','#7a1228']:ex?['⌛ منتهي','#7a5a12']:fl?['✔ خلص','#2a4a7a']:['🟢 شغال','#14683f'];
+    const rw=[r.gz?`<span class="cda-it">🪙 ${nf(r.gz)}</span>`:'',r.xp?`<span class="cda-it">⭐ ${nf(r.xp)}</span>`:'',...(r.items||[]).map(cdaItem)].join('');
+    return `<div class="cda-row"><span class="cn">${esc(r.code)}</span><span class="chip" style="background:${st[1]}">${st[0]}</span>
+     <span class="muted" style="font-size:12px">${nf(r.used)}${r.max>0?' / '+nf(r.max):''} استخدام · ${cdaDate(r.exp)}${r.note?' · '+esc(r.note):''}</span>
+     <div style="flex-basis:100%;display:flex;gap:4px;flex-wrap:wrap">${rw}</div>
+     <div class="row" style="gap:6px;flex-basis:100%"><button class="btn ghost sm" data-a="cdcopy" data-v="${esc(r.code)}">📋 نسخ</button><button class="btn ghost sm" data-a="cdwho" data-v="${esc(r.code)}">👥 مين استخدمه</button><button class="btn ghost sm" data-a="cdtog" data-v="${esc(r.code)}">${r.active?'⏸ إيقاف':'▶ تفعيل'}</button><button class="btn ghost sm" style="color:#ff6b81" data-a="cddel" data-v="${esc(r.code)}">🗑️ حذف</button></div><div id="cdw_${esc(r.code)}"></div></div>`}).join('');
+}
+function cdaSug(){
+  const q=CDA.q.trim().toLowerCase();if(q.length<1)return '';
+  const all=Object.values(SHOPC||{}).filter(x=>x&&x.id&&x.type!=='pack'&&!CDA.items.includes(x.id)&&String(x.name||'').toLowerCase().includes(q)).slice(0,12);
+  return all.length?all.map(x=>`<button data-a="cdadd" data-v="${esc(x.id)}">${shMini(x)} ${esc(x.name||x.id)} <span class="muted" style="font-size:11px">(${esc(x.type)})</span></button>`).join(''):'<div class="muted" style="padding:6px">مفيش نتيجة</div>';
+}
+function cdaPick(){const b=document.getElementById('cdsel');if(b)b.innerHTML=CDA.items.length?CDA.items.map(id=>`<span class="cda-it" style="cursor:pointer" data-a="cdrm" data-v="${esc(id)}">${cdaItem(id)} ✕</span>`).join(' '):'<span class="muted" style="font-size:12px">مفيش عناصر مختارة</span>'}
+async function adminCodes(box){
+  if(!box)return;
+  try{await warmShop()}catch{}
+  let rs=null;CDA.err='';
+  try{rs=await pushAdmin('/code',{op:'list'})}catch(e){CDA.err=String(e.message||e)}
+  if(!$('#at')||AT!=='cd')return;
+  CDA.rows=rs?rs.rows:[];CDA.items=[];CDA.q='';
+  box.innerHTML=`<div class="card"><b>🎟️ إنشاء كود هدية</b>
+   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+    <label class="muted">الكود (سيبه فاضي لتوليد تلقائي)<input id="cd_c" dir="ltr" maxlength="32" placeholder="GZ-XXXX-XXXX" style="text-transform:uppercase;width:170px"></label>
+    <label class="muted">🪙 GZ<input id="cd_g" type="number" min="0" max="100000" value="0" style="width:90px"></label>
+    <label class="muted">⭐ XP<input id="cd_x" type="number" min="0" max="100000" value="0" style="width:90px"></label>
+    <label class="muted">أقصى عدد استخدامات (0 = من غير حد)<input id="cd_m" type="number" min="0" max="100000" value="1" style="width:110px"></label>
+    <label class="muted">ينتهي في<input id="cd_e" type="date" style="width:150px"></label>
+    <label class="muted">كمية (لو عايز أكتر من كود)<input id="cd_n" type="number" min="1" max="50" value="1" style="width:80px"></label>
+    <label class="muted">ملاحظة<input id="cd_t" maxlength="80" placeholder="مثلاً: جايزة مسابقة" style="width:170px"></label></div>
+   <div style="margin-top:8px"><div class="muted" style="font-size:12.5px">🎁 عناصر من المتجر (اختياري)</div><input id="cd_q" placeholder="ابحث باسم العنصر…" data-a-input="cdq" autocomplete="off"><div id="cdsg" class="cda-sg"></div><div id="cdsel" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>
+   <p class="muted" style="margin:8px 0 0;font-size:12.5px">كل لاعب يقدر يستخدم الكود مرة واحدة بس. «أقصى عدد استخدامات» هو عدد اللاعبين اللي يقدروا يستخدموه إجمالاً. الأكواد المتعددة بتتولّد تلقائي ولازم تكون من غير كود مخصص.</p>
+   <button class="btn gold" data-a="cdmake" style="margin-top:6px">➕ إنشاء</button><div id="cdout" style="margin-top:8px"></div></div>
+  <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>📜 الأكواد (${nf(CDA.rows.length)})</b><button class="btn ghost sm" data-a="cdreload">🔄 تحديث</button></div>${CDA.err?`<div class="muted" style="color:#ff9aa8;margin-top:6px">⚠️ ${esc(CDA.err)} — انشر worker/gz-push.js الجديد</div>`:''}<div id="cdlist">${cdaRows(rs?rs.now:Date.now())}</div></div>`;
+  cdaPick();
+}
+const cdaReload=async()=>{try{const rs=await pushAdmin('/code',{op:'list'});CDA.rows=rs.rows;const l=document.getElementById('cdlist');if(l)l.innerHTML=cdaRows(rs.now)}catch(e){toast('⚠️ '+(e.message||e),'bad')}};
+ACT.cdreload=cdaReload;
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.aInput==='cdq'){CDA.q=t.value;const g=document.getElementById('cdsg');if(g)g.innerHTML=cdaSug()}});
+ACT.cdadd=el=>{const id=el.dataset.v;if(id&&!CDA.items.includes(id)&&CDA.items.length<10)CDA.items.push(id);const q=document.getElementById('cd_q');if(q)q.value='';CDA.q='';const g=document.getElementById('cdsg');if(g)g.innerHTML='';cdaPick()};
+ACT.cdrm=el=>{CDA.items=CDA.items.filter(x=>x!==el.dataset.v);cdaPick()};
+ACT.cdmake=async el=>{
+  const v=id=>document.getElementById(id).value,gz=+v('cd_g')||0,xp=+v('cd_x')||0,cnt=Math.max(1,+v('cd_n')||1),code=v('cd_c').trim();
+  if(!gz&&!xp&&!CDA.items.length)return toast('حدد جايزة: GZ أو XP أو عنصر','bad');
+  if(cnt>1&&code)return toast('الكمية أكتر من 1 لازم تكون من غير كود مخصص','bad');
+  const ed=v('cd_e'),exp=ed?new Date(ed+'T23:59:59').getTime():0;
+  el.disabled=true;
+  try{const r=await pushAdmin('/code',{op:'create',code,gz,xp,items:CDA.items,max:+v('cd_m')||0,exp,note:v('cd_t'),count:cnt});
+    const out=document.getElementById('cdout');
+    if(out)out.innerHTML=`<div class="item" style="gap:8px"><span style="font-size:18px">✅</span><div class="g"><b>اتعمل ${r.codes.length} كود</b><div style="font-family:ui-monospace,monospace;direction:ltr;line-height:1.8;user-select:all">${r.codes.map(esc).join('<br>')}</div></div><button class="btn ghost sm" data-a="cdcopy" data-v="${esc(r.codes.join('\n'))}">📋 نسخ الكل</button></div>`;
+    await cdaReload();
+  }catch(e){toast(({'no-item':'عنصر مش موجود في المتجر',exists:'الكود ده موجود بالفعل',empty:'حدد جايزة',code:'الكود لازم 4 حروف على الأقل'})[e.message]||('⚠️ '+(e.message||e)),'bad')}
+  finally{el.disabled=false}
+};
+ACT.cdcopy=async el=>{toast(await copyText(el.dataset.v)?'اتنسخ ✅':'مقدرتش أنسخ','ok')};
+ACT.cdtog=async el=>{try{await pushAdmin('/code',{op:'toggle',code:el.dataset.v});await cdaReload()}catch(e){toast('⚠️ '+(e.message||e),'bad')}};
+ACT.cddel=async el=>{if(!await gzConfirm('تحذف الكود '+el.dataset.v+'؟ سجل مين استخدمه هيتمسح.',{icon:'🗑️',danger:true,ok:'احذف'}))return;try{await pushAdmin('/code',{op:'delete',code:el.dataset.v});await cdaReload()}catch(e){toast('⚠️ '+(e.message||e),'bad')}};
+ACT.cdwho=async el=>{const w=document.getElementById('cdw_'+el.dataset.v);if(!w)return;w.innerHTML='<div class="muted">بنحمّل…</div>';
+  try{const r=await pushAdmin('/code',{op:'who',code:el.dataset.v});w.innerHTML=r.rows.length?'<div class="muted" style="font-size:12.5px;line-height:1.8">'+r.rows.map(x=>`• ${esc(x.name||'—')} ${x.un?'<span dir="ltr">@'+esc(x.un)+'</span>':''} — ${new Date(x.t).toLocaleString('ar-EG')}`).join('<br>')+'</div>':'<div class="muted">محدش استخدمه لسه</div>'}catch(e){w.innerHTML='<div class="muted">⚠️ '+esc(e.message||e)+'</div>'}};
+/* ---- تنظيف Ghost (تبويب الأمان) ---- */
+const ghaCard=(d,pv)=>`<b>👻 تنظيف حسابات Ghost</b>
+  <p class="muted" style="margin:6px 0 8px;font-size:12.5px">بيمسح حسابات Ghost اللي ماحدش دخل بيها من فترة (الحساب وبياناته ويوزرنيمه). <b>المسح نهائي ومش بيرجع.</b> الحسابات اللي اتحوّلت لإيميل حقيقي مش بتتأثر. الافتراضي: مقفول.</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><label class="chip" style="cursor:pointer;gap:6px"><input id="gh_on" type="checkbox"${d.on?' checked':''}> تشغيل التنظيف التلقائي</label>
+   <label class="muted">المدة بدون دخول (يوم)<input id="gh_d" type="number" min="14" max="365" value="${d.days}" style="width:80px"></label>
+   <button class="btn ghost sm" data-a="ghset">💾 حفظ</button><button class="btn ghost sm" data-a="ghprev">🔍 معاينة</button><button class="btn ghost sm" style="color:#ff6b81" data-a="ghrun">🧹 نظّف دلوقتي (4 حسابات)</button></div>
+  <div class="muted" style="margin-top:8px;font-size:12.5px">اتمسح لحد دلوقتي: <b>${nf(d.deleted||0)}</b> حساب${d.last?' · آخر تشغيل '+new Date(d.last).toLocaleString('ar-EG'):''}${d.on?' · التنظيف التلقائي بيشتغل كل 5 دقايق على دفعات صغيرة':''}</div>${pv||''}`;
+async function ghAdminLoad(){
+  const c=document.getElementById('ghadm');if(!c)return;
+  try{const d=await pushAdmin('/admin/ghost',{act:'status'});c.innerHTML=ghaCard(d)}catch(e){c.innerHTML='<b>👻 تنظيف حسابات Ghost</b><div class="muted" style="margin-top:6px">⚠️ '+esc(e.message||e)+' — انشر worker/gz-push.js الجديد</div>'}
+}
+const ghaScan=(sc,msg)=>`<div class="item" style="gap:8px;margin-top:8px"><span style="font-size:18px">🔍</span><div class="g"><b>${msg}</b><div class="muted" style="font-size:12.5px">حسابات Ghost اللي اتفحصت: ${nf(sc.ghosts)} · الخاملة: ${nf(sc.stale)}${sc.more?' · (الفحص جزئي، فيه حسابات أكتر)':''}${sc.sample&&sc.sample.length?'<br>أمثلة: '+sc.sample.map(x=>'<span dir="ltr">'+esc(x.id)+'</span> ('+x.days+' يوم)').join('، '):''}</div></div></div>`;
+ACT.ghset=async()=>{const on=document.getElementById('gh_on').checked,days=+document.getElementById('gh_d').value||60;
+  if(on&&!await gzConfirm('تفعّل المسح التلقائي لحسابات Ghost الخاملة أكتر من '+Math.max(14,days)+' يوم؟ المسح نهائي.',{icon:'🧹',danger:true,ok:'فعّل'}))return;
+  try{const d=await pushAdmin('/admin/ghost',{act:'set',on,days});document.getElementById('ghadm').innerHTML=ghaCard(d);toast(d.on?'اتفعّل ✅':'اتحفظ (مقفول) ✅','ok')}catch(e){toast('⚠️ '+(e.message||e),'bad')}};
+ACT.ghprev=async el=>{el.disabled=true;try{const d=await pushAdmin('/admin/ghost',{act:'preview'});document.getElementById('ghadm').innerHTML=ghaCard(d,ghaScan(d.scan,'معاينة (مفيش حاجة اتمسحت)'))}catch(e){toast('⚠️ '+(e.message||e),'bad');el.disabled=false}};
+ACT.ghrun=async el=>{if(!await gzConfirm('هتمسح لحد 4 حسابات Ghost خاملة دلوقتي. المسح نهائي. كمّل؟',{icon:'🧹',danger:true,ok:'امسح'}))return;
+  el.disabled=true;try{const d=await pushAdmin('/admin/ghost',{act:'run'});document.getElementById('ghadm').innerHTML=ghaCard(d,ghaScan(d.scan,'اتمسح '+d.scan.del+' حساب'))}catch(e){toast('⚠️ '+(e.message||e),'bad');el.disabled=false}};
+/* ===== CODES-END ===== */
 async function adminWheel(box){if(!box)return;
   let raw=WH_DEF,stat=null,er='';
   try{const d=await getDoc(doc(db,'config','wheel'));if(d.exists()&&d.data().json)raw=d.data().json}catch(e){er='قراءة الإعدادات: '+(e.code||e.message)}
@@ -4145,7 +4253,7 @@ function viewAdmin(arg){
   if(!S.admin){view().innerHTML='<div class="card center">🔒 للأدمن بس</div>';return}
   if(window.top!==window.self){view().innerHTML='<div class="card center">🔒 لوحة الأدمن مش بتفتح جوه إطار (iframe)</div>';return}
   if(arg)AT=ADMIN_TABS[arg]||AT;else history.replaceState(null,'','/admin/'+ADMIN_SLUG[AT||'st']);
-  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['wh','🎡','عجلة الحظ'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان']]]];
+  const G_=[['نظرة عامة',[['st','📊','الإحصائيات']]],['المحتوى',[['q','🧠','الأسئلة'],['g','🎮','ألعاب الكويز'],['p','🧩','الألغاز'],['e','📅','الفعاليات'],['nw','📰','الأخبار']]],['الاقتصاد',[['xp','⭐','مكافآت XP'],['sh','🛍️','المتجر'],['wh','🎡','عجلة الحظ'],['cd','🎟️','أكواد الهدايا'],['av','🖼️','الأفاتارات']]],['الإدارة',[['u','👥','اللاعبين'],['nt','🔔','الإشعارات'],['r','🚪','الغرف'],['ac','🛡️','منع الغش'],['sec','🔐','الأمان']]]];
   view().innerHTML=`<div class="adm"><div class="adh"><h2>⚙️ لوحة الأدمن</h2><span class="chip" id="adcur"></span><button class="btn sm ghost adrf" data-a="hardrf" title="بيمسح الكاش والـService Worker ويجبر المتصفح يحمّل أحدث نسخة من الموقع">🔄 تحديث إجباري</button><a href="/diag" class="btn sm gold" style="text-decoration:none">🩺 فحص Supabase والمتجر</a></div><nav class="adnav" aria-label="أقسام لوحة الأدمن">${G_.map(([g,a])=>`<span class="adg">${g}</span>`+a.map(([k,i,n])=>`<button data-a="atab" data-v="${k}" data-n="${n}"><span class="ai">${i}</span><span>${n}</span></button>`).join('')).join('')}</nav><div id="at"></div></div>`;
   admCount();adminTab(AT)}
 /* عدّاد الأرقام: أي .skp b[data-n] بيعدّ من صفر لقيمته أول ما يظهر */
@@ -4175,6 +4283,7 @@ async function adminTab(t){if(ADR){ADR();ADR=null}AT=t;document.querySelectorAll
   if(t==='xp'){await adminXp(box)}
   if(t==='ac'){await adminAc(box)}
   if(t==='wh'){await adminWheel(box)}
+  if(t==='cd'){await adminCodes(box)}
   if(t==='sec'){await adminSec(box)}
   if(t==='e'){box.innerHTML=`<div class="card"><b>إضافة بطولة / تحدي / فعالية</b><select id="et"><option value="tournament">بطولة</option><option value="challenge">تحدي</option><option value="event">فعالية</option></select><input id="etl" placeholder="العنوان"><input id="ed" placeholder="الوصف"><input id="eg" placeholder="اللعبة (اختياري)"><input id="ep" placeholder="الجائزة (اختياري)"><input id="edt" type="datetime-local"><button class="btn" data-a="adde">➕ نشر</button></div><p class="muted">الفعاليات الموجودة بتظهر في صفحة "فعاليات" وتقدر تحذفها أو تعلن فائز من هناك.</p>`}
   if(t==='u'){const s=await getDocs(query(collection(db,'users'),orderBy('xp','desc'),limit(300)));ADU={};
