@@ -5,7 +5,7 @@ compatibility_date = "2026-12-26"
 
 [vars]
 FIREBASE_PROJECT_ID = "g-z-arena"
-ADMIN_EMAIL = "YOUR_ADMIN_EMAIL"
+ADMIN_EMAIL = "opaidamazed@gmail.com"
 
 [[d1_databases]]
 binding = "DB"
