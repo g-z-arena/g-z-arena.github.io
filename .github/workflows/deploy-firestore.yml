@@ -38,5 +38,23 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
+      - name: Verify Google credentials
+        run: |
+          test -n "$GOOGLE_APPLICATION_CREDENTIALS"
+          test -s "$GOOGLE_APPLICATION_CREDENTIALS"
+          node -e "
+            const fs = require('fs');
+            const c = JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS));
+            if (
+              c.type !== 'service_account' ||
+              !c.client_email ||
+              !c.private_key
+            ) {
+              console.error('Invalid service account credentials');
+              process.exit(1);
+            }
+            console.log('Credentials file is valid');
+          "
+
       - name: Deploy Firestore Rules
-        run: firebase deploy --only firestore:rules --project g-z-arena
+        run: firebase deploy --only firestore:rules --project g-z-arena --debug
