@@ -488,6 +488,8 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+
+- 🎬 **الملاحقة — Cutscenes:** مشهد بداية للهارب (كشّاف وروبوت بيجري) وعيون الملاحِق وهي بتتفتح، صفّارة إنذار لما الملاحقة تبدأ، مشهد لحظة الإمساك للماسك والمتمسك، نبض أحمر وتنبيه لما يفضل هارب واحد، عدّاد آخر 5 ثواني، ومشهد نهاية (دايرة كشّاف بتضيق على الملاحِقين / شروق شمس للهاربين) قابل للتخطّي بالضغط. بيحترم تقليل الحركة.
 - **New game: الملاحقة (Hunt)** — hide-and-seek for 3–8 players on the Impostor maps. 1–2 seekers wait blindfolded while the others hide in marked spots (✦); then a timed chase: seekers search spots or tag exposed players, caught players become seekers, last hiders standing win (or the seekers if everyone is found). Host options: map, seekers, hide/chase time, speed, vision. Needs the updated `firestore.rules` (adds `hunt` to the allowed games).
 - **Visitor landing refresh**: compact 2-column game wall with readable text, tighter hero (stats visible on first screen), compact steps/features on mobile, a 👻 Ghost shortcut, and a fix for the games marquee showing icon names as plain text.
 - **Admin shop tab redesign**: KPI strip, smart alerts (stale / expired-but-visible / low stock / ending soon) with one-click actions, best sellers + revenue by category, search + type/status/rarity filters + sorting, a visual catalog with multi-select bulk actions (sale, end sale, hide, show, delete), and the editor / packs / tools tucked into collapsible drawers.

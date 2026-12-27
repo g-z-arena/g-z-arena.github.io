@@ -77,6 +77,67 @@ html.hnfs,html.hnfs body,html.hnfit,html.hnfit body{overflow:hidden;overscroll-b
 .hn .pl2{display:flex;align-items:center;gap:10px;padding:5px 8px;margin:4px 0;border-radius:12px;background:#0b0822;border:1px solid #3a2a5a;text-align:start}.hn .pl2 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hn .pl2.win{border-color:#2ee59d;background:linear-gradient(90deg,#12402f66,#0b0822)}
 @media(prefers-reduced-motion:reduce){.hn .tm.hot,.hn .fnb{animation:none}}
+
+/* ===== HUNT-CUTSCENES ===== */
+.hn .cs{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;display:grid;place-items:center;text-align:center;direction:ltr;animation:hncso .45s ease-in forwards;animation-delay:calc(var(--d,2000ms) - .45s)}
+@keyframes hncso{to{opacity:0}}
+.hn .cs .ttl{position:relative;z-index:3;font:900 clamp(24px,7.5vw,46px)/1.1 Changa;color:#fff;text-shadow:0 3px 0 #000a,0 0 24px var(--g,#7a5cff);animation:hncsp .55s cubic-bezier(.2,1.7,.4,1) both;direction:rtl;padding:0 12px}
+.hn .cs .sub{position:relative;z-index:3;margin-top:6px;font:700 clamp(12px,3.4vw,16px) Cairo;color:#fff;background:#000a;padding:3px 14px;border-radius:20px;animation:hncsp .5s .22s cubic-bezier(.2,1.5,.4,1) both;direction:rtl}
+.hn .cs .col{display:flex;flex-direction:column;align-items:center}
+@keyframes hncsp{from{transform:scale(.3);opacity:0}}
+.hn .cs .rn{position:absolute;bottom:14%;left:0;width:64px;height:64px;background-image:url(${A}robots.png?v=${AV});background-repeat:no-repeat;background-size:448px 512px;image-rendering:pixelated;animation:hnrun .5s steps(4) infinite,hnrx 2.1s linear forwards;z-index:2}
+@keyframes hnrun{from{background-position-x:-64px}to{background-position-x:-320px}}
+@keyframes hnrx{from{transform:translateX(-80px)}to{transform:translateX(calc(100vw + 40px))}}
+.hn .vw .cs .rn{animation-name:hnrun,hnrxv}@keyframes hnrxv{from{left:-70px}to{left:100%}}
+.hn .cs.ih{background:radial-gradient(ellipse at 50% 40%,#0a2c3a66,#05030ccc 75%);--g:#2ee59d}
+.hn .cs.ih .beam{position:absolute;left:50%;top:-30%;width:170%;height:170%;margin-left:-85%;background:conic-gradient(from 0deg at 50% 0%,transparent 0 160deg,#fff4a855 172deg,#fff4a8aa 180deg,#fff4a855 188deg,transparent 200deg 360deg);transform-origin:50% 0;animation:hnbeam 2.4s ease-in-out infinite alternate}
+@keyframes hnbeam{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+.hn .cs.gs{--g:#ffd24a}.hn .cs.gs .lid{position:absolute;left:0;right:0;height:50.5%;background:#05030c;z-index:4}
+.hn .cs.gs .lid.t{top:0;animation:hnlt .8s .35s cubic-bezier(.7,0,.3,1) forwards}.hn .cs.gs .lid.b{bottom:0;animation:hnlb .8s .35s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes hnlt{to{transform:translateY(-101%)}}@keyframes hnlb{to{transform:translateY(101%)}}
+.hn .cs.gs .fl2{position:absolute;inset:0;background:#fff;opacity:0;animation:hnfl .7s .95s ease-out}
+@keyframes hnfl{0%{opacity:.85}100%{opacity:0}}
+.hn .cs.gh{--g:#ff3355;box-shadow:inset 0 0 70px 10px #ff2244aa;animation:hncso .45s ease-in forwards,hnsir .5s ease-in-out 4 alternate;animation-delay:calc(var(--d,2000ms) - .45s),0s}
+@keyframes hnsir{from{box-shadow:inset 0 0 20px 0 #ff224455}to{box-shadow:inset 0 0 90px 18px #ff2244dd}}
+.hn .cs.cv{--g:#ff3355;background:radial-gradient(circle,#ff335533,#2a0010cc 85%)}
+.hn .cs.cv .fl2{position:absolute;inset:0;background:#fff;animation:hnfl .55s ease-out forwards}
+.hn .cs.cc{--g:#ffd24a}.hn .cs.cc .ring{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid #ffd24a;opacity:0;animation:hnring 1s ease-out forwards}
+.hn .cs.cc .ring:nth-child(2){animation-delay:.18s}.hn .cs.cc .ring:nth-child(3){animation-delay:.36s}
+@keyframes hnring{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(9)}}
+.hn .cs.ls{--g:#ff3355;background:radial-gradient(circle,#0000,#3a001099 90%)}
+.hn .vw.shk{animation:hnshk .5s}@keyframes hnshk{0%,100%{transform:none}15%{transform:translate(-7px,3px)}35%{transform:translate(6px,-4px)}55%{transform:translate(-4px,-2px)}75%{transform:translate(3px,3px)}}
+.hn .vw.lst::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:12px;animation:hnhb 1.1s ease-in-out infinite}
+@keyframes hnhb{0%,100%{box-shadow:inset 0 0 40px 2px #ff1a3a22}18%{box-shadow:inset 0 0 90px 14px #ff1a3a99}30%{box-shadow:inset 0 0 50px 4px #ff1a3a33}44%{box-shadow:inset 0 0 80px 10px #ff1a3a77}}
+.hn .cdn{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:7;pointer-events:none;font:900 clamp(54px,16vw,110px)/1 Changa;color:#fff;text-shadow:0 0 28px #ff3355,0 4px 0 #000a}
+.hn .cdn[hidden]{display:none}.hn .cdn b{display:block;animation:hncdp .9s ease-out both}@keyframes hncdp{from{transform:scale(2.2);opacity:0}25%{opacity:1}to{transform:scale(.9);opacity:.55}}
+.hn .eye{display:inline-block;width:46px;height:26px;border-radius:50%;background:#fff;margin:0 5px;position:relative;overflow:hidden;box-shadow:0 0 10px #7a5cff}
+.hn .eye::before{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#1b1450;animation:hnlk 2.6s ease-in-out infinite}
+.hn .eye::after{content:"";position:absolute;inset:0;background:#2a1250;transform-origin:top;animation:hnlid 2.6s ease-in-out infinite}
+@keyframes hnlk{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}@keyframes hnlid{0%,55%,100%{transform:scaleY(1)}65%,78%{transform:scaleY(.42)}88%{transform:scaleY(1)}}
+/* مشهد النهاية */
+.hn .es{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;overflow:hidden;cursor:pointer;direction:ltr;animation:hneso var(--T,3600ms) linear forwards;animation-delay:var(--e,0ms)}
+@keyframes hneso{0%,88%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
+.hn .es .ttl{position:relative;z-index:4;font:900 clamp(28px,8vw,54px)/1.1 Changa;color:#fff;text-shadow:0 3px 0 #000a,0 0 30px var(--g);direction:rtl;padding:0 14px;animation:hncsp .7s calc(.9s + var(--e,0ms)) cubic-bezier(.2,1.7,.4,1) both}
+.hn .es .sub{position:relative;z-index:4;margin-top:8px;font:700 clamp(13px,3.6vw,18px) Cairo;color:#fff;background:#000b;padding:4px 16px;border-radius:20px;direction:rtl;animation:hncsp .6s calc(1.3s + var(--e,0ms)) cubic-bezier(.2,1.5,.4,1) both}
+.hn .es .sk{position:absolute;bottom:8px;left:0;right:0;font:600 11px Cairo;color:#fff9;z-index:4}
+.hn .es.sw{background:#05030c;--g:#ffd24a}
+.hn .es.sw .hole{position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;box-shadow:0 0 0 200vmax #05030c,inset 0 0 60px #ffd24a33;background:radial-gradient(circle,#2a1a5a55,#0000 60%);animation:hnhole 1.5s calc(.2s + var(--e,0ms)) cubic-bezier(.6,0,.2,1) forwards}
+@keyframes hnhole{to{width:44vmin;height:44vmin;margin:-22vmin}}
+.hn .es.sw .tg{position:absolute;left:50%;top:44%;z-index:3;transform:translate(-50%,-50%);display:flex;gap:6px;animation:hntg 1s calc(1.2s + var(--e,0ms)) ease-in-out infinite alternate}
+@keyframes hntg{from{transform:translate(-50%,-50%) translateY(0)}to{transform:translate(-50%,-50%) translateY(-6px)}}
+.hn .es.sw .tg .rb{width:72px;height:72px;background-size:504px 576px}
+.hn .es.hw{background:linear-gradient(#17104a,#7a3a8a 45%,#ff8a5c 72%,#ffd88a);--g:#ff9a5c}
+.hn .es.hw .rays{position:absolute;left:50%;top:70%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffe9a866 0 6deg,#0000 6deg 20deg);animation:hnrot 14s linear infinite,hnfin 1.4s ease-out both;animation-delay:0s,var(--e,0ms)}
+@keyframes hnrot{to{transform:rotate(360deg)}}@keyframes hnfin{from{opacity:0}}
+.hn .es.hw .sun{position:absolute;left:50%;top:70%;width:34vmin;height:34vmin;margin:-17vmin;border-radius:50%;background:radial-gradient(circle,#fff6c8,#ffd24a 55%,#ff9a3c);box-shadow:0 0 80px 20px #ffb347aa;animation:hnsun 1.8s calc(.1s + var(--e,0ms)) cubic-bezier(.2,.8,.3,1) both}
+@keyframes hnsun{from{transform:translateY(60vmin)}}
+.hn .es.hw .gr{position:absolute;left:0;right:0;bottom:0;height:30%;background:#0c0828;z-index:2}
+.hn .es.hw .tg{position:absolute;bottom:24%;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:3}
+.hn .es.hw .tg .rb{width:60px;height:60px;background-size:420px 480px;animation:hnjmp .6s ease-in-out infinite alternate}
+.hn .es.hw .tg .rb:nth-child(2n){animation-delay:.2s}.hn .es.hw .tg .rb:nth-child(3n){animation-delay:.4s}
+@keyframes hnjmp{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.hn .cs *,.hn .cs,.hn .es,.hn .es *,.hn .vw.lst::after,.hn .vw.shk,.hn .eye::before,.hn .eye::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.hn .cs{animation:none}}
+/* ===== /HUNT-CUTSCENES ===== */
 `;document.head.appendChild(s)}
 
 /* ---------- حالة اللعبة ---------- */
@@ -100,7 +161,8 @@ const tileOk=(x,y)=>{const tx=Math.floor(x/16),ty=Math.floor(y/16);if(ty<0||ty>=
 const footOk=(x,y)=>tileOk(x-4,y)&&tileOk(x+4,y)&&tileOk(x-4,y-4)&&tileOk(x+4,y-4);
 const okNear=(x,y)=>{if(footOk(x,y))return{x,y};for(let rad=4;rad<=60;rad+=4)for(let a=0;a<12;a++){const px=x+Math.cos(a/12*6.283)*rad,py=y+Math.sin(a/12*6.283)*rad;if(footOk(px,py))return{x:px,y:py}}return{x,y}};
 let ME=null,POS={},KEYS={},JOY={x:0,y:0},RAF=0,CV=null,CTX=null,DK=null,DKX=null,LAST=0,SENT=0,HUDT=0,KS=null,SV=null;
-let SEENOUT={},CHK={},SHK={},FX=[],ENDSND=0,WS={k:'',t:0},OVK='',BNR=null,BNT=0;
+let SEENOUT={},CHK={},SHK={},FX=[],ENDSND=0,WS={k:'',t:0},OVK='',BNR=null,BNT=0,SCT=0,SCH=0,CDN=-1;
+const ENDMS=3600;
 const myIdx=(r,st)=>Math.max(0,parts(st).indexOf(me()));
 function resetMe(r,st){const sk=isSk(r,st,me()),i=myIdx(r,st);let p;
   if(sk){const b=okNear(D.btn.x,D.btn.y);p={x:b.x+((i%3)-1)*10,y:b.y+(Math.floor(i/3)%2)*8}}else{const s=D.spawn[i%D.spawn.length];p=okNear(s.x,s.y)}
@@ -149,6 +211,12 @@ function bind(){if(KS)return;
 function unbind(){if(!KS)return;removeEventListener('keydown',KS[0]);removeEventListener('keyup',KS[1]);KS=null;KEYS={}}
 
 /* ---------- الرسم ---------- */
+/* ---------- Cutscenes ---------- */
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch{return false}};
+function scene(kind,html,ms,shake){const c=$('#hncs');if(!c)return;const tok=++SCH;c.innerHTML=`<div class="cs ${kind}" style="--d:${ms}ms">${html}</div>`;SCT=performance.now()+ms;
+  setTimeout(()=>{if(SCH===tok){const e=$('#hncs');if(e)e.innerHTML=''}},ms+60);
+  if(shake&&!RM()){const v=$('#hnvw');if(v){v.classList.remove('shk');void v.offsetWidth;v.classList.add('shk');setTimeout(()=>v.classList.remove('shk'),560)}}}
+const rbs=(c,sz,cls)=>`<span class="rb${cls?' '+cls:''}" style="background-size:${7*sz}px ${8*sz}px;width:${sz}px;height:${sz}px;background-position:0 -${c*sz}px"></span>`;
 function banner(t,k){const b=$('#hnbn');if(!b)return;b.textContent=t;b.className='fnb'+(k?' '+k:'');b.hidden=false;BNT=performance.now()+2600;BNR=1}
 const visR=(r,st)=>Math.round((isSk(r,st,me())?VIS.seek:VIS.hide)*cf(st).vis);
 const mySpots=st=>(st.sp||[]).map(i=>({i,...cands()[i]})).filter(s=>s.x!=null);
@@ -163,7 +231,7 @@ function frame(){
   if(!ME||ME.v!==st.v)resetMe(r,st);
   const sk=isSk(r,st,me()),stg=stage(st),ended=st.phase==='end';
   /* اتمسكت دلوقتي → بقيت ملاحِق */
-  if(sk&&ME.wasH){ME.wasH=false;if(ME.h){ME.h=0;sendPos(true)}ME.sr=null;banner('🔎 اتمسكت! بقيت ملاحِق — دوّر على الباقيين','');sfx('bad');try{navigator.vibrate&&navigator.vibrate(200)}catch{}}
+  if(sk&&ME.wasH){ME.wasH=false;if(ME.h){ME.h=0;sendPos(true)}ME.sr=null;scene('cv','<div class="fl2"></div><div class="col"><div class="ttl">اتمسكت! 🖐</div><div class="sub">بقيت ملاحِق — دوّر على الباقيين</div></div>',2300,true);sfx('bad');try{navigator.vibrate&&navigator.vibrate(200)}catch{}}
   if(!sk)ME.wasH=true;
   const frozen=ended||(sk&&stg==='hide'),locked=!!ME.h;
   let ix=0,iy=0;if(!frozen&&!locked){ix=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0)+JOY.x;iy=(KEYS.s||KEYS.arrowdown?1:0)-(KEYS.w||KEYS.arrowup?1:0)+JOY.y}
@@ -228,7 +296,7 @@ ACT.hnfs=()=>{const r=$('#hn');FSM=fsMode(r)==='fit'?'full':'fit';try{localStora
 function build(r,st){
   const root=$('#hn');if(!root)return;
   root.innerHTML=`<div class="ibr"><button class="btn ghost sm" data-a="leave">⬅ خروج</button><span class="role" id="hnrole"></span><div class="tm" id="hntm"></div><button class="btn ghost sm" data-a="sfx" title="الصوت"><span class="ms">volume_up</span></button><button class="btn ghost sm" data-a="hnfs" title="تبديل: داخل الصفحة / ملء الشاشة">⛶</button></div>
-  <div class="vw" id="hnvw"><canvas id="hncv"></canvas><div class="tl" id="hntl"></div><div class="fnb" id="hnbn" hidden></div><div id="hnov"></div>
+  <div class="vw" id="hnvw"><canvas id="hncv"></canvas><div class="tl" id="hntl"></div><div class="fnb" id="hnbn" hidden></div><div id="hnov"></div><div id="hncs"></div><div class="cdn" id="hncd" hidden></div>
    <div class="ctl"><div class="joy" id="hnjoy"><i id="hnknob"></i></div><div class="acts"><button class="ab k" id="hncatch" data-a="hncatch" hidden>🖐 امسك</button><button class="ab u" id="hnact" data-a="hnact" hidden>🫥 اختبي</button></div></div></div>`;
   CV=$('#hncv');CTX=CV.getContext('2d');DK=document.createElement('canvas');DKX=DK.getContext('2d');
   const joy=$('#hnjoy'),kn=$('#hnknob');let id=null;
@@ -253,11 +321,22 @@ function hud(r,st){
   for(const u of Object.keys(st.out||{})){if(SEENOUT[u])continue;SEENOUT[u]=1;if(ME&&ME.v===st.v&&u!==me()&&st.out[u].t>st.v){banner('🔎 '+nameOf(r,u)+' اتمسك!','');sfx('bad');const p=POS[u];if(p)FX.push({x:p.x,y:p.y,t:performance.now()})}}
   /* الأوفرلاي */
   if(ended)return ovSet('','');
-  if(sk&&stg==='hide'){ovSet('blind',`<div class="cd"><h3>🔎 إنت ملاحِق — عيونك مقفولة 🙈</h3><p>الهاربين بيستخبّوا دلوقتي…</p><div class="big" id="hnbc">${Math.ceil((st.t1-now)/1000)}</div><p>لما العدّاد يخلص دوّر عليهم!</p></div>`)}
-  else if(now<st.v+ROLE_MS){ovSet('role'+(sk?'s':'h'),sk?`<div class="cd"><h3>🔎 إنت ملاحِق!</h3><p>استنى لحد ما الباقيين يستخبّوا، وبعدين فتّش الأماكن ✦ وامسك اللي ظاهر</p></div>`:`<div class="cd"><h3>🫥 إنت هارب!</h3><p>اجري لأقرب مكان ✦ واختبّي قبل ما الوقت يخلص</p></div>`,!sk)}
+  if(sk&&stg==='hide'){ovSet('blind',`<div class="cd"><div style="margin-bottom:6px"><i class="eye"></i><i class="eye"></i></div><h3>🔎 إنت ملاحِق — عيونك مقفولة 🙈</h3><p>الهاربين بيستخبّوا دلوقتي…</p><div class="big" id="hnbc">${Math.ceil((st.t1-now)/1000)}</div><p>لما العدّاد يخلص دوّر عليهم!</p></div>`)}
+  else if(now<st.v+ROLE_MS){ovSet('','');
+    if(ME&&ME.v===st.v&&!ME.s1&&!sk){ME.s1=1;const c=ME.c!=null?ME.c:(st.col[me()]||0);
+      scene('ih',`<div class="beam"></div><span class="rn" style="background-position-y:-${c*64}px"></span><div class="col"><div class="ttl">🫥 إنت هارب!</div><div class="sub">اجري لأقرب مكان ✦ واختبّي قبل ما الوقت يخلص</div></div>`,Math.max(1200,Math.min(2600,st.v+ROLE_MS-now)),false)}}
   else ovSet('','');
   const bc=$('#hnbc');if(bc)bc.textContent=Math.max(0,Math.ceil((st.t1-now)/1000));
-  if(stg==='chase'&&ME&&!ME.chs){ME.chs=1;sfx('go');if(!sk)banner('🏃 الملاحقة بدأت! خليك مستخبّي أو اهرب','am');else banner('🔎 ابدأ التفتيش!','am')}
+  if(stg==='chase'&&ME&&!ME.chs){ME.chs=1;sfx('go');
+    if(now-st.t1<4000){if(sk)scene('gs','<i class="lid t"></i><i class="lid b"></i><i class="fl2"></i><div class="col"><div class="ttl">العيون اتفتحت! 👁</div><div class="sub">فتّش الأماكن ✦ وامسك أي هارب</div></div>',2400,false);
+      else scene('gh','<div class="col"><div class="ttl">🚨 الملاحقة بدأت!</div><div class="sub">خليك مستخبّي أو اهرب</div></div>',2300,false)}
+    else banner(sk?'🔎 ابدأ التفتيش!':'🏃 الملاحقة شغّالة!','am')}
+  /* آخر هارب + عدّاد الثواني الأخيرة */
+  {const h0=all.length-(st.sk||[]).length,onechase=!ended&&stg==='chase'&&h0>=2&&hs.length===1,vwEl=$('#hnvw');
+    if(vwEl)vwEl.classList.toggle('lst',onechase);
+    if(onechase&&ME&&!ME.lst&&performance.now()>SCT){ME.lst=1;const mine=hs[0]===me();
+      scene('ls',mine?'<div class="col"><div class="ttl">🫀 إنت آخر هارب!</div><div class="sub">الكل بيدوّر عليك… خليك ذكي</div></div>':'<div class="col"><div class="ttl">⚠️ فاضل هارب واحد!</div><div class="sub">'+esc(nameOf(r,hs[0]))+' هو آخر واحد</div></div>',2300,false);sfx('bad')}
+    const cd=$('#hncd');if(cd){const left=st.t2-now;if(!ended&&stg==='chase'&&left>0&&left<=5000){const n=Math.ceil(left/1000);cd.hidden=false;if(n!==CDN){CDN=n;cd.innerHTML='<b>'+n+'</b>';sfx('tick')}}else{if(!cd.hidden)cd.hidden=true;CDN=-1}}}
   /* الأزرار */
   const act=$('#hnact'),cb=$('#hncatch');if(!act||!cb||!ME)return;
   if(sk){cb.hidden=false;const tgt=stg==='chase'?catchTarget(r,st):null;cb.disabled=!tgt||(performance.now()<ME.cc);cb.textContent='🖐 امسك';
@@ -280,7 +359,7 @@ function searchStep(r,st){if(!ME||!ME.sr)return;const sr=ME.sr,s=cands()[sr.k];
   const u=hiders(r,st).find(x=>POS[x]&&POS[x].h===k+1);
   if(u)catchU(r,st,u,s.x,s.y);else{CHK[k]=performance.now();banner('✓ المكان فاضي','')}}
 function catchU(r,st,u,x,y){if(!isHd(r,st,u)||stage(st)!=='chase'||st.phase==='end')return;
-  FX.push({x,y,t:performance.now()});SEENOUT[u]=1;sfx('go');try{navigator.vibrate&&navigator.vibrate(60)}catch{}banner('🖐 مسكت '+nameOf(r,u)+'!','ok');
+  FX.push({x,y,t:performance.now()});SEENOUT[u]=1;sfx('go');try{navigator.vibrate&&navigator.vibrate(60)}catch{}scene('cc','<i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="col"><div class="ttl">مسكت! 🖐</div><div class="sub">'+esc(nameOf(r,u))+'</div></div>',1500,false);
   if(POS[u])POS[u].h=0;upd({['state.out.'+u]:{by:me(),t:NOW(),x:Math.round(x),y:Math.round(y)}}).catch(()=>{})}
 ACT.hncatch=()=>{const r=ctx.CR;if(!r||!r.state||!ME||r.status!=='playing')return;const st=r.state;if(st.phase==='end'||!isSk(r,st,me())||stage(st)!=='chase'||performance.now()<ME.cc)return;
   const u=catchTarget(r,st);if(!u)return;ME.cc=performance.now()+CATCH_CD;const p=POS[u];catchU(r,st,u,p.x,p.y)};
@@ -288,7 +367,7 @@ ACT.hncatch=()=>{const r=ctx.CR;if(!r||!r.state||!ME||r.status!=='playing')retur
 /* ---------- نهاية الجولة + XP ---------- */
 const xpFor=(r,st,u)=>{const orig=(st.sk||[]).includes(u),caught=!!(st.out&&st.out[u]),n=Object.values(st.out||{}).filter(o=>o.by===u).length,seekWin=st.res==='seek';
   const win=(orig||caught)?seekWin:!seekWin;return{win,xp:Math.min(120,(orig?(win?60:14):caught?(win?40:12):(win?55:10))+n*8),n}};
-function endO(o,r,res,why){const st=r.state;o['state.phase']='end';o['state.res']=res;o['state.why']=why;
+function endO(o,r,res,why){const st=r.state;o['state.phase']='end';o['state.res']=res;o['state.why']=why;o['state.et']=NOW();
   parts(st).forEach(u=>{if(r.players[u]){const w=((st.sk||[]).includes(u)||(st.out&&st.out[u]))?res==='seek':res==='hide';o[`players.${u}.score`]=ctx.increment(w?100:20)}});return o}
 function tick(r){
   const st=r.state;if(!st||!st.sk)return;if(st.map&&MD[st.map])useMap(st.map);const now=NOW();
@@ -309,10 +388,17 @@ function endHtml(r,st){const res=st.res,host=r.host===me(),x=xpFor(r,st,me());
   const rb=(c,sz=40)=>`<span class="rb" style="background-size:${7*sz}px ${8*sz}px;width:${sz}px;height:${sz}px;background-position:0 -${c*sz}px"></span>`;
   const rows=parts(st).filter(u=>r.players[u]).map(u=>{const orig=(st.sk||[]).includes(u),caught=!!(st.out&&st.out[u]),w=xpFor(r,st,u).win,n=Object.values(st.out||{}).filter(o=>o.by===u).length;
     return`<div class="pl2${w?' win':''}">${rb(st.col[u])}<b>${esc(nameOf(r,u))}${u===me()?' (إنت)':''}</b><span class="muted small">${orig?'🔎 ملاحِق أساسي':caught?'🔎 اتمسك':'🫥 فاضل لآخر الوقت'}${n?' • مسك '+n:''}</span><span>${w?'🏆':''}</span></div>`}).join('');
-  return `<div class="hn" id="hnend"><div class="card center"><div style="font-size:64px">${res==='seek'?'🔎':'🫥'}</div><h2 class="ch">${res==='seek'?'الملاحِقين كسبوا!':'الهاربين كسبوا!'}</h2>
+  let es='';const el=st.et?Math.max(0,Math.min(ENDMS,NOW()-st.et)):ENDMS;
+  if(el<ENDMS-200){const sty=`--T:${ENDMS}ms;--e:${-el}ms`,last=Object.entries(st.out||{}).sort((a,b)=>(b[1].t||0)-(a[1].t||0))[0];
+    if(res==='seek'){const tg=last?[last[0]]:(st.sk||[]).slice(0,1);
+      es=`<div class="es sw" style="${sty}" data-a="hnskip"><div class="hole"></div><div class="tg">${tg.map(u=>rbs(st.col[u]||0,72)).join('')}</div><div class="col" style="position:absolute;bottom:14%;left:0;right:0;align-items:center;display:flex;flex-direction:column"><div class="ttl">${st.why==='all'?'🔎 لقيناكم كلكم!':'🔎 الملاحقة خلصت'}</div><div class="sub">${st.why==='all'?'مفيش هارب فاضل':'الملاحِقين كسبوا'}</div></div><div class="sk">اضغط للتخطّي</div></div>`}
+    else{const sv=parts(st).filter(u=>r.players[u]&&!(st.sk||[]).includes(u)&&!(st.out&&st.out[u]));
+      es=`<div class="es hw" style="${sty}" data-a="hnskip"><div class="rays"></div><div class="sun"></div><div class="gr"></div><div class="tg">${sv.slice(0,8).map(u=>rbs(st.col[u]||0,60)).join('')}</div><div class="col" style="position:absolute;top:12%;left:0;right:0;align-items:center;display:flex;flex-direction:column"><div class="ttl">🌅 فضلتوا مستخبّيين!</div><div class="sub">الوقت عدّى وماحدش لقاكم</div></div><div class="sk">اضغط للتخطّي</div></div>`}}
+  return `<div class="hn" id="hnend">${es}<div class="card center"><div style="font-size:64px">${res==='seek'?'🔎':'🫥'}</div><h2 class="ch">${res==='seek'?'الملاحِقين كسبوا!':'الهاربين كسبوا!'}</h2>
   <p class="${x.win?'gold':'muted'}">${x.win?'🎉 فريقك فاز':'فريقك خسر'}${why?' • '+why:''}</p><div style="margin:8px 0">${rows}</div>
   <p>مكافأتك: <b class="gold">+${x.xp} XP</b> تقريبًا</p>
   ${host?`<div class="row"><button class="btn gold" data-a="hnnew">🔄 جولة جديدة</button><button class="btn ghost" data-a="tolobby">↩ لوبي</button></div>`:'<p class="muted">⏳ مستني الهوست…</p>'}</div></div>`}
+ACT.hnskip=()=>{const e=document.querySelector('#hnend .es');if(e)e.remove()};
 ACT.hnnew=async()=>{const r=ctx.CR;if(!r||r.host!==me())return;await load();const o=ctx.promoteSpecs(r,{}),st=await G.hunt.start({...r,playerIds:o.playerIds||r.playerIds});await upd({...o,state:st})};
 function sync(r){const st=r.state,root=$('#hn');if(!root||!D||!st||!st.col)return;useMap(st.map||'mansion');
   posListen(r);if(root.dataset.v!==String(st.v)||!CV||!CV.isConnected)build(r,st);
