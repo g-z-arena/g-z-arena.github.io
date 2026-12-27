@@ -304,7 +304,7 @@ main:has(#rzb)+.gzf{display:none}
 .lst small{display:block;color:var(--mut);font:700 clamp(11px,3vw,13px) Cairo;margin-top:4px}
 .lmq{overflow:hidden;margin:12px -4px 4px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);direction:ltr}
 .lmq>div{display:flex;gap:10px;width:max-content;animation:lmq 38s linear infinite}.lmq:hover>div{animation-play-state:paused}
-.lmq span{flex:none;padding:7px 14px;border-radius:99px;border:1px solid #ffffff1a;background:#ffffff0a;font:700 13px Cairo;color:#dfe5ff;white-space:nowrap}
+.lmq>div>span{flex:none;padding:7px 14px;border-radius:99px;border:1px solid #ffffff1a;background:#ffffff0a;font:700 13px Cairo;color:#dfe5ff;white-space:nowrap}
 @keyframes lmq{to{transform:translateX(-50%)}}
 .lstp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s}
 .lstp>div{position:relative;padding:18px 16px 16px;border-radius:18px;background:#ffffff08;border:1px solid var(--line);text-align:center}
@@ -684,6 +684,42 @@ html.sl .avf.fresh.lg{opacity:1;animation:none}
 .invb .g{flex:1;font-size:14px;line-height:1.5}
 @keyframes invin{from{transform:translateY(30px);opacity:0}}
 @media(min-width:760px){.invb{bottom:24px}}
+/* ===== LANDING-FIX-BEGIN: صفحة الزائر (أحجام مضغوطة + تباين + أيقونات الشريط) ===== */
+.hghost{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 14px;border-radius:99px;border:1px dashed #ffffff40;background:transparent;color:#cfd8ff;font:700 13px Cairo;cursor:pointer;transition:.2s}
+.hghost:hover,.hghost:focus-visible{border-color:var(--gold);color:#fff;background:#ffb4000f;outline:none}
+.gg.gw .gc:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#050818a8,#05081800 60%)}
+.gg.gw .gc>*{z-index:1}
+.gg.gw .gc span:not(.gi):not(.tg){text-shadow:0 1px 6px #0008}
+.gg.gw .gc{min-height:190px}
+.gg.gw .gc>span:not(.gi):not(.tg){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:600px){
+ .hx .hbox{aspect-ratio:16/9}
+ .hx .hc{margin-top:-44px}
+ .hx.g .cta{display:flex;flex-direction:row;gap:10px;flex-wrap:nowrap}
+ .hx.g .cta .btn{margin:0;min-width:0;padding-inline:12px;font-size:15px}
+ .hx.g .cta .btn.gold{flex:1.7}.hx.g .cta .btn.ghost{flex:1}
+ .hx .lead{font-size:15px;margin-bottom:14px}
+ .hx.g .cta .btn .hm{display:none}
+ .hx.g .cta .btn{white-space:nowrap}
+ .gg.gw{grid-template-columns:1fr 1fr;gap:10px}
+ .gg.gw .gc{min-height:176px;padding:12px 11px;border-radius:18px}
+ .gg.gw .gc.play .gi{width:54px;height:54px;border-radius:16px;margin-bottom:8px}
+ .gg.gw .gc.play .gi svg{width:38px;height:38px}
+ .gg.gw .gc b{font-size:16px}
+ .gg.gw .gc>span:not(.gi):not(.tg){font-size:11.5px;line-height:1.55;-webkit-line-clamp:2}
+ .gg.gw .gc .tg{top:10px;right:10px;font-size:10px;padding:1px 8px}
+ .gg.gw .gc .go{font-size:11.5px;padding:3px 10px;margin-top:6px}
+ .lstp{gap:8px}
+ .lstp>div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:start;padding:12px 14px}
+ .lstp span{grid-row:1/3;font-size:30px;margin:0}
+ .lstp b{font-size:15px}.lstp p{margin:0;font-size:12.5px}
+ .lstp i{top:8px;inset-inline-start:auto;inset-inline-end:10px;width:22px;height:22px;font-size:12px}
+ .feat{grid-template-columns:1fr 1fr;gap:10px}
+ .feat div{padding:14px 12px}.feat i{font-size:26px;margin-bottom:2px}.feat b{font-size:14.5px}.feat p{font-size:12px;line-height:1.6}
+ .sec{margin:28px 0 12px}.sec h2{font-size:19px}
+}
+@media(min-width:900px){.hx .hbox{aspect-ratio:21/9}.hx .hc{margin-top:-84px}}
+/* ===== LANDING-FIX-END ===== */
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.hx .hb,.hx .spk i,.hx .btn.gold,.shine:after,.gc.play .gi{animation:none}.rv{opacity:1;transform:none;transition:none}.hx .bar i{transition:none}}
@@ -2386,10 +2422,10 @@ function viewLanding(){
   view().innerHTML=`<div class="snslot" data-big="0">${snBar()}</div><section class="hx g"><div class="hbox">${bannerImg()}<div class="spk">${SPK}</div><div class="hbadge">${LOGOH('','GZ Arena')}</div></div>
   <div class="hc c"><span class="hpill">🎮 ساحة الألعاب الجماعية</span><h1>GZ ARENA</h1>
   <p class="lead">أرينا الأصحاب… ألعاب جماعية مباشرة، تحديات، بطولات ولوحة متصدرين. سجّل وادخل الغرفة مع شلتك.</p>
-  <div class="cta"><button class="btn lg gold shine" data-a="authopen" data-v="reg">🎮 ابدأ اللعب — حساب جديد</button><button class="btn lg ghost" data-a="authopen" data-v="login">عندي حساب</button></div></div></section>
+  <div class="cta"><button class="btn lg gold shine" data-a="authopen" data-v="reg">🎮 ابدأ اللعب<span class="hm"> — حساب جديد</span></button><button class="btn lg ghost" data-a="authopen" data-v="login">عندي حساب</button></div><button class="hghost" data-a="ghostopen" data-v="new">👻 جرّب كـ Ghost — من غير إيميل</button></div></section>
   <div class="lst" id="lst">${lnStatsHTML(LNS||LN_DEF)}</div>
   <div class="lmq" aria-hidden="true"><div>${[0,1].map(()=>Object.keys(GN).slice(0,14).map(k=>`<span>${GI[k]||'🎮'} ${esc(GN[k])}</span>`).join('')).join('')}</div></div>
-  <div class="sec"><h2>🎮 الألعاب</h2></div><div class="gg">${gameCards(true)}</div>
+  <div class="sec"><h2>🎮 الألعاب</h2></div><div class="gg gw">${gameCards(true)}</div>
   <div class="sec"><h2>🚀 ابدأ في 3 خطوات</h2></div>
   <div class="lstp"><div><i>1</i><span>📝</span><b>سجّل حسابك</b><p>اسم وإيميل وخلاص — ثواني</p></div><div><i>2</i><span>🏠</span><b>ادخل أو افتح غرفة</b><p>كود الغرفة وصحابك يدخلوا معاك</p></div><div><i>3</i><span>🏆</span><b>العب واكسب</b><p>XP وعملات ومتجر ومتصدرين</p></div></div>
   <div class="sec"><h2>✨ ليه GZ Arena؟</h2></div>
