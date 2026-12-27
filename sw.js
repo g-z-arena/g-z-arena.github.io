@@ -1,10 +1,10 @@
 /* GZ Arena — كاش الأفاتارات واللوجو والبانرات: الصورة بتتحمّل أول مرة بس وبعد كده بتظهر فورًا من الجهاز (حتى لو النت ضعيف) */
 const CACHE = 'gz-assets-v1';
 /* بانرات الألعاب: ثابتة، فبتتحمّل مقدّمًا وقت تسطيب الـ service worker وبتتقدّم من الكاش دايمًا (لو غيّرت صورة، غيّر رقم BANNER_CACHE) */
-const BANNER_CACHE = 'gz-banners-v2';
+const BANNER_CACHE = 'gz-banners-v3';
 /* أصول لعبة المخادع الأفضل (خريطة + روبوتات + بيانات): ثابتة، cache-first بالـ URL كامل (فيه ?v= عشان التحديث) */
 const IMP_CACHE = 'gz-imp-v1';
-const BANNERS = ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'race', 'slice', 'run', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det'].map(k => '/assets/banners/' + k + '.webp');
+const BANNERS = ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'race', 'slice', 'run', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det', 'hunt'].map(k => '/assets/banners/' + k + '.webp');
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(BANNER_CACHE).then(c => Promise.all(BANNERS.map(u => c.match(u).then(h => h || c.add(u)).catch(() => {})))));
