@@ -489,6 +489,9 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 
 ## 🆕 Recent updates
 
+- ⭐ **Exclusive avatars: visual picker** — in admin → players → a player, «أفاتار حصري» now shows a grid of every image in `assets/avatars/exclusive/` (listed live via the GitHub contents API, 5-min cache, 🔄 to refresh). Tap one to select it; tiles already granted to someone show 👤 (✔️ if this player has it) with the owner's name on hover. The manual file-name box stays as a fallback.
+- 🖼 **Image frames (no code drawing)** — a new shop frame style `fx:'img'`: the frame is a transparent PNG/WebP/GIF/APNG in `assets/frames/` laid over the avatar (`img` file + `fsc` size 100–200%, default 130%). Admin → shop → frame → «🖼 صورة جاهزة» shows a picker of the files in `assets/frames/` (marks the ones already used), a size slider and a live preview. Frames render everywhere through `frWrap` (shop, bag, profile, leaderboards, rooms).
+
 - 🕶️ **Zen updated**: the season answer is now **dynamic** — it reads the active season from the same `gz_season` cache the site uses (name, emoji, blurb, days left, theme), so it shows «ليالي الثلوج» now and any future season automatically (a no-season answer when none is running). New knowledge entries: الملاحقة, Ghost mode, lucky wheel, gift codes, gifts + wishlist, profile studio; the games lists now include Hunt.
 
 - 🎬 **الملاحقة — Cutscenes:** مشهد بداية للهارب (كشّاف وروبوت بيجري) وعيون الملاحِق وهي بتتفتح، صفّارة إنذار لما الملاحقة تبدأ، مشهد لحظة الإمساك للماسك والمتمسك، نبض أحمر وتنبيه لما يفضل هارب واحد، عدّاد آخر 5 ثواني، ومشهد نهاية (دايرة كشّاف بتضيق على الملاحِقين / شروق شمس للهاربين) قابل للتخطّي بالضغط. بيحترم تقليل الحركة.
