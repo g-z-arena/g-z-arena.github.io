@@ -205,6 +205,24 @@ async function fsTransform(env, path, transforms) {
   });
   if (!r.ok) throw new Error('commit ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 160));
 }
+/* تعديل حقول نصّية في مستند اللاعب (بعد التأكد من الصلاحية) */
+async function fsPatchStr(env, path, fields) {
+  const doc = 'projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/' + path, f = {};
+  for (const k in fields) f[k] = {stringValue: String(fields[k])};
+  const r = await fetch('https://firestore.googleapis.com/v1/' + doc.split('/documents/')[0] + '/documents:commit', {
+    method: 'POST', headers: {Authorization: 'Bearer ' + await accessToken(env), 'Content-Type': 'application/json'},
+    body: JSON.stringify({writes: [{update: {name: doc, fields: f}, updateMask: {fieldPaths: Object.keys(fields)}, currentDocument: {exists: true}}]}),
+  });
+  if (!r.ok) throw new Error('commit ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 160));
+}
+/* الأفاتار المخصص: صورة جاهزة (webp/png/jpeg) متقصوصة 1:1 من الجهاز — اتحفظت في D1 وبتتقدّم من GET /cav/<uid>?v=<رقم النسخة> بكاش دائم */
+const CAV_ITEM = 'cu_avatar', CAV_MAX = 150 * 1024;
+function cavSniff(b) {
+  if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
+  if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  return '';
+}
 const wPub = sl => ({id: sl.id, icon: sl.icon, label: sl.label, c: sl.c || ''});
 async function processWheel(env) {
   const cfg = await wheelCfg(env), now = Date.now();
@@ -352,6 +370,7 @@ async function ensureDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY, gz INTEGER DEFAULT 0, xp INTEGER DEFAULT 0, items TEXT DEFAULT \'[]\', max INTEGER DEFAULT 0, used INTEGER DEFAULT 0, exp INTEGER DEFAULT 0, active INTEGER DEFAULT 1, note TEXT DEFAULT \'\', t INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS code_use(code TEXT, uid TEXT, t INTEGER, PRIMARY KEY(code, uid))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS code_try(uid TEXT, t INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS cav(uid TEXT PRIMARY KEY, ct TEXT, d TEXT, ver INTEGER DEFAULT 0, t INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wheel_log(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, t INTEGER, kind TEXT, amt INTEGER, item TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS camp(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, url TEXT, cur TEXT, status TEXT, sent INTEGER DEFAULT 0, created INTEGER)'),
   ]);
@@ -593,9 +612,22 @@ export default {
       catch (e) { console.log('cron error', e && e.message); }
     })());
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors(req)});
+    if (req.method === 'GET' && url.pathname.startsWith('/cav/')) {
+      const m = /^\/cav\/([A-Za-z0-9]{6,40})$/.exec(url.pathname), pub = {'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin', 'X-Content-Type-Options': 'nosniff'};
+      if (!m) return new Response('not found', {status: 404, headers: pub});
+      const ck = new Request(url.origin + '/cav/' + m[1] + '?v=' + String(url.searchParams.get('v') || '0').replace(/\D/g, '').slice(0, 9)), cache = caches.default, hit = await cache.match(ck);
+      if (hit) return hit;
+      await ensureDb(env);
+      const row = await env.DB.prepare('SELECT ct, d FROM cav WHERE uid=?1').bind(m[1]).first();
+      if (!row) return new Response('not found', {status: 404, headers: {...pub, 'Cache-Control': 'public, max-age=60'}});
+      const bytes = Uint8Array.from(atob(row.d), c => c.charCodeAt(0));
+      const res = new Response(bytes, {headers: {...pub, 'Content-Type': row.ct, 'Cache-Control': 'public, max-age=31536000, immutable'}});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(ck, res.clone()));
+      return res;
+    }
     if (req.method === 'GET') return new Response('GZ Push OK', {headers: cors(req)});
     if (req.method !== 'POST') return json(req, {error: 'method'}, 405);
     try {
@@ -639,6 +671,40 @@ export default {
         let sent = 0;
         await Promise.all((results || []).map(async r => { if (await sendFcm(env, r.token, n)) sent++; }));
         return json(req, {ok: true, sent});
+      }
+
+      if (url.pathname === '/cavatar') {
+        if (b.op === 'del') {
+          const target = isAdmin && b.uid ? String(b.uid) : uid;
+          if (!/^[A-Za-z0-9]{6,40}$/.test(target)) return json(req, {error: 'uid'}, 400);
+          await env.DB.prepare('DELETE FROM cav WHERE uid=?1').bind(target).run();
+          const u = await fsGetFull(env, 'users/' + target).catch(() => null);
+          if (u) {
+            const f = {cuAv: ''};
+            if (String(u.avatar || '').startsWith('img:cu/')) f.avatar = '😎';
+            await fsPatchStr(env, 'users/' + target, f);
+          }
+          return json(req, {ok: true});
+        }
+        if (b.op !== 'put') return json(req, {error: 'op'}, 400);
+        const mm = /^data:image\/(?:webp|png|jpeg);base64,([A-Za-z0-9+\/=]+)$/.exec(String(b.img || ''));
+        if (!mm || mm[1].length > CAV_MAX * 1.4) return json(req, {error: 'img'}, 400);
+        let bytes;
+        try { bytes = Uint8Array.from(atob(mm[1]), c => c.charCodeAt(0)); } catch { return json(req, {error: 'img'}, 400); }
+        const ct = cavSniff(bytes);
+        if (!ct || bytes.length > CAV_MAX || bytes.length < 200) return json(req, {error: 'img'}, 400);
+        const u = await fsGetFull(env, 'users/' + uid);
+        if (!u) return json(req, {error: 'user'}, 404);
+        if (u.banned) return json(req, {error: 'banned'}, 403);
+        if (!Array.isArray(u.inv) || !u.inv.includes(CAV_ITEM)) return json(req, {error: 'notowned'}, 403);
+        const old = await env.DB.prepare('SELECT ver, t FROM cav WHERE uid=?1').bind(uid).first();
+        if (old && Date.now() - old.t < 20000) return json(req, {error: 'slow'}, 429);
+        const ver = (old ? old.ver : 0) + 1;
+        let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        await env.DB.prepare('INSERT INTO cav(uid,ct,d,ver,t) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(uid) DO UPDATE SET ct=?2, d=?3, ver=?4, t=?5').bind(uid, ct, btoa(bin), ver, Date.now()).run();
+        const val = 'img:cu/' + uid + '-' + ver;
+        await fsPatchStr(env, 'users/' + uid, {cuAv: val});
+        return json(req, {ok: true, v: ver, avatar: val});
       }
 
       if (url.pathname === '/wheel') {

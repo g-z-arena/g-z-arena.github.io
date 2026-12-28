@@ -62,6 +62,9 @@ service cloud.firestore {
         && a.get('verified', false) == b.get('verified', false)
         // الأفاتار الحصري لازم يكون ممنوح للاعب
         && (a.get('avatar', '') == b.get('avatar', '') || !a.get('avatar', '').matches('img:ex/.*') || a.get('avatar', '') in a.get('exAv', []))
+        // الأفاتار المخصص: cuAv بيكتبه الـWorker بس (بعد التأكد من الشراء ورفع الصورة)، واللاعب بيقدر يلبس القيمة دي بالظبط
+        && a.get('cuAv', '') == b.get('cuAv', '')
+        && (a.get('avatar', '') == b.get('avatar', '') || !a.get('avatar', '').matches('img:cu/.*') || (a.get('cuAv', '') != '' && a.get('avatar', '') == a.get('cuAv', '')))
         // أفاتار المتجر لازم يكون مشترى
         && (a.get('avatar', '') == b.get('avatar', '') || !a.get('avatar', '').matches('img:sh/.*') || a.get('avatar', '') in a.get('shAv', []))
         // متجر XP: شراء وارتداء
@@ -314,7 +317,7 @@ service cloud.firestore {
         && request.resource.data.get('xp', 0) == 0
         && request.resource.data.get('wins', 0) == 0
         && request.resource.data.get('played', 0) == 0
-        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'lvc', 'eq', 'st'])
+        && !request.resource.data.keys().hasAny(['banned', 'banUntil', 'banReason', 'exAv', 'cuAv', 'verified', 'inv', 'spent', 'gz', 'gzSpent', 'shAv', 'lvc', 'eq', 'st'])
         // Ghost: لازم يكون معلّم ghost ويوزرنيمه = اسم إيميله الداخلي. وأي حساب تاني مايقدرش يعلّم نفسه ghost
         && (request.resource.data.get('ghost', false) == ghostMail())
         && (!ghostMail() || request.resource.data.get('username', '') + '@ghost.gzarena.app' == request.auth.token.email)
