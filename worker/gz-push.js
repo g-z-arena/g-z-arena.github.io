@@ -21,7 +21,7 @@
    الـ Worker بيتأكد من هوية المرسل ومن وجود الطلب/الدعوة في Firestore قبل ما يبعت، فمفيش حد يقدر يبعت نص من عنده. */
 
 const ORIGINS = ['https://g-z-arena.github.io', 'https://localhost', 'http://localhost'];
-const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', hunt: 'الملاحقة', det: 'المحقق', zero: 'العملية صفر', chess: 'الشطرنج'};
+const GAMES = {guess: 'خمّن اللعبة', spy: 'برا السالفة', memory: 'دبل الذاكرة', who: 'خمّن الشخصية', imp: 'المخادع الأفضل', hunt: 'الملاحقة', arena: 'صراع الأرينا', det: 'المحقق', zero: 'العملية صفر', chess: 'الشطرنج'};
 const SCOPES = 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore';
 const SCOPE_AUTH = 'https://www.googleapis.com/auth/identitytoolkit'; /* لإدارة حساب الأدمن (claim / إنهاء الجلسات) — بتوكن منفصل عشان ماتأثّرش على الإشعارات */
 const MAX_TOKENS_PER_USER = 10;
