@@ -191,7 +191,11 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 <b>🏟️ Arena Clash (صراع الأرينا)</b> · <sub>Rooms · 4–12 players</sub><br>
 <sub>A Stumble-Guys-style elimination party game with a 2.5D camera and jelly-bean characters: parkour race, shrinking-platform brawl, star collecting and crumbling tiles. Every round knocks players out until one champion remains. Each challenge has its own themed world (candy, lava, cosmos, ice).</sub>
 </td>
-<td width="50%"></td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/devil.webp" alt="Level Devil" width="100%"><br>
+<b>😈 Level Devil (ليفل ديفل)</b> · <sub>Solo</sub><br>
+<sub>Single-screen pixel platformer full of treacherous traps — hidden spikes, crumbling floors, falling ceilings, runaway doors, saws and reversed controls. Part 1 (Hell 🔥) has 4 levels, a progress map and XP for each first clear; parts 2 (Desert) and 3 (Night) are coming soon.</sub>
+</td>
 </tr>
 </table>
 
@@ -500,6 +504,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- 😈 **Level Devil (ليفل ديفل)** — new solo pixel platformer (`js/games/devil.js` + `devil-core.js`): 4 original levels in Part 1 (Hell), 8 trap types, mobile buttons + keyboard, level map with saved progress, XP on first clear, leaderboard score from levels cleared and deaths. Every level is verified solvable by an automated A* solver. Parts 2 and 3 are marked «coming soon». Added to Zen, banners and Firestore rules (`scores.devil`).
 - 📰 **Home news shows all your posts**: the feed used to fetch only the 6 newest posts and show 4. It now fetches up to 40 (pinned first), shows 6 and a «عرض كل الأخبار» button that expands the rest.
 - 🎮 **Home shows 7 games** (Arena, Chase, Best Impostor, Detective, Spy, Chess + one more) with a «عرض مزيد من الألعاب» button to the full Games page.
 - ⬇️ **App update screen redesigned**: logo with a live progress ring, big percentage, downloaded/total MB, three-step chips (download → check → install), release notes in a scroll box, and matching permission / failed / ready screens. The progress screen now updates in place instead of re-rendering on every percent.

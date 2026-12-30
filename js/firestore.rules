@@ -49,6 +49,7 @@ service cloud.firestore {
         && (sa.get('race', 0) <= 8000 || sa.get('race', 0) == sb.get('race', 0))
         && (sa.get('slice', 0) <= 2500 || sa.get('slice', 0) == sb.get('slice', 0))
         && (sa.get('run', 0) <= 20000 || sa.get('run', 0) == sb.get('run', 0))
+        && (sa.get('devil', 0) <= 5000 || sa.get('devil', 0) == sb.get('devil', 0))
         && (sa.get('g2048', 0) <= 1000000 || sa.get('g2048', 0) == sb.get('g2048', 0))
         && (sa.get('typing', 0) == sb.get('typing', 0) || sa.get('typing', 0) <= acCap('typing', 200))
         && (sa.get('reaction', 9999) == sb.get('reaction', 9999) || sa.get('reaction', 9999) >= acCap('reaction', 100))
@@ -279,7 +280,7 @@ service cloud.firestore {
     // games: مفاتيح الألعاب المعروفة بس
     function gamesOk() {
       return request.resource.data.get('games', {}).diff(resource.data.get('games', {})).affectedKeys()
-        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'race', 'slice', 'run', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det', 'hunt', 'arena']);
+        .hasOnly(['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'race', 'slice', 'run', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det', 'hunt', 'arena', 'devil']);
     }
 
     // monthly: الشهر الحالي بس (UTC) هو اللي يتعدّل — مفتاحه m202611 مثلًا
@@ -561,7 +562,7 @@ service cloud.firestore {
 
     // إحصائيات الأدمن: stats/d{YYYYMMDD} عدّادات يومية (بتزيد بس، بحدود صغيرة لكل كتابة) — القراءة للأدمن بس.
     // (القاعدة دي كانت ناقصة: من غيرها كل الإحصائيات كانت بتترفض ومابتظهرش في لوحة الأدمن)
-    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'race', 'slice', 'run', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det', 'hunt', 'arena']; }
+    function statGames() { return ['guess', 'spy', 'memory', 'who', 'quiz', 'snake', 'g2048', 'xo', 'space', 'flap', 'race', 'slice', 'run', 'reaction', 'typing', 'chess', 'zero', 'imp', 'det', 'hunt', 'arena', 'devil']; }
     function statOld() { return resource == null ? {} : resource.data; }
     function statOk() {
       let a = request.resource.data;
