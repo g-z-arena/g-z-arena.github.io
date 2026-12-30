@@ -2461,7 +2461,7 @@ function gameCards(guest,type,lim){
   const mx=Object.entries(G).filter(([k,g])=>g.mix).map(([k,g])=>[k,`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':(g.open||'cxopen')}" data-v="${k}"><span class="tg">فردي + جماعي</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'اختار طريقة اللعب ←'}</em></button>`]);
   const so=SOLO.map(s=>[s.href.split('/').pop(),guest?`<button class="gc play lk" style="--g:${s.g}" data-a="needauth"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">🔒 سجّل عشان تلعب</em></button>`:`<a class="gc play" href="${s.href}" style="--g:${s.g}"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">العب ←</em></a>`]);
   const all=type==='mp'?mp:type==='mix'?mx:type==='solo'?so:[...mp,...mx,...so];
-  const pri=['arena','hunt','imp','det','spy','chess'],rk=k=>{const i=pri.indexOf(k);return i<0?99:i};
+  const pri=['arena','imp','chess','memory','flap','race','hunt'],rk=k=>{const i=pri.indexOf(k);return i<0?99:i};
   return (lim?[...all].sort((x,y)=>rk(x[0])-rk(y[0])).slice(0,lim):all).map(x=>x[1]).join('');
 }
 const bannerImg=(lazy=false)=>snOn()&&SNC.banner?`<img class="hb" data-sn="1" data-nr="1" src="${esc(SNC.banner)}" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="snBnErr(this)">`:`<img class="hb" src="assets/Banner2.webp" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="this.onerror=null;this.src='assets/Banner2.png'">`;
