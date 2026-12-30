@@ -966,7 +966,7 @@ body.inplay .card.center .ch{margin:4px 0 6px}
 .badge.pkb{background:linear-gradient(135deg,#ffb400,#ff7a00);color:#241500;font-weight:800}
 
 /* ===== متجر GZ — تصميم v2 ===== */
-.sh-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:0 0 10px;border-radius:22px;border:1px solid #ffb40055;background:radial-gradient(420px 160px at 100% 0,#ffb40033,transparent),linear-gradient(135deg,#0d1450,#26105f 60%,#0a0f2a);box-shadow:0 10px 34px #0006,inset 0 1px #ffffff14}
+.sh-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:0 0 10px;border-radius:22px;border:1px solid #ffb40055;background:linear-gradient(270deg,#070b2af0 0%,#0a0f2ad0 45%,#0a0f2a30 100%),url(/assets/banners/shop.webp) center 40%/cover,linear-gradient(135deg,#0d1450,#26105f 60%,#0a0f2a);min-height:150px;box-shadow:0 10px 34px #0006,inset 0 1px #ffffff14}
 .sh-t{font:800 22px Changa}.sh-s{font-size:12px;margin-top:2px}
 .sh-bal{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:16px;background:#070a1ccc;border:1px solid #ffb40066;box-shadow:0 0 20px #ffb40033}
 .sh-bal span{font-size:11px;color:var(--mut)}.sh-bal b{font:800 24px Changa;color:var(--gold);text-shadow:0 0 12px #ffb40066}
@@ -2421,7 +2421,7 @@ const GSVG={
   typing:'<rect x="3" y="15" width="58" height="42" rx="9" fill="#eef1ff"/><rect x="9" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="19" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="29" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="39" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="48" y="22" width="7" height="7" rx="2" fill="#8b3dff" stroke="none"/><rect x="9" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="19" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="29" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="39" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="48" y="32" width="7" height="7" rx="2" fill="#5b2bd0" stroke="none"/><rect x="17" y="43" width="30" height="7" rx="3" fill="#ffb400" stroke="none"/><path d="M32 15c0-8 12-3 12-11" fill="none" stroke="#8b3dff" stroke-width="3"/>'
 };
 /* بانر اللعبة: صورة ثابتة من /assets/banners (بتتخزّن في كاش الـ service worker). بيظهر في اللوبي/شاشة بداية كل لعبة */
-const BANNERS=new Set(['guess','spy','memory','who','quiz','snake','g2048','xo','space','flap','race','slice','run','reaction','typing','chess','zero','imp','det','hunt']);
+const BANNERS=new Set(['guess','spy','memory','who','quiz','snake','g2048','xo','space','flap','race','slice','run','reaction','typing','chess','zero','imp','det','hunt','arena']);
 const gBanner=k=>BANNERS.has(k)?`<div class="gbn"><img src="/assets/banners/${k}.webp" width="1200" height="675" alt="${esc((G[k]||{}).name||GN[k]||'')}" decoding="async"><i></i></div>`:'';
 const gameIcon=k=>`<span class="gi" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="#070a1c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${GSVG[k]}</svg></span>`;
 function gameCards(guest,type){

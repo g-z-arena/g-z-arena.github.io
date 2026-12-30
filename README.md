@@ -488,6 +488,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- 🖼️ **بنر صراع الأرينا + خلفية هيدر المتجر**: بنر اللعبة في الاستراحة والكروت، وبنر المتجر خلفية لهيدر المتجر مع تظليل يحافظ على قراءة النص.
 - 🏟️ **صراع الأرينا — تطوير بصري**: ثيم مخصص لكل تحدي (حلوى، حمم، فضاء، جليد) بخلفيات وجبال وجزر وبالونات وكواكب وأعمدة، أرضية متحركة، جسيمات (بتلات/شرر/ثلج)، أسطح بتزيين وحواف مشطوفة، إكسسوار مختلف لكل لون، غبار الجري، رذاذ السقوط، واهتزاز كاميرا عند الضرب. كله مرسوم بالكود بدون ملفات خارجية.
 
 - **New game: صراع الأرينا (Arena Clash)** — a Stumble-Guys-style elimination party game for 4–12 players. 2.5D perspective camera behind a new jelly-bean character, drawn on canvas (`js/games/arena-engine.js`, game/room logic in `js/games/arena.js`). Four challenges — parkour race (spinning bars, moving platforms, sliding walls, wind beams, stepping stones, checkpoints), push-off battle on a shrinking disc with spinners, star scramble, and falling tiles — with every obstacle a pure function of the synced clock, so all players see the same thing without syncing it. Each round qualifies the top ~half; the last round leaves one champion. Eliminated players spectate. Positions go over Supabase Realtime (`gz-arn-<room>`), round state lives in the room doc. XP by final placement. Lobby options: mixed challenges or a single one, qualification ratio. `arena` added to `gamesOk`/`statGames` in `firestore.rules` (redeploy rules).
