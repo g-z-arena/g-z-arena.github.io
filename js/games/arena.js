@@ -2,7 +2,7 @@
    4–12 لاعب بيتنافسوا في سلسلة تحديات (باركور، معركة منصّة، لمّ نجوم، بلاطات هشّة) والجولة بتقصي ناس لحد ما يفضل فايز واحد.
    كل لاعب بيحاكي نفسه محليًا ويبعت مكانه عبر Supabase Realtime؛ العوائق دوال في الوقت المتزامن فبتبان واحدة عند الكل.
    حالة الجولات (مين فاضل، النتايج، الدور) في r.state بتاع الغرفة. المحرّك والرسم في arena-engine.js. */
-import {COLORS,CHALLENGES,buildCourse,newPlayer,stepPlayer,knock,groundTop,render as draw,jellyURL,hs,SPEED} from '/js/games/arena-engine.js?v=1';
+import {COLORS,CHALLENGES,buildCourse,newPlayer,stepPlayer,knock,groundTop,render as draw,jellyURL,hs,SPEED} from '/js/games/arena-engine.js?v=2';
 export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
@@ -75,7 +75,8 @@ const typeOf=st=>(CHALLENGES[st.ch]||CHALLENGES.race).type;
 const pms=st=>NOW()-st.t0-CD;                         /* ms من لحظة الانطلاق */
 let C=null,CK='',ME=null,POS={},KEYS={},JOY={x:0,y:0},JQ=0,SHQ=0,RAF=0,CV=null,CTX=null,LAST=0,SENT=0,KS=null,SP={x:0,y:0,z:0,i:0},FXL=[],FXID=0;
 let SEEN={},BNT=0,SPI=0,HUDT=0,CDN=-9,INTRO='',LBT=0,FINW=0;
-let UNS=null,PRID=null,RT=null,RTBAD=false;
+let UNS=null,PRID=null,RT=null,RTBAD=false,SHK=0;const RM=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch{return false}};
+const GOOC={race:'#ffd0e6',battle:'#ffc870',stars:'#d8c8ff',tiles:'#ffffff'};
 
 /* ---------- الشبكة ---------- */
 function sendPos(force){const now=performance.now();if(!ME||!RT||!ctx.CR||RT.rid!==ctx.CR.id)return;if(!force&&now-SENT<125)return;
@@ -87,7 +88,7 @@ function sendX(o){if(RT&&ctx.CR&&RT.rid===ctx.CR.id){try{RT.ch.send({type:'broad
 function onPos(d){const u=d&&d.u;if(!u||u===me())return;const p=POS[u]||(POS[u]={x:d.x,y:d.y,z:d.z,ph:0,tum:0,fy:d.f||0,sm:0});
   p.tx=d.x;p.ty=d.y;p.tz=d.z;p.vx=d.vx||0;p.vz=d.vz||0;p.tf=d.f||0;p.l=d.l|0;p.s=d.s|0;p.at=performance.now()}
 function onX(d){if(!d||d.u===me())return;
-  if(d.k==='h'&&d.t===me()&&ME&&!ME.dead&&!ME.done&&C&&ctx.CR&&ctx.CR.state&&ctx.CR.state.phase==='play'&&pms(ctx.CR.state)>0){knock(ME.P,d.ix,d.iz,d.iy,.8);ME.P.knockT=.25;sfx('bad');fxAdd('burst',ME.P.x,ME.P.y+.6,ME.P.z,.5,'#fff');try{navigator.vibrate&&navigator.vibrate(50)}catch{}}
+  if(d.k==='h'&&d.t===me()&&ME&&!ME.dead&&!ME.done&&C&&ctx.CR&&ctx.CR.state&&ctx.CR.state.phase==='play'&&pms(ctx.CR.state)>0){knock(ME.P,d.ix,d.iz,d.iy,.8);ME.P.knockT=.25;SHK=RM()?0:.5;sfx('bad');fxAdd('burst',ME.P.x,ME.P.y+.6,ME.P.z,.5,'#fff');try{navigator.vibrate&&navigator.vibrate(50)}catch{}}
   else if(d.k==='c'&&C&&C.stars[d.i]){C.stars[d.i].got=1}
   else if(d.k==='t'&&C&&C.tiles[d.i]&&typeof d.f==='number'){const t=C.tiles[d.i];if(d.f<t.fall)t.fall=d.f}}
 function rtOpen(rid){return import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm').then(m=>new Promise(res=>{
@@ -111,7 +112,7 @@ function bind(){if(KS)return;
 function unbind(){if(!KS)return;removeEventListener('keydown',KS[0]);removeEventListener('keyup',KS[1]);KS=null;KEYS={}}
 
 /* ---------- مؤثّرات ---------- */
-function fxAdd(k,x,y,z,l,c,s){FXL.push({k,x,y,z,t:performance.now(),l:l||.6,c,s,id:++FXID});if(FXL.length>60)FXL.shift()}
+function fxAdd(k,x,y,z,l,c,s){FXL.push({k,x,y,z,t:performance.now(),l:l||.6,c,s,id:++FXID});if(FXL.length>90)FXL.shift()}
 function banner(t,k){const b=$('#arbn');if(!b)return;b.textContent=t;b.className='fnb'+(k?' '+k:'');b.hidden=false;BNT=performance.now()+2400}
 
 /* ---------- اللاعب المحلي ---------- */
@@ -131,8 +132,8 @@ function respawn(st){const P=ME.P,ty=typeOf(st);
 function onEvents(r,st,ev){for(const e of ev){
   if(e==='jump')sfx('pop');
   else if(e==='land'){fxAdd('burst',ME.P.x,ME.P.y+.1,ME.P.z,.35,'#fff')}
-  else if(e==='bump'){sfx('bad');fxAdd('burst',ME.P.x,ME.P.y+.6,ME.P.z,.5,'#ffd24a');try{navigator.vibrate&&navigator.vibrate(60)}catch{}}
-  else if(e==='fall'){
+  else if(e==='bump'){SHK=RM()?0:.55;sfx('bad');fxAdd('burst',ME.P.x,ME.P.y+.6,ME.P.z,.5,'#ffd24a');try{navigator.vibrate&&navigator.vibrate(60)}catch{}}
+  else if(e==='fall'){fxAdd('splash',ME.P.x,C.killY+2.5,ME.P.z,1.1,GOOC[C.ch]);
     if(typeOf(st)==='stand'){if(!ME.dead){ME.dead=true;ME.deadAt=performance.now();writeFin(st,myScore(st,true));sfx('bad');sendPos(true)}}
     else{sfx('bad');respawn(st);banner(C.ch==='race'?'↩ رجعت لآخر نقطة حفظ':'↩ وقعت! رجعت للمنصّة','bd')}}}}
 function finishRace(r,st){if(ME.done)return;ME.done=true;writeFin(st,myScore(st,true));sfx('win');confetti(40);fxAdd('txt',ME.P.x,ME.P.y+1.8,ME.P.z,1.6,'#ffd24a','🏁');sendPos(true)}
@@ -157,7 +158,7 @@ function frame(){
     if(live&&SHQ&&now-SHQ<160){SHQ=0;shove()}
     let rem=dt;while(rem>0){const h=Math.min(rem,1/60);rem-=h;const ev=stepPlayer(C,P,{mx,mz,jump:jmp&&rem===dt-h},live?pt/1000-rem:0,live?h:0);if(live||ev.length)onEvents(r,st,ev);if(ME.dead)break}
     if(!live&&P.onG){P.vx=P.vz=0}
-    ME.maxZ=Math.max(ME.maxZ,P.z);
+    ME.maxZ=Math.max(ME.maxZ,P.z);if(live&&P.onG&&Math.hypot(P.vx,P.vz)>4&&now-(ME.dt||0)>(P.dash>0?45:120)){ME.dt=now;fxAdd('dust',P.x-Math.sin(P.fy)*.3,P.y+.06,P.z-Math.cos(P.fy)*.3,.45)}
     if(live&&C.ch==='race'){for(let i=0;i<C.cps.length;i++)if(P.z>=C.cps[i].z&&P.onG&&i>(ME.cpi||0)){ME.cpi=i;banner('💾 نقطة حفظ','ok');sfx('tick')}
       if(P.z>=C.finishZ&&P.onG&&P.y>3)finishRace(r,st)}
     if(live&&P.onG&&P.gs&&P.gs.tid!=null)touchTile(P.gs.tid);
@@ -178,7 +179,8 @@ function frame(){
     const sp=Math.hypot(o.vx,o.vz);o.ph+=dt*(sp/SPEED+.3)*.9;const stun=(o.l&1)?.5:0;o.tum=stun?(o.tum||0)+dt*9:(o.tum||0)*Math.max(0,1-dt*10);
     ents.push({x:o.x,y:o.y,z:o.z,gy:groundTop(C,tt,o.x,o.z,o.y+.3),fy:o.fy,col,name:nameOf(r,u),run:sp>1.2&&!(o.l&2),ph:o.ph,stun,air:!!(o.l&2),vy:(o.l&2)?1:0,tum:o.tum,sq:0,mark:(o.l&16)?'🏁':''})}
   const g=CTX;g.setTransform(1,0,0,1,0,0);
-  draw(g,W,Hh,C,tt,SP,ents,FXL,now);
+  SHK*=Math.exp(-dt*7);const cm=SHK>.02?{x:SP.x+(Math.random()-.5)*SHK,y:SP.y+(Math.random()-.5)*SHK*.6,z:SP.z}:SP;
+  draw(g,W,Hh,C,tt,cm,ents,FXL,now);
   /* HUD */
   if(now-HUDT>120){HUDT=now;hud(r,st,pt)}
   if(BNT&&now>BNT){BNT=0;const b=$('#arbn');if(b)b.hidden=true}
@@ -214,8 +216,8 @@ function hud(r,st,pt){
   if(cd){if(inR&&pt>=-1950&&pt<650&&st.phase==='play'&&!(ME&&(ME.dead||ME.done))){const n=pt<0?Math.ceil(-pt/650):0,txt=n>0?String(n):'انطلق!';if(CDN!==n){CDN=n;cd.hidden=false;cd.innerHTML='<b>'+txt+'</b>';sfx(n>0?'tick':'go')}}else if(!cd.hidden)cd.hidden=true}
   const sp=specTarget(r,st),spt=sp?`<div class="spb" data-a="arspec">👀 بتتفرّج على ${esc(nameOf(r,sp))} — دوس لتغيير اللاعب</div>`:'';
   if(!inR){ovSet('sp'+(sp||''),spt);return}
-  if(ME&&ME.dead){ovSet('dead'+(sp||''),'<div class="spb" style="pointer-events:none;bottom:auto;top:46px;background:#c0102aee">😵 وقعت واتقصيت من الجولة دي</div>'+spt);return}
-  if(ME&&ME.done){ovSet('done'+(sp||''),'<div class="spb" style="pointer-events:none;bottom:auto;top:46px;background:#12603fee">🏁 عدّيت الخط! استنى الباقيين…</div>'+spt);return}
+  if(ME&&ME.dead){ovSet('dead'+(sp||''),'<div class="spb" style="pointer-events:none;bottom:auto;top:84px;background:#c0102aee">😵 وقعت واتقصيت من الجولة دي</div>'+spt);return}
+  if(ME&&ME.done){ovSet('done'+(sp||''),'<div class="spb" style="pointer-events:none;bottom:auto;top:84px;background:#12603fee">🏁 عدّيت الخط! استنى الباقيين…</div>'+spt);return}
   /* كارت التحدّي */
   if(el<3150){ovSet('in'+st.rd,`<div class="cdc"><div class="ico">${ch.ico}</div><h3>${esc(ch.name)}</h3><p>${esc(ch.desc)}</p><span class="q">يتأهّل ${st.keep} من ${al.length}</span></div>`,'')}
   else ovSet('','')}
