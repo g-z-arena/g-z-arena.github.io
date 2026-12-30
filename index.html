@@ -2456,11 +2456,13 @@ const GSVG={
 const BANNERS=new Set(['guess','spy','memory','who','quiz','snake','g2048','xo','space','flap','race','slice','run','reaction','typing','chess','zero','imp','det','hunt','arena']);
 const gBanner=k=>BANNERS.has(k)?`<div class="gbn"><img src="/assets/banners/${k}.webp" width="1200" height="675" alt="${esc((G[k]||{}).name||GN[k]||'')}" decoding="async"><i></i></div>`:'';
 const gameIcon=k=>`<span class="gi" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="#070a1c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${GSVG[k]}</svg></span>`;
-function gameCards(guest,type){
-  const mp=Object.entries(G).filter(([k,g])=>!g.mix).map(([k,g])=>`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':'mk'}" data-v="${k}"><span class="tg">جماعي مباشر</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'إنشاء غرفة ←'}</em></button>`).join('');
-  const mx=Object.entries(G).filter(([k,g])=>g.mix).map(([k,g])=>`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':(g.open||'cxopen')}" data-v="${k}"><span class="tg">فردي + جماعي</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'اختار طريقة اللعب ←'}</em></button>`).join('');
-  const so=SOLO.map(s=>guest?`<button class="gc play lk" style="--g:${s.g}" data-a="needauth"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">🔒 سجّل عشان تلعب</em></button>`:`<a class="gc play" href="${s.href}" style="--g:${s.g}"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">العب ←</em></a>`).join('');
-  return type==='mp'?mp:type==='mix'?mx:type==='solo'?so:mp+mx+so;
+function gameCards(guest,type,lim){
+  const mp=Object.entries(G).filter(([k,g])=>!g.mix).map(([k,g])=>[k,`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':'mk'}" data-v="${k}"><span class="tg">جماعي مباشر</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'إنشاء غرفة ←'}</em></button>`]);
+  const mx=Object.entries(G).filter(([k,g])=>g.mix).map(([k,g])=>[k,`<button class="gc play ${guest?'lk':''}" style="--g:${GRAD[k]}" data-a="${guest?'needauth':(g.open||'cxopen')}" data-v="${k}"><span class="tg">فردي + جماعي</span>${gameIcon(k)}<b>${g.name}</b><span>${g.desc}</span><i class="go-gap"></i><em class="go">${guest?'🔒 سجّل عشان تلعب':'اختار طريقة اللعب ←'}</em></button>`]);
+  const so=SOLO.map(s=>[s.href.split('/').pop(),guest?`<button class="gc play lk" style="--g:${s.g}" data-a="needauth"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">🔒 سجّل عشان تلعب</em></button>`:`<a class="gc play" href="${s.href}" style="--g:${s.g}"><span class="tg">فردي</span>${gameIcon(s.href.split('/').pop())}<b>${s.name}</b><span>${s.desc}</span><i class="go-gap"></i><em class="go">العب ←</em></a>`]);
+  const all=type==='mp'?mp:type==='mix'?mx:type==='solo'?so:[...mp,...mx,...so];
+  const pri=['arena','hunt','imp','det','spy','chess'],rk=k=>{const i=pri.indexOf(k);return i<0?99:i};
+  return (lim?[...all].sort((x,y)=>rk(x[0])-rk(y[0])).slice(0,lim):all).map(x=>x[1]).join('');
 }
 const bannerImg=(lazy=false)=>snOn()&&SNC.banner?`<img class="hb" data-sn="1" data-nr="1" src="${esc(SNC.banner)}" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="snBnErr(this)">`:`<img class="hb" src="assets/Banner2.webp" alt="" decoding="async" ${lazy?'loading="lazy"':'fetchpriority="high"'} onerror="this.onerror=null;this.src='assets/Banner2.png'">`;
 const SPK=['18%|22%|0s','49%|14%|1.2s','60%|26%|2.1s','38%|30%|.6s','82%|34%|1.8s','10%|50%|2.6s','90%|16%|.9s'].map(x=>{const [px,py,d]=x.split('|');return `<i style="--x:${px};--y:${py};--d:${d}"></i>`}).join('');
@@ -2532,7 +2534,7 @@ function viewLanding(){
 }
 
 /* ===== مهام اليوم + تحدي الأسبوع + الأخبار (الرئيسية) ===== */
-let WKOV=null,NEWS=null;
+let WKOV=null,NEWS=null,NWALL=false;
 const qcOf=()=>(S.profile&&S.profile.qc)||{};
 const wkNow=()=>DQ.weeklyFor(DQ.weekKey(),WKOV);
 const qDoneSet=s=>{const dk=DQ.dayKey(),a=new Set();DQ.questsFor(dk).forEach(q=>{if(DQ.val(s.d.p,q.m)>=q.n)a.add('d'+q.idx)});const w=wkNow();if(DQ.val(s.w.p,w.m)>=w.n)a.add('w');return a};
@@ -2570,10 +2572,11 @@ ACT.qclaim=async el=>{if(S.ghost)return ghNoXp();if(!NET.on||S.off||S.guest)retu
 async function loadWk(){try{if(WKOV===null){const d=await getDoc(doc(db,'config','weekly'));WKOV=d.exists()?d.data():{}}}catch{WKOV={}}renderQuests()}
 const NTAG={update:'تحديث',event:'فعالية',tip:'نصيحة',news:'إعلان'};
 async function homeNews(){const el=$('#hnews');if(!el)return;
-  try{if(!NEWS){const sn=await getDocs(query(collection(db,'news'),orderBy('t','desc'),limit(6)));NEWS=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t).slice(0,4)}}catch{NEWS=[]}
+  try{if(!NEWS){const sn=await getDocs(query(collection(db,'news'),orderBy('t','desc'),limit(40)));NEWS=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t)}}catch{NEWS=[]}
   const e2=$('#hnews');if(!e2||!NEWS.length)return;
-  e2.innerHTML=`<div class="sec"><h2>📰 آخر الأخبار</h2></div><div class="nws">${NEWS.map(n=>{const tg=NTAG[n.tag]||n.tag||'إعلان',inner=`${n.img&&/^data:image\//.test(n.img)?`<img class="nwi" loading="lazy" decoding="async" alt="" src="${esc(n.img)}" ${/^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?'':'data-a="nwzoom"'}>`:''}<span class="ntg t-${esc(n.tag||'news')}">${n.pin?'📌 ':''}${esc(tg)}</span><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p><small>${new Date(n.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</small>`;
-    return /^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?`<a class="nw${n.img?' wi':''}" href="${esc(n.url)}">${inner}</a>`:`<div class="nw${n.img?' wi':''}">${inner}</div>`}).join('')}</div>`}
+  e2.innerHTML=`<div class="sec"><h2>📰 آخر الأخبار</h2></div><div class="nws">${NEWS.slice(0,NWALL?NEWS.length:6).map(n=>{const tg=NTAG[n.tag]||n.tag||'إعلان',inner=`${n.img&&/^data:image\//.test(n.img)?`<img class="nwi" loading="lazy" decoding="async" alt="" src="${esc(n.img)}" ${/^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?'':'data-a="nwzoom"'}>`:''}<span class="ntg t-${esc(n.tag||'news')}">${n.pin?'📌 ':''}${esc(tg)}</span><b>${esc(n.title||'')}</b><p>${esc(n.body||'')}</p><small>${new Date(n.t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</small>`;
+    return /^\/(?!\/)[\w\-\/]{0,100}$/.test(n.url||'')?`<a class="nw${n.img?' wi':''}" href="${esc(n.url)}">${inner}</a>`:`<div class="nw${n.img?' wi':''}">${inner}</div>`}).join('')}</div>${NEWS.length>6?`<div style="text-align:center;margin:12px 0"><button class="btn ghost" data-a="nwmore">${NWALL?'عرض أقل ▲':`عرض كل الأخبار (${NEWS.length}) ▼`}</button></div>`:''}`}
+ACT.nwmore=()=>{NWALL=!NWALL;homeNews()};
 async function bcastAll(title,body,url,st){let sent=0,failed=0,cur=null;
   do{const j=await pushAdmin('/broadcast',{title,body,url,cursor:cur});sent+=+j.sent||0;failed+=+j.failed||0;cur=j.next||null;if(st)st.textContent='⏳ اتبعت لـ '+sent+' جهاز…'}while(cur);return {sent,failed}}
 /* أدمن: الأخبار + تحدي الأسبوع */
@@ -2678,7 +2681,7 @@ function viewHome(){
   <div id="hqz" class="hqz"></div>
   <div class="sec"><h2>🔥 مميز النهارده</h2><a class="more" href="/games">كل الألعاب ←</a></div>${homeFeatured()}
   <div id="hdeals"></div>
-  <div class="sec" id="games"><h2><span class="ms c-gold">ps_pad</span> العب دلوقتي</h2></div><div class="gg">${gameCards(false)}</div>
+  <div class="sec" id="games"><h2><span class="ms c-gold">ps_pad</span> العب دلوقتي</h2></div><div class="gg">${gameCards(false,'',7)}</div><div style="text-align:center;margin:14px 0 4px"><a class="btn lg ghost" href="/games"><span class="ms">sports_esports</span> عرض مزيد من الألعاب</a></div>
   <div class="cols"><div>${lanxBox()}<div class="sec"><h2>${window.__GZLAN?'🛜 الغرف الحصرية':'🔴 غرف مفتوحة'}</h2></div><div id="rooms" class="list"></div>
   <div class="sec"><h2>📅 فعاليات قادمة</h2></div><div id="ev" class="list"></div></div>
   <div><div class="sec"><h2>🏅 أعلى لاعبين</h2></div><div id="top" class="list"></div></div></div>

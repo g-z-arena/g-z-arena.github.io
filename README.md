@@ -500,6 +500,8 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- 📰 **Home news shows all your posts**: the feed used to fetch only the 6 newest posts and show 4. It now fetches up to 40 (pinned first), shows 6 and a «عرض كل الأخبار» button that expands the rest.
+- 🎮 **Home shows 7 games** (Arena, Chase, Best Impostor, Detective, Spy, Chess + one more) with a «عرض مزيد من الألعاب» button to the full Games page.
 - ⬇️ **App update screen redesigned**: logo with a live progress ring, big percentage, downloaded/total MB, three-step chips (download → check → install), release notes in a scroll box, and matching permission / failed / ready screens. The progress screen now updates in place instead of re-rendering on every percent.
 - 📷 **Custom avatar hardening**: an unrecognised `img:` avatar value never shows as raw text any more (falls back to 😎), the image retry keeps its `?v=` cache key, and the stored-value check accepts longer ids/versions.
 - 🖼️ **بنر صراع الأرينا + خلفية هيدر المتجر**: بنر اللعبة في الاستراحة والكروت، وبنر المتجر خلفية لهيدر المتجر مع تظليل يحافظ على قراءة النص.
