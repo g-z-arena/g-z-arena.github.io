@@ -62,7 +62,7 @@ Built around an Arabic-first experience, a right-to-left interface, and a dark g
 
 ## 🕹️ Game Modes
 
-Every game has its own banner and lobby. Room games support up to 8 players (Operation Zero up to 6), spectators who join mid-round, and an in-room chat with reactions.
+Every game has its own banner and lobby. Room games support up to 8 players (Operation Zero up to 6, Arena Clash up to 12), spectators who join mid-round, and an in-room chat with reactions.
 
 <table>
 <tr>
@@ -178,6 +178,18 @@ Every game has its own banner and lobby. Room games support up to 8 players (Ope
 <img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/slice.webp" alt="Fruit Slice" width="100%"><br>
 <b>🍉 Fruit Slice</b> · <sub>Solo</sub><br>
 <sub>Swipe to slice the fruit, dodge the bombs and chase a high score.</sub>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/hunt.webp" alt="The Chase (Hunt)" width="100%"><br>
+<b>🔎 The Chase (الملاحقة)</b> · <sub>Rooms · 3–8 players</sub><br>
+<sub>Pixel-art hide and seek: one or two seekers wait blindfolded while everyone else hides. When the timer ends the chase begins — anyone caught becomes a seeker too, and the last hider standing wins. Host picks the map, timings and speed; includes cutscenes for round start, catches, the last hider and the finish.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="https://raw.githubusercontent.com/g-z-arena/g-z-arena.github.io/main/assets/banners/arena.webp" alt="Arena Clash" width="100%"><br>
+<b>🏟️ Arena Clash (صراع الأرينا)</b> · <sub>Rooms · 4–12 players</sub><br>
+<sub>A Stumble-Guys-style elimination party game with a 2.5D camera and jelly-bean characters: parkour race, shrinking-platform brawl, star collecting and crumbling tiles. Every round knocks players out until one champion remains. Each challenge has its own themed world (candy, lava, cosmos, ice).</sub>
 </td>
 <td width="50%"></td>
 </tr>
