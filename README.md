@@ -500,6 +500,8 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- ⬇️ **App update screen redesigned**: logo with a live progress ring, big percentage, downloaded/total MB, three-step chips (download → check → install), release notes in a scroll box, and matching permission / failed / ready screens. The progress screen now updates in place instead of re-rendering on every percent.
+- 📷 **Custom avatar hardening**: an unrecognised `img:` avatar value never shows as raw text any more (falls back to 😎), the image retry keeps its `?v=` cache key, and the stored-value check accepts longer ids/versions.
 - 🖼️ **بنر صراع الأرينا + خلفية هيدر المتجر**: بنر اللعبة في الاستراحة والكروت، وبنر المتجر خلفية لهيدر المتجر مع تظليل يحافظ على قراءة النص.
 - 🏟️ **صراع الأرينا — تطوير بصري**: ثيم مخصص لكل تحدي (حلوى، حمم، فضاء، جليد) بخلفيات وجبال وجزر وبالونات وكواكب وأعمدة، أرضية متحركة، جسيمات (بتلات/شرر/ثلج)، أسطح بتزيين وحواف مشطوفة، إكسسوار مختلف لكل لون، غبار الجري، رذاذ السقوط، واهتزاز كاميرا عند الضرب. كله مرسوم بالكود بدون ملفات خارجية.
 

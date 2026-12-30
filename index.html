@@ -1124,7 +1124,34 @@ body.inplay .card.center .ch{margin:4px 0 6px}
 @media(max-width:620px){.sp-page{padding-top:10px}.sp-hero{padding:32px 15px 25px;border-radius:20px}.sp-grid{grid-template-columns:1fr}.sp-card{padding:20px}.sp-card p{min-height:0}.sp-contact{min-height:0;padding:22px}.sp-contact .sp-wa{align-self:stretch}.sp-actions{flex-direction:column}.sp-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.sp-orbit,.sp-mark{animation:none!important}.sp-card,.sp-card:before,.sp-card:after,.sp-card-icon,.sp-number,.sp-wa,.sp-wa span{transition:none!important}.sp-card:hover,.sp-wa:hover{transform:none!important}}
 
-.updov{position:fixed;inset:0;z-index:99999;background:rgba(7,10,28,.94);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}.updc{max-width:360px;width:100%;text-align:center;background:var(--card,#12163a);border:1px solid var(--line,#2a3070);border-radius:18px;padding:24px 20px}.updi{font-size:44px}.updn{font-size:13px;line-height:1.8;white-space:pre-wrap;text-align:start;opacity:.85}.updb{height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0}.updb i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#facc15);transition:width .2s}
+.updov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(520px 360px at 85% 0,#7c3aed40,transparent 70%),radial-gradient(480px 340px at 10% 100%,#facc151f,transparent 70%),rgba(6,8,24,.96);backdrop-filter:blur(8px);animation:updIn .25s ease-out}
+@keyframes updIn{from{opacity:0}to{opacity:1}}
+.updc{position:relative;max-width:380px;width:100%;text-align:center;padding:26px 20px 20px;border-radius:26px;border:1px solid #3a2f8f;background:linear-gradient(180deg,#171a4a,#0d1030);box-shadow:0 24px 70px #000a,0 0 0 1px #ffffff0d inset;overflow:hidden}
+.updc:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#7c3aed,#facc15,#7c3aed);background-size:200% 100%;animation:updSh 2.4s linear infinite}
+@keyframes updSh{to{background-position:-200% 0}}
+.updc h2{margin:14px 0 4px;font:800 21px/1.3 Changa,system-ui,sans-serif}
+.updc .muted{margin:4px 0}
+.upd-hero{position:relative;width:132px;height:132px;margin:0 auto}
+.upd-hero:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,#7c3aed,#facc15,#7c3aed);filter:blur(14px);opacity:.45;animation:updSp 5s linear infinite}
+@keyframes updSp{to{transform:rotate(360deg)}}
+.upd-hero img{position:absolute;inset:22px;width:88px;height:88px;border-radius:24px;object-fit:cover;box-shadow:0 8px 24px #0008}
+.upd-hero svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.upd-hero .tr{fill:none;stroke:#ffffff1c;stroke-width:7}
+.upd-hero .pg{fill:none;stroke:url(#updg);stroke-width:7;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .3s ease}
+.upd-badge{position:absolute;top:-2px;inset-inline-end:-6px;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#facc15,#ff9f1a);color:#1a1033;font:800 12px Changa,sans-serif;box-shadow:0 4px 12px #0007;transform:rotate(8deg)}
+.upd-pct{font:800 40px/1 Changa,system-ui,sans-serif;margin:14px 0 2px;direction:ltr;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#c4b5fd,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
+.upd-sub{font-size:13px;opacity:.8;direction:ltr;unicode-bidi:isolate}
+.upd-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
+.upd-meta span{padding:4px 11px;border-radius:99px;font-size:12.5px;background:#ffffff12;border:1px solid #ffffff1c;unicode-bidi:isolate}
+.upds{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+.upds span{flex:1;padding:6px 4px;border-radius:12px;font-size:12px;background:#ffffff0a;border:1px solid #ffffff14;opacity:.55}
+.upds span.on{opacity:1;border-color:#7c3aed;background:#7c3aed2e;box-shadow:0 0 0 1px #7c3aed55}
+.upds span.ok{opacity:1;border-color:#22c55e55;background:#22c55e1c}
+.updn{max-height:150px;overflow:auto;margin:10px 0 4px;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.9;white-space:pre-wrap;text-align:start;background:#00000033;border:1px solid #ffffff12}
+.updc .warn{margin:10px 0 0;padding:8px 10px;border-radius:12px;font-size:13px;background:#ff5a5a1c;border:1px solid #ff5a5a55}
+.upd-act{margin-top:16px;display:grid;gap:8px}
+.upd-ico{font-size:54px;line-height:1;margin:2px 0}
+@media (prefers-reduced-motion:reduce){.updov,.updc:before,.upd-hero:before{animation:none}.upd-hero .pg{transition:none}}
 .avfr .fimg{position:absolute;left:50%;top:50%;width:var(--fs,130%);height:var(--fs,130%);max-width:none;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:5;-webkit-user-drag:none}
 .pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;max-height:230px;overflow:auto;padding:6px;border-radius:12px;background:#0a0720;border:1px solid #3a2a5a;margin:6px 0}
 .pkg .pki{position:relative;padding:3px;border-radius:12px;background:#120d33;border:2px solid #2b2058;cursor:pointer;display:grid;place-items:center;aspect-ratio:1;min-width:0}
@@ -1364,7 +1391,7 @@ const warmAv=force=>{if(force||(AVW&&Date.now()-AVT>300000))AVW=null;
     if(sn.exists()&&Array.isArray(sn.data().list))AVIMG=sn.data().list.filter(x=>x&&validAvFile(String(x.f))).map(x=>[String(x.f),String(x.n||x.f).slice(0,24)]);try{localStorage.setItem('gz_avimg',JSON.stringify(AVIMG))}catch{}}
     catch(e){console.error('avatars',e)}AVT=Date.now()})())};
 const saveAv=()=>setDoc(doc(db,'config','avatars'),{list:AVIMG.map(([f,n])=>({f,n})),t:Date.now()});
-const avFile=a=>{const t=String(a||'');let m=/^img:cu\/([A-Za-z0-9]{6,40})-(\d{1,9})$/.exec(t);if(m)return CAV+m[1]+'?v='+m[2];m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:sh\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'shop/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
+const avFile=a=>{const t=String(a||'');let m=/^img:cu\/([A-Za-z0-9]{4,64})-(\d{1,12})$/.exec(t);if(m)return CAV+m[1]+'?v='+m[2];m=/^img:ex\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'exclusive/'+m[1];m=/^img:sh\/([\w.-]+\.(?:png|webp|jpe?g|gif|svg))$/i.exec(t);if(m)return 'shop/'+m[1];m=/^img:([\w.-]+\.(?:png|webp|jpe?g|gif))$/i.exec(t);return m?m[1]:null};
 /* ===== صور بديلة: أي صورة (أفاتار/بانر) تفشل بعد محاولة تانية بتتبدّل بشكل بديل بدل مربع فاضي ===== */
 const PH_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b1f6b"/><circle cx="32" cy="24" r="11" fill="#8b3dff"/><path d="M10 60c2-15 12-22 22-22s20 7 22 22z" fill="#ffc21a"/></svg>');
 const PH_BN='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f6b"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect width="1200" height="675" fill="url(#g)"/><circle cx="600" cy="337" r="110" fill="none" stroke="#ffc21a" stroke-width="14"/><path d="M560 290l110 47-110 47z" fill="#ffc21a"/></svg>');
@@ -1386,7 +1413,7 @@ const markSeen=u=>{if(!u||AVSEEN.has(u))return;AVSEEN.add(u);clearTimeout(AVST);
 const avCls=u=>'avf'+(AVSEEN.has(u)?'':' fresh'); /* fresh = أول مرة: مخفية لحد ما تتحمّل كلها وبعدين fade-in ناعم بدل ظهور سطر سطر */
 document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){markSeen(t.getAttribute('src'));t.classList.add('rdy')}},true);
 /* لو الصورة فشلت: نحاول مرة تانية بعد ثانية (غالبًا كاش/شبكة)، ولو فشلت تاني نظهر خلفية ثابتة بدل مربع فاضي */
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){const s0=(t.getAttribute('src')||'').split('?')[0];if(APPW&&!t.dataset.rm&&/(^|\/)assets\//.test(s0)&&!/^https?:/.test(s0)){t.dataset.rm='1';t.src=REMOTE+s0;return}if(!t.dataset.rt){t.dataset.rt='1';const s=t.getAttribute('src');setTimeout(()=>{try{t.src=s.split('?')[0]+'?r='+Date.now()%1e5}catch{}},1000)}else{t.classList.add('rdy','bad');t.src=PH_AV}}},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('avf')){const s0=(t.getAttribute('src')||'').split('?')[0];if(APPW&&!t.dataset.rm&&/(^|\/)assets\//.test(s0)&&!/^https?:/.test(s0)){t.dataset.rm='1';t.src=REMOTE+s0;return}if(!t.dataset.rt){t.dataset.rt='1';const s=t.getAttribute('src');setTimeout(()=>{try{t.src=/^https:/.test(s)?s+(s.includes('?')?'&':'?')+'r='+Date.now()%1e5:s.split('?')[0]+'?r='+Date.now()%1e5}catch{}},1000)}else{t.classList.add('rdy','bad');t.src=PH_AV}}},true);
 /* صور اتحمّلت قبل ما الـlistener يشتغل (كاش/تحديث DOM) كانت بتفضل مخفية 6 ثواني: نظهرها فورًا */
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;(n.tagName==='IMG'?[n]:n.querySelectorAll?n.querySelectorAll('img.avf:not(.rdy)'):[]).forEach(i=>{if(i.classList.contains('avf')&&i.complete&&i.naturalWidth>0){markSeen(i.getAttribute('src'));i.classList.add('rdy')}})}}).observe(document.documentElement,{childList:true,subtree:true});
 const AVPRE=new Set();
@@ -1549,7 +1576,7 @@ let _avn=null;
 const avNm=v=>{if(!_avn){_avn={};try{AVPK.packs.forEach(k=>k.f.forEach(([f,n])=>_avn['img:sh/'+f]=n))}catch{}try{DEF_SHOP.forEach(x=>{if(x.type==='avatar'&&x.file)_avn['img:sh/'+x.file]=x.name})}catch{}}
   let n=_avn[v];if(!n)try{const x=Object.values(SHOPC||{}).find(i=>i.type==='avatar'&&('img:sh/'+i.file)===v);if(x)n=x.name}catch{}return n||'متجر'};
 const shAvList=p=>((p&&p.shAv)||[]).filter(v=>String(v).startsWith('img:sh/')&&avFile(v));
-const AVH=(a,fr)=>{const f=avFile(a);let h;if(!f)h=esc(a);else{const u=avSrc(f);h=`<img class="aimg ${avCls(u)}" src="${u}" alt="" decoding="async">`}const it=FRX(fr);return it&&it.type==='frame'?frWrap(it,h):h};
+const AVH=(a,fr)=>{const f=avFile(a);let h;if(!f)h=/^img:/i.test(String(a||''))?'😎':esc(a);else{const u=avSrc(f);h=`<img class="aimg ${avCls(u)}" src="${u}" alt="" decoding="async">`}const it=FRX(fr);return it&&it.type==='frame'?frWrap(it,h):h};
 const AV=['😎','🦊','🐯','🦁','🐼','🐸','🤖','👾','🦄','🐲','🥷','🧙','👽','🦅','🐺','🐻'];
 let tt;function toast(m,c=''){const t=$('#toast');t.className='show '+c;t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>t.className='',2300)}
 let unsubs=[];const listen=f=>unsubs.push(f);let NAV=0;const cleanup=()=>{NAV++;unsubs.forEach(f=>{try{f()}catch{}});unsubs=[]};
@@ -1812,24 +1839,29 @@ ACT.appshare=()=>GZN.share('GZ Arena','نزّل تطبيق GZ Arena للأندر
 const updUI=(h,force)=>{let o=$('#updov');if(!o){o=document.createElement('div');o.id='updov';document.body.appendChild(o)}
   o.className='updov';o.innerHTML=`<div class="updc">${h}</div>`};
 const updClose=()=>{const o=$('#updov');if(o)o.remove()};
-const updAsk=u=>updUI(`<div class="updi">🆕</div><h2>إصدار جديد من التطبيق</h2><p class="muted">${esc(u.tag||'')}${u.size?' · '+(u.size/1048576).toFixed(1)+' ميجا':''}</p>${u.notes?`<p class="updn">${esc(u.notes)}</p>`:''}${u.force?'<p class="warn">التحديث ده إجباري عشان اللعب يفضل شغّال.</p>':''}<button class="btn" style="width:100%" data-a="updgo">⬇ حدّث الآن</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}`);
+const updHero=(p,badge)=>`<div class="upd-hero"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="updg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs><circle class="tr" cx="60" cy="60" r="52"/><circle class="pg" cx="60" cy="60" r="52" style="stroke-dashoffset:${326.7*(1-(p||0)/100)}"/></svg><img src="/favicon.png" alt="" width="100" height="100">${badge?`<b class="upd-badge">${badge}</b>`:''}</div>`;
+const updSteps=i=>`<div class="upds">${[['⬇','تحميل'],['🔍','فحص'],['📲','تثبيت']].map(([c,t],k)=>`<span class="${k<i?'ok':k===i?'on':''}">${k<i?'✔':c} ${t}</span>`).join('')}</div>`;
+const updAsk=u=>updUI(`${updHero(0,'جديد')}<h2>إصدار جديد جاهز</h2><div class="upd-meta">${u.tag?`<span dir="ltr">${esc(u.tag)}</span>`:''}${u.size?`<span>${(u.size/1048576).toFixed(1)} ميجا</span>`:''}</div>${u.notes?`<div class="updn">${esc(u.notes)}</div>`:''}${u.force?'<p class="warn">التحديث ده إجباري عشان اللعب يفضل شغّال.</p>':''}<div class="upd-act"><button class="btn gold" data-a="updgo">⬇ حدّث الآن</button>${u.force?'':'<button class="btn ghost" data-a="updlater">بعدين</button>'}</div>`);
 ACT.updlater=()=>{try{localStorage.setItem('gz_updskip',GZN.upd.tag);localStorage.removeItem('gz_updpend')}catch{}updStage='';updClose()};
 ACT.updcancel=()=>{try{GZN.updater.cancel()}catch{}if(GZN.upd&&GZN.upd.force)updAsk(GZN.upd);else updClose()};
 /* الإذن الأول قبل التحميل — وبنحفظ التحديث المعلّق عشان لو أندرويد قفل التطبيق بعد الإذن نكمّل تلقائي */
 let updStage='';
 const updPend=u=>{try{localStorage.setItem('gz_updpend',JSON.stringify({tag:u.tag,url:u.url,size:u.size,force:u.force,notes:u.notes,apk:true}))}catch{}};
-const updPermUI=(u,stage)=>{updStage=stage;updPend(u);updUI(`<div class="updi">🔐</div><h2>محتاج إذن مرة واحدة</h2><p class="muted">أندرويد بيطلب تسمح لـ GZ Arena بتثبيت التحديثات. فعّل "السماح من هذا المصدر" وارجع للتطبيق — التحميل هيبدأ لوحده.</p><button class="btn" style="width:100%" data-a="updperm">فتح الإعدادات</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}`)};
+const updPermUI=(u,stage)=>{updStage=stage;updPend(u);updUI(`<div class="upd-ico">🔐</div><h2>محتاج إذن مرة واحدة</h2><p class="muted">أندرويد بيطلب تسمح لـ GZ Arena بتثبيت التحديثات. فعّل "السماح من هذا المصدر" وارجع للتطبيق — التحميل هيبدأ لوحده.</p><div class="upd-act"><button class="btn gold" data-a="updperm">فتح الإعدادات</button>${u.force?'':'<button class="btn ghost" data-a="updlater">بعدين</button>'}</div>`)};
 ACT.updgo=async()=>{const u=GZN.upd,g=GZN.updater;if(!u||!g)return;
   if(!await g.canInstall())return updPermUI(u,'pre');
   updStage='';try{localStorage.removeItem('gz_updpend')}catch{}
-  let st=0;const bar=p=>updUI(`<div class="updi">⬇</div><h2>بنحمّل التحديث…</h2><div class="updb"><i style="width:${p}%"></i></div><p class="muted">${p}% — سيب التطبيق مفتوح</p><button class="btn ghost" style="width:100%" data-a="updcancel">إلغاء</button>`);
-  bar(0);let h;try{h=await g.onProgress(e=>{const p=e.total>0?Math.min(100,Math.floor(e.loaded*100/e.total)):0;if(p!==st){st=p;bar(p)}})}catch{}
+  let st=0;const mb=n=>(n/1048576).toFixed(1);
+  const bar=(p,l,t)=>{const o=$('#updov #updp')&&$('#updov .upd-hero');
+    if(!o){updUI(`${updHero(p)}<div class="upd-pct" id="updp">${p}%</div><div class="upd-sub" id="upds">${t>0?mb(l)+' / '+mb(t)+' MB':'بنجهّز الملف…'}</div>${updSteps(0)}<p class="muted" style="margin-top:10px">سيب التطبيق مفتوح لحد ما التحميل يخلّص</p><div class="upd-act"><button class="btn ghost" data-a="updcancel">إلغاء</button></div>`);return}
+    const g=o.querySelector('.pg'),n=$('#updp'),sb=$('#upds');if(g)g.style.strokeDashoffset=326.7*(1-p/100);if(n)n.textContent=p+'%';if(sb&&t>0)sb.textContent=mb(l)+' / '+mb(t)+' MB'};
+  bar(0,0,0);let h;try{h=await g.onProgress(e=>{const p=e.total>0?Math.min(100,Math.floor(e.loaded*100/e.total)):0;if(p!==st){st=p;bar(p,e.loaded,e.total)}})}catch{}
   try{await g.download(u.url)}catch(e){try{h&&h.remove()}catch{}const m=(e&&e.message)||'';if(/اتلغى/.test(m))return;
-    return updUI(`<div class="updi">⚠️</div><h2>التحميل فشل</h2><p class="muted">${esc(m||'اتأكد من النت وجرّب تاني')}</p><button class="btn" style="width:100%" data-a="updgo">🔄 جرّب تاني</button>${u.force?'':'<button class="btn ghost" style="width:100%;margin-top:8px" data-a="updlater">بعدين</button>'}<a class="btn ghost" style="width:100%;margin-top:8px;text-decoration:none" href="${esc(u.url)}" target="_blank" rel="noopener">نزّله من المتصفح</a>`)}
+    return updUI(`<div class="upd-ico">⚠️</div><h2>التحميل فشل</h2><p class="muted">${esc(m||'اتأكد من النت وجرّب تاني')}</p><div class="upd-act"><button class="btn gold" data-a="updgo">🔄 جرّب تاني</button>${u.force?'':'<button class="btn ghost" data-a="updlater">بعدين</button>'}<a class="btn ghost" style="text-decoration:none" href="${esc(u.url)}" target="_blank" rel="noopener">نزّله من المتصفح</a></div>`)}
   try{h&&h.remove()}catch{}ACT.updinst()};
 ACT.updinst=async()=>{const g=GZN.updater;
   if(!await g.canInstall())return updPermUI(GZN.upd,'post');
-  updUI(`<div class="updi">✅</div><h2>التحديث جاهز</h2><p class="muted">اضغط "تثبيت" في النافذة اللي هتظهر، والتطبيق هيتقفل ويتحدّث لوحده. بعدها افتحه تاني.</p><button class="btn" style="width:100%" data-a="updinst">📲 تثبيت</button>`);
+  updUI(`${updHero(100)}<h2>التحديث جاهز</h2>${updSteps(2)}<p class="muted">اضغط "تثبيت" في النافذة اللي هتظهر، والتطبيق هيتقفل ويتحدّث لوحده. بعدها افتحه تاني.</p><div class="upd-act"><button class="btn gold" data-a="updinst">📲 تثبيت</button></div>`);
   try{await g.install()}catch(e){if((e&&e.message)==='need-permission')ACT.updinst();else toast((e&&e.message)||'تعذّر التثبيت','bad')}};
 ACT.updperm=()=>GZN.updater.openSettings();
 document.addEventListener('visibilitychange',async()=>{const o=$('#updov'),g=GZN.updater;if(document.hidden||!o||!updStage||!g)return;if(!await g.canInstall())return;const st=updStage;updStage='';st==='pre'?ACT.updgo():ACT.updinst()});
