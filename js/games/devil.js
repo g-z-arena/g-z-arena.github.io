@@ -1,7 +1,7 @@
 /* GZ Arena — ليفل ديفل 😈 لعبة منصّات بكسل فردية: كل مرحلة شاشة واحدة وفيها فخاخ غدّارة.
-   الجزء الأول (الجحيم) متاح، والجزء التاني والتالت قريبًا. المحاكاة في devil-core.js */
+   الجزء الأول (الجحيم) والتاني (الصحرا) متاحين، والتالت قريبًا. المحاكاة في devil-core.js */
 import '/js/fullscreen.js?v=1';
-import { TS, GW, GH, W, H, PW, PH, LEVELS, PARTS, init, step, parse, solids } from '/js/games/devil-core.js?v=1';
+import { TS, GW, GH, W, H, PW, PH, LEVELS, PARTS, init, step, parse, solids, patX } from '/js/games/devil-core.js?v=1';
 
 export function install(ctx) {
 const { S, $, toast, finalize, best, listen, sfx, esc } = ctx;
@@ -14,7 +14,7 @@ const IC = {
   r: '<svg viewBox="0 0 48 48"><path d="M18 8l16 16-16 16" fill="none" stroke="#ffd36b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   j: '<svg viewBox="0 0 48 48"><path d="M10 28l14-14 14 14M10 41l14-14 14 14" fill="none" stroke="#ffd36b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-const NODES = [[11, 66], [36, 28], [62, 68], [88, 30]];
+const NODES = [[12, 30], [37, 30], [62, 30], [87, 30], [87, 72], [62, 72], [37, 72], [12, 72]];
 
 function playDevil(el) {
   el.innerHTML = `<div class="card center" id="dvmenu">${ctx.gBanner('devil')}<h2 class="ch">😈 ليفل ديفل</h2>
@@ -30,8 +30,13 @@ function playDevil(el) {
   .dvtabs button small{display:block;font-weight:600;opacity:.75;font-size:11px}
   .dvtabs button.on{background:linear-gradient(160deg,#c2330f,#7a1408);border-color:#ff8a3d;color:#fff;box-shadow:0 0 14px #ff5a1f66}
   .dvtabs button.soon{opacity:.55}
-  .dvmap{position:relative;height:200px;border-radius:18px;overflow:hidden;border:2px solid #7a1408;background:linear-gradient(180deg,#a31a0a 0,#a31a0a 22%,#f4a21f 22%,#f2791a 100%);image-rendering:pixelated}
+  .dvmap{position:relative;height:236px;border-radius:18px;overflow:hidden;border:2px solid #7a1408;background:linear-gradient(180deg,#a31a0a 0,#a31a0a 22%,#f4a21f 22%,#f2791a 100%);image-rendering:pixelated}
   .dvmap:before{content:"";position:absolute;left:0;right:0;top:15%;height:16%;background:repeating-linear-gradient(90deg,#a31a0a 0 14px,transparent 14px 20px);clip-path:polygon(0 0,100% 0,100% 40%,96% 100%,92% 30%,88% 100%,84% 20%,80% 100%,76% 40%,72% 100%,68% 30%,64% 100%,60% 20%,56% 100%,52% 40%,48% 100%,44% 30%,40% 100%,36% 20%,32% 100%,28% 40%,24% 100%,20% 30%,16% 100%,12% 20%,8% 100%,4% 40%,0 100%)}
+  .dvmap.ds{border-color:#8a5a1a;background:radial-gradient(circle at 82% 17%,#fff4c9 0 7%,#ffe08a 8% 11%,transparent 12%),linear-gradient(180deg,#ffd694 0,#ffb867 38%,#e3a24f 38%,#c9852f 100%)}
+  .dvmap.ds:before{background:radial-gradient(ellipse 60% 100% at 20% 100%,#d9993f 0 60%,transparent 61%),radial-gradient(ellipse 70% 100% at 75% 100%,#cf8d34 0 60%,transparent 61%);clip-path:none;top:24%;height:14%;opacity:.9}
+  .dvmap.ds .path{stroke:#7a4a12}
+  .dvmap.ds .dvn{background:#c98a2b;border-color:#6a3f08;box-shadow:0 4px 0 #6a3f08}.dvmap.ds .dvn.cl{background:#79c47e;border-color:#1f5a30;box-shadow:0 4px 0 #1f5a30;color:#0f3a1c}
+  .dvmap.ds .dvn:disabled{background:#9b7a55;border-color:#5a4126;box-shadow:0 4px 0 #5a4126;color:#e3cfae}.dvmap.ds .dvn small{color:#5a3508}
   .dvmap svg{position:absolute;inset:0;width:100%;height:100%}
   .dvmap .path{fill:none;stroke:#b8570f;stroke-width:2.2;stroke-dasharray:5 4;stroke-linecap:round;opacity:.8}
   .dvn{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:14px 14px 10px 10px;border:3px solid #5b0d05;background:#c2330f;color:#fff;font:800 20px Changa,Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 0 #5b0d05;display:grid;place-items:center;transition:transform .12s}
@@ -68,6 +73,11 @@ function playDevil(el) {
   c.imageSmoothingEnabled = false;
   document.body.append(stg);
   let prog = ld(), tab = 0, li = 0, L = null, St = null, deaths = 0, raf = 0, last = 0, acc = 0, mode = 'menu', pts = [], shake = 0, deadT = 0, sayT = 0, tick = 0, doneFx = 0, sessionDeaths = 0;
+  const THEMES = [
+    { id: 'fire', stg: '#1b0605', skyA: '#f08a2e', skyB: '#dd5a1e', blk: ['#b01808', '#e8481e', '#7a1005', '#8d1004'], spk: ['#2a0805', '#ffb38a'], lv: ['#ff8a1f', '#ffd36b', '#e8481e', '#ffe29a'] },
+    { id: 'desert', stg: '#2b1707', skyA: '#ffd694', skyB: '#f0a85a', blk: ['#d9a35a', '#f2cd86', '#a5702e', '#b98443'], spk: ['#2f5a1c', '#a6dc62'], lv: ['#9a6a2c', '#5e3d14', '#7e5420', '#d9a35a'] }
+  ];
+  let TH = THEMES[0];
   const inp = { l: 0, r: 0, j: 0 };
   const keys = {};
 
@@ -84,7 +94,7 @@ function playDevil(el) {
       const idx = LEVELS.map((l, i) => i).filter(i => LEVELS[i].part === tab);
       const pts = idx.map((_, k) => NODES[k % NODES.length]);
       const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0] * 3 + ' ' + p[1] * 1.5).join(' ');
-      $('#dvbody').innerHTML = `<div class="dvmap"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><path class="path" d="${d}"/></svg>${idx.map((i, k) => {
+      $('#dvbody').innerHTML = `<div class="dvmap ${tab === 1 ? 'ds' : ''}"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><path class="path" d="${d}"/></svg>${idx.map((i, k) => {
         const lk = i + 1 > prog.un, cl = prog.c[i], cur = !lk && !cl;
         return `<button class="dvn ${cl ? 'cl' : ''} ${cur ? 'cur' : ''}" data-i="${i}" style="left:${pts[k][0]}%;top:${pts[k][1]}%" ${lk ? 'disabled' : ''} aria-label="${esc(LEVELS[i].name)}">${lk ? '🔒' : k + 1}<small>${lk ? '' : cl ? '💀 ' + (prog.d[i] || 0) : LEVELS[i].name}</small></button>`;
       }).join('')}</div>
@@ -109,7 +119,7 @@ function playDevil(el) {
     if (on) requestAnimationFrame(() => { fit(); setTimeout(fit, 120); });
   }
   function start(i, keepDeaths) {
-    li = i; L = LEVELS[i]; St = init(L); pts = []; mode = 'play'; deadT = 0; doneFx = 0;
+    li = i; L = LEVELS[i]; St = init(L); tab = L.part; TH = THEMES[L.part] || THEMES[0]; stg.style.background = TH.stg; cv.style.background = TH.skyA; pts = []; mode = 'play'; deadT = 0; doneFx = 0;
     if (!keepDeaths) { deaths = 0; }
     $('#dvnm').textContent = (i + 1) + '. ' + L.name; $('#dvd').textContent = deaths;
     stage(true); ov.hidden = true; shake = 0; acc = 0; last = performance.now();
@@ -155,15 +165,15 @@ function playDevil(el) {
     prog.c[li] = 1; prog.d[li] = first ? deaths : Math.min(oldB == null ? deaths : oldB, deaths); prog.un = Math.max(prog.un, Math.min(LEVELS.length, li + 2)); sv(prog);
     const tot = totalPts(); let gain = 0;
     if (first) {
-      gain = Math.min(110, 30 + li * 10);
+      gain = Math.min(110, 30 + li * 6);
       try { await finalize('dv' + Date.now(), { xp: gain, win: true, g: 'devil', sc: 'مرحلة ' + (li + 1) + ' • ' + deaths + ' موتة' }); } catch (e) { gain = 0; }
     }
     try { await best('devil', tot); } catch {}
-    const next = li + 1 < LEVELS.length;
+    const next = li + 1 < LEVELS.length, nextPart = next && LEVELS[li + 1].part !== L.part;
     ov.hidden = false;
     ov.innerHTML = `<h3>${first ? '🎉 خلّصتها!' : '✅ خلّصتها تاني'}</h3><div style="color:#ffd9c0;font-size:14px">💀 موتات المرحلة: <b>${deaths}</b>${gain ? ' • ⭐ +' + gain + ' XP' : ''}</div>
       <div style="color:#ffb98a;font-size:13px">${deaths === 0 ? 'من غير ولا موتة؟ إنت مش بشر 🤯' : deaths < 4 ? 'كده كويس… الفخاخ لسه ما اتكلمتش 😏' : 'الصبر حلو، ولسه في غدر قدّامك'}</div>
-      <div class="row">${next ? '<button class="btn gold" id="dvnx">▶ المرحلة الجاية</button>' : '<div style="color:#ffd36b;font-weight:700">ده آخر مراحل الجزء الأول 🔥<br>الجزء التاني قريبًا…</div>'}<button class="btn ghost" id="dvre">🔁 إعادة</button><button class="btn ghost" id="dvmn">🗺 الخريطة</button></div>`;
+      <div class="row">${next ? '<button class="btn gold" id="dvnx">' + (nextPart ? '🏜️ الجزء التاني — الصحرا' : '▶ المرحلة الجاية') + '</button>' : '<div style="color:#ffd36b;font-weight:700">خلّصت كل المراحل المتاحة 🔥<br>الجزء التالت قريبًا…</div>'}<button class="btn ghost" id="dvre">🔁 إعادة</button><button class="btn ghost" id="dvmn">🗺 الخريطة</button></div>`;
     const nx = $('#dvnx'); if (nx) nx.onclick = () => start(li + 1);
     $('#dvre').onclick = () => start(li); $('#dvmn').onclick = menu;
   }
@@ -171,19 +181,19 @@ function playDevil(el) {
   /* ---------- الرسم ---------- */
   const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
   const FL = []; for (let i = 0; i < 14; i++) FL.push({ x: i * 26 + ((i * 37) % 11), h: 30 + ((i * 53) % 34), w: 14 + ((i * 29) % 12), s: 0.5 + ((i * 17) % 10) / 20 });
-  function drawBlock(x, y, w, h) { R(x, y, w, h, '#b01808'); R(x, y, w, 2, '#e8481e'); R(x, y + h - 2, w, 2, '#7a1005'); for (let i = 0; i < w; i += TS) { R(x + i, y, 1, h, '#8d1004'); } for (let j = 0; j < h; j += TS) R(x, y + j, w, 1, '#8d1004'); }
+  function drawBlock(x, y, w, h) { const b = TH.blk; R(x, y, w, h, b[0]); R(x, y, w, 2, b[1]); R(x, y + h - 2, w, 2, b[2]); for (let i = 0; i < w; i += TS) { R(x + i, y, 1, h, b[3]); } for (let j = 0; j < h; j += TS) R(x, y + j, w, 1, b[3]); }
   function drawSpike(x, y, d, a) {
     // x,y = مربع الشوكة؛ a = نسبة الظهور
     c.save(); c.beginPath(); c.rect(x, y, TS, TS); c.clip();
     const off = (1 - a) * 14; let cx = x, cy = y;
     if (d === 'u') cy += off; else if (d === 'd') cy -= off; else if (d === 'l') cx -= off; else cx += off;
-    c.fillStyle = '#2a0805'; c.beginPath();
+    c.fillStyle = TH.spk[0]; c.beginPath();
     if (d === 'u') { c.moveTo(cx + 1, cy + 16); c.lineTo(cx + 8, cy + 5); c.lineTo(cx + 15, cy + 16); }
     else if (d === 'd') { c.moveTo(cx + 1, cy); c.lineTo(cx + 8, cy + 11); c.lineTo(cx + 15, cy); }
     else if (d === 'l') { c.moveTo(cx + 16, cy + 1); c.lineTo(cx + 5, cy + 8); c.lineTo(cx + 16, cy + 15); }
     else { c.moveTo(cx, cy + 1); c.lineTo(cx + 11, cy + 8); c.lineTo(cx, cy + 15); }
     c.closePath(); c.fill();
-    c.fillStyle = '#ffb38a'; c.beginPath();
+    c.fillStyle = TH.spk[1]; c.beginPath();
     if (d === 'u') { c.moveTo(cx + 4, cy + 14); c.lineTo(cx + 8, cy + 8); c.lineTo(cx + 8, cy + 14); }
     else if (d === 'd') { c.moveTo(cx + 4, cy + 2); c.lineTo(cx + 8, cy + 8); c.lineTo(cx + 8, cy + 2); }
     else if (d === 'l') { c.moveTo(cx + 14, cy + 4); c.lineTo(cx + 8, cy + 8); c.lineTo(cx + 14, cy + 8); }
@@ -193,6 +203,28 @@ function playDevil(el) {
   function drawDoor(x, y, fake) {
     R(x, y + 1, 12, 15, '#5b0d05'); R(x + 1, y + 2, 10, 14, '#e9eef8'); R(x + 1, y + 2, 10, 2, '#fff'); R(x + 8, y + 9, 2, 2, '#c2330f'); R(x + 1, y + 12, 10, 4, '#cfd6e6');
     if (fake) R(x + 3, y + 5, 2, 2, '#c2330f');
+  }
+  function drawRock(cx, cy, t, r) {
+    c.save(); c.translate(Math.round(cx), Math.round(cy)); c.rotate(-t * 0.12);
+    c.fillStyle = '#5a4630'; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fill();
+    c.fillStyle = '#8c7452'; c.beginPath(); c.arc(-1, -1, r - 2.5, 0, 6.283); c.fill();
+    c.fillStyle = '#a58b63'; c.beginPath(); c.arc(-3, -3, r * .4, 0, 6.283); c.fill();
+    c.strokeStyle = '#4a3924'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r * .6, 1); c.lineTo(0, -1); c.lineTo(r * .5, 3); c.moveTo(0, -1); c.lineTo(1, r * .6); c.stroke(); c.restore();
+  }
+  function drawScorpion(x, y, f, dir) {
+    const e = dir > 0 ? 1 : -1, w = Math.floor(f / 6) % 2;
+    x = Math.round(x); y = Math.round(y);
+    R(x - 5, y - 1, 10, 4, '#7a1f10'); R(x - 4, y - 2, 8, 1, '#a8321a'); R(x - 4, y + 3, 1, 2 + w, '#3a0d06'); R(x - 1, y + 3, 1, 2 + (1 - w), '#3a0d06'); R(x + 2, y + 3, 1, 2 + w, '#3a0d06');
+    R(x - e * 5, y - 3, 2, 2, '#a8321a'); R(x - e * 6, y - 5, 2, 3, '#7a1f10'); R(x - e * 4, y - 6, 3, 2, '#7a1f10'); R(x - e * 2, y - 6, 2, 2, '#ff4a2a');
+    R(x + e * 5, y - 1, 3, 2, '#3a0d06'); R(x + e * 7, y - 2, 2, 1, '#3a0d06'); R(x + e * 3, y - 1, 1, 1, '#ffe08a');
+  }
+  function drawWind(z, t) {
+    const x0 = z.z[0] * TS, x1 = z.z[2] * TS, y0 = z.z[1] * TS, y1 = z.z[3] * TS, d = z.f > 0 ? 1 : -1;
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    for (let i = 0; i < 9; i++) {
+      const w = x1 - x0, k = ((t * (1.6 + (i % 3) * .5) * d + i * 53) % w + w) % w, yy = y0 + ((i * 41) % (y1 - y0 - 6)) + 2;
+      c.fillRect(Math.round(x0 + k), Math.round(yy), 9 + (i % 3) * 4, 1);
+    }
   }
   function drawSaw(cx, cy, t) {
     c.save(); c.translate(Math.round(cx), Math.round(cy)); c.rotate(t * 0.45);
@@ -212,9 +244,17 @@ function playDevil(el) {
   }
   function draw() {
     const t = tick, P = parse(L);
-    // خلفية نارية
+    if (TH.id === 'desert') {
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, TH.skyA); g.addColorStop(1, TH.skyB); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#fff4c9'; c.beginPath(); c.arc(262, 36, 17, 0, 6.283); c.fill(); c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(262, 36, 12, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(190,120,50,.35)'; c.beginPath(); c.moveTo(0, 120); for (let x = 0; x <= W; x += 8) c.lineTo(x, 104 + Math.sin(x * .03) * 12 + Math.sin(x * .011 + 1) * 8); c.lineTo(W, 150); c.lineTo(0, 150); c.fill();
+      c.fillStyle = 'rgba(160,96,36,.4)'; c.beginPath(); c.moveTo(0, 150); for (let x = 0; x <= W; x += 8) c.lineTo(x, 122 + Math.sin(x * .02 + 2) * 14); c.lineTo(W, 160); c.lineTo(0, 160); c.fill();
+      c.fillStyle = 'rgba(120,70,20,.35)'; c.beginPath(); c.moveTo(214, 126); c.lineTo(244, 90); c.lineTo(274, 126); c.fill();
+      c.fillStyle = 'rgba(255,240,200,.6)'; for (let i = 0; i < 16; i++) c.fillRect(Math.round(((t * (.6 + (i % 4) * .25) + i * 71) % (W + 20)) - 10), 20 + (i * 37) % 150, 2, 1);
+    } else {
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f08a2e'); g.addColorStop(1, '#dd5a1e'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     for (const f of FL) { const hh = f.h + Math.sin(t * 0.04 * f.s + f.x) * 4; c.fillStyle = 'rgba(160,32,8,.28)'; c.beginPath(); c.moveTo(f.x, 112); c.quadraticCurveTo(f.x + f.w * .2, 112 - hh * .6, f.x + f.w * .5, 112 - hh); c.quadraticCurveTo(f.x + f.w * .8, 112 - hh * .5, f.x + f.w, 112); c.fill(); }
+    }
     const sx = shake > 0 ? (Math.random() - .5) * shake : 0, sy = shake > 0 ? (Math.random() - .5) * shake : 0;
     c.save(); c.translate(Math.round(sx), Math.round(sy));
     // مربعات الأرض (من غير اللي اتشال بفخ)
@@ -226,8 +266,8 @@ function playDevil(el) {
       else if (ch === '<') drawSpike(q * TS, r * TS, 'l', 1); else if (ch === '>') drawSpike(q * TS, r * TS, 'r', 1);
       else if (ch === '~') {
         const y0 = r * TS, above = r > 0 && L.map[r - 1][q] === '~';
-        R(q * TS, y0, TS, TS, '#ff8a1f'); if (!above) { const w = Math.round(Math.sin(t * .1 + q * 1.3) * 1.5); R(q * TS, y0 + 3 + w, TS, 2, '#ffd36b'); R(q * TS, y0, TS, 3 + w, '#e8481e'); }
-        R(q * TS + ((t * .3 + r * 5) % 14), y0 + 8 + (q % 3) * 2, 2, 2, '#ffe29a');
+        R(q * TS, y0, TS, TS, TH.lv[0]); if (!above) { const w = Math.round(Math.sin(t * .1 + q * 1.3) * 1.5); R(q * TS, y0 + 3 + w, TS, 2, TH.lv[1]); R(q * TS, y0, TS, 3 + w, TH.lv[2]); }
+        R(q * TS + ((t * .3 + r * 5) % 14), y0 + 8 + (q % 3) * 2, 2, 2, TH.lv[3]);
       }
     }
     // فخاخ
@@ -239,7 +279,9 @@ function playDevil(el) {
       if (z.k === 'spike' && z.a > 0) drawSpike(z.x * TS, z.y * TS, z.d, z.a);
       if (z.k === 'spring') { const p = z.t > 0 ? 3 : 0; R(z.x * TS + 2, z.y * TS + 12 + p, 12, 4 - p, '#ffd36b'); R(z.x * TS + 5, z.y * TS + 8 + p, 6, 4, '#8d8d99'); R(z.x * TS + 2, z.y * TS + 6 + p, 12, 3, '#e03a1e'); }
       if (z.k === 'fakedoor') drawDoor(z.x * TS + 2, z.y * TS, 1);
-      if (z.k === 'saw' && z.go && !z.done) drawSaw(z.sx, z.y * TS, t);
+      if (z.k === 'saw' && z.go && !z.done) { if (z.rock) drawRock(z.sx, z.y * TS, t, z.r || 9); else drawSaw(z.sx, z.y * TS, t); }
+      if (z.k === 'patrol') { const px = patX(z, St.f); drawScorpion(px, z.y * TS, St.f, patX(z, St.f + 1) - px); }
+      if (z.k === 'wind') drawWind(z, t);
     }
     drawDoor(St.door[0], St.door[1], 0);
     if (mode !== 'dead') drawPlayer(St, t);
