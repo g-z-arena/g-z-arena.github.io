@@ -5,6 +5,7 @@
    نفس محرّك «المخادع الأفضل»: خرائط ثنائية الأبعاد + حركة لحظية عبر Supabase Realtime (fallback: Firestore).
    الأحداث المهمة (اتمسك / النهاية) في r.state بتاع الغرفة. بيتحمّل وقت الحاجة من index.html وبيتوصّل بـ install(ctx). */
 import {BOT_BY_ID,drawHat,hatH,trailPush,trailDraw} from '/js/botfx.js?v=1';
+import '/js/fullscreen.js?v=1';
 export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
@@ -201,7 +202,7 @@ function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
     if(rt){RT=rt;SV=null;try{rt.ch.send({type:'broadcast',event:'hi',payload:{}})}catch{}sendPos(true)}
     else{RTFB=true;fbListen(r);SV=null;sendPos(true)}});
   listen(posStop)}
-function posStop(){if(UNS){try{UNS()}catch{}UNS=null}if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}RTFB=false;PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}fsOff();unbind()}
+function posStop(){if(UNS){try{UNS()}catch{}UNS=null}if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}RTFB=false;PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}fsOff();try{GZFS.exit()}catch{}unbind()}
 function bind(){if(KS)return;
   const dn=e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();
     if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){KEYS[k]=1;if(k.startsWith('arrow'))e.preventDefault()}
@@ -304,7 +305,7 @@ function build(r,st){
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
-  root.dataset.v=st.v;ME=null;OVK='';fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
+  root.dataset.v=st.v;ME=null;OVK='';if(!FSM)FSM='full';try{GZFS.auto()}catch{}fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
 
 /* ---------- الواجهة (HUD) ---------- */
 const clk=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -422,7 +423,7 @@ Object.assign(G.hunt,{
     if(st.phase==='end')return endHtml(r,st);
     if(!st.col||st.col[me()]==null)return '<div class="card center"><div class="lobi">🫥</div><h2 class="ch">👀 بتتفرج</h2><p class="muted">اللعبة شغالة… هتدخل مع الكل في الجولة الجاية</p></div>';
     return '<div class="hn" id="hn"><div class="card center">'+(D?'':'⏳ بنحمّل الخريطة…')+'</div></div>'},
-  after(r){if(r.state.phase==='end')return;load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(e=>{console.error('hunt',e);toast('تعذّر تشغيل اللعبة: '+((e&&e.message)||'خطأ في تحميل الأصول')+' — حدّث الصفحة','bad')})},
+  after(r){if(r.state.phase==='end'){try{GZFS.exit()}catch{}return}load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(e=>{console.error('hunt',e);toast('تعذّر تشغيل اللعبة: '+((e&&e.message)||'خطأ في تحميل الأصول')+' — حدّث الصفحة','bad')})},
   patch(r){sync(r)},
   tick,
   canChat:()=>true,

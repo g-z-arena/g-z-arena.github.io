@@ -1,5 +1,6 @@
 /* GZ Arena — هروب الظل: لعبة باركور جانبية (6 مراحل) — جري تلقائي، قفز مزدوج، انزلاق، تسلّق حيطان، تعلّق بالحواف وتأرجح، وقوات الأمن ورا ضهرك.
    كل الرسم بالكود (من غير صور). المراحل متولّدة من seed ثابت لكل مرحلة، فهي نفسها دايمًا. */
+import '/js/fullscreen.js?v=1';
 export function install(ctx){
 const {S,$,toast,finalize,best,listen}=ctx;
 let W=640,SX=190,K=1;const H=320,GR=1700,VJ=560,VJ2=480,GMAX=260;
@@ -83,7 +84,7 @@ function playRun(el){
     W=Math.round(Math.max(420,Math.min(780,H*aw/ah)));SX=Math.round(W*.27);const sc2=Math.min(aw/W,ah/H),dpr=Math.min(2,window.devicePixelRatio||1);
     cv.style.width=Math.floor(W*sc2)+'px';cv.style.height=Math.floor(H*sc2)+'px';cv.width=Math.round(W*sc2*dpr);cv.height=Math.round(H*sc2*dpr);K=cv.width/W;draw()}
   const onRs=()=>{if(!stg.hidden)fit()};window.addEventListener('resize',onRs);window.addEventListener('orientationchange',()=>setTimeout(onRs,250));
-  function stage(on){stg.hidden=!on;mnu.hidden=on;document.body.style.overflow=on?'hidden':'';const sx=document.getElementById('soloX');if(sx)sx.style.display=on?'none':'';if(on)requestAnimationFrame(()=>{fit();setTimeout(fit,120)})}
+  function stage(on){try{if(on)GZFS.enter();else GZFS.exit()}catch{}stg.hidden=!on;mnu.hidden=on;document.body.style.overflow=on?'hidden':'';const sx=document.getElementById('soloX');if(sx)sx.style.display=on?'none':'';if(on)requestAnimationFrame(()=>{fit();setTimeout(fit,120)})}
   function menu(){
     prog=ld();st='menu';stage(false);
     $('#rnlv').innerHTML=LV.map((l,i)=>{const lk=i+1>prog.un,stars=prog.st[i+1]||0,b=prog.sc[i+1]||0;return`<button data-i="${i}" ${lk?'disabled':''}><b>${lk?'🔒':i+1}. ${l.n}</b><i>${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</i><em>${lk?'خلّص اللي قبلها الأول':b?'أفضل: '+b+' نقطة':'لسه ما لعبتهاش'}</em></button>`}).join('');

@@ -3,6 +3,7 @@
    كل لاعب بيحاكي نفسه محليًا ويبعت مكانه عبر Supabase Realtime؛ العوائق دوال في الوقت المتزامن فبتبان واحدة عند الكل.
    حالة الجولات (مين فاضل، النتايج، الدور) في r.state بتاع الغرفة. المحرّك والرسم في arena-engine.js. */
 import {COLORS,CHALLENGES,buildCourse,newPlayer,stepPlayer,knock,groundTop,render as draw,jellyURL,hs,SPEED} from '/js/games/arena-engine.js?v=2';
+import '/js/fullscreen.js?v=1';
 export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
@@ -101,7 +102,7 @@ function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;RTBAD=false;
   rtOpen(r.id).then(rt=>{if(PRID!==r.id){if(rt)try{rt.sb.removeChannel(rt.ch)}catch{}return}
     if(rt){RT=rt;try{rt.ch.send({type:'broadcast',event:'hi',payload:{}})}catch{}sendPos(true)}else{RTBAD=true;toast('⚠️ الاتصال اللحظي مش شغّال — صراع الأرينا محتاج اتصال مباشر','bad')}});
   listen(posStop)}
-function posStop(){if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}fsOff();unbind();ME=null;C=null;CK=''}
+function posStop(){if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}fsOff();try{GZFS.exit()}catch{}unbind();ME=null;C=null;CK=''}
 
 /* ---------- إدخال ---------- */
 function bind(){if(KS)return;
@@ -234,7 +235,7 @@ function build(r,st){const root=$('#ar');if(!root)return;
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
   $('#arjmp').addEventListener('pointerdown',e=>{JQ=performance.now();e.preventDefault()});$('#arshv').addEventListener('pointerdown',e=>{SHQ=performance.now();e.preventDefault()});
-  root.dataset.k=st.v+':'+st.rd;ME=null;INTRO='';CDN=-9;SEEN={};fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
+  root.dataset.k=st.v+':'+st.rd;ME=null;INTRO='';CDN=-9;SEEN={};if(!FSM)FSM='full';try{GZFS.auto()}catch{}fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
 function sync(r){const st=r.state,root=$('#ar');if(!root||!st||!st.col||(st.phase!=='play'&&st.phase!=='sum'))return;posListen(r);
   if(root.dataset.k!==st.v+':'+st.rd||!CV||!CV.isConnected)build(r,st);
   if(!RAF){LAST=performance.now();RAF=requestAnimationFrame(frame)}}
@@ -322,7 +323,7 @@ Object.assign(G.arena,{
     if(st.phase==='between')return betweenHtml(r,st);
     if(!st.col||st.col[me()]==null)return '<div class="card center"><div class="lobi">👀</div><h2 class="ch">بتتفرّج</h2><p class="muted">المباراة شغّالة… هتدخل في المباراة الجاية</p></div>';
     return '<div class="ar" id="ar"><div class="card center">⏳ بنحمّل الأرينا…</div></div>'},
-  after(r){if(r.state.phase==='end'||r.state.phase==='between'){if(RAF){cancelAnimationFrame(RAF);RAF=0}fsOff();return}sync(r)},
+  after(r){if(r.state.phase==='end'||r.state.phase==='between'){if(RAF){cancelAnimationFrame(RAF);RAF=0}fsOff();if(r.state.phase==='end'){try{GZFS.exit()}catch{}}return}sync(r)},
   patch(r){const st=r.state;if(st.phase==='between'){const e=$('#arnxt');if(e)e.textContent=Math.max(0,Math.ceil((st.nx-NOW())/1000));return}sync(r)},
   tick,
   canChat:()=>true,

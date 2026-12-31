@@ -1,5 +1,6 @@
 /* GZ Arena — ليفل ديفل 😈 لعبة منصّات بكسل فردية: كل مرحلة شاشة واحدة وفيها فخاخ غدّارة.
    الجزء الأول (الجحيم) متاح، والجزء التاني والتالت قريبًا. المحاكاة في devil-core.js */
+import '/js/fullscreen.js?v=1';
 import { TS, GW, GH, W, H, PW, PH, LEVELS, PARTS, init, step, parse, solids } from '/js/games/devil-core.js?v=1';
 
 export function install(ctx) {
@@ -104,6 +105,7 @@ function playDevil(el) {
   function stage(on) {
     stg.hidden = !on; mnu.hidden = on; document.body.style.overflow = on ? 'hidden' : '';
     const sx = document.getElementById('soloX'); if (sx) sx.style.display = on ? 'none' : '';
+    try { if (on) GZFS.enter(); else GZFS.exit(); } catch {}
     if (on) requestAnimationFrame(() => { fit(); setTimeout(fit, 120); });
   }
   function start(i, keepDeaths) {

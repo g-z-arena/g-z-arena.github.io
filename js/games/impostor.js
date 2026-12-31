@@ -3,6 +3,7 @@
    الحركة لحظية: كل لاعب بيبعت مكانه في rooms/{id}/pos/{uid} (حوالي مرتين في الثانية) والباقي بيتحرك بنعومة (interpolation).
    الأحداث المهمة (قتل / مهام / اجتماع / تصويت) في r.state بتاع الغرفة. بيتحمّل وقت الحاجة من index.html وبيتوصّل بـ install(ctx). */
 import {BOT_BY_ID,drawHat,hatH,trailPush,trailDraw} from '/js/botfx.js?v=1';
+import '/js/fullscreen.js?v=1';
 export function install(ctx){
 const {ACT,G,$,esc,toast,sfx,confetti,lock,finalize,me,upd,paint,view,db,doc,collection,setDoc,deleteDoc,onSnapshot,listen,optRow,opt}=ctx;
 
@@ -305,7 +306,7 @@ function posListen(r){if(PRID===r.id)return;posStop();PRID=r.id;
     if(rt){RT=rt;SV=null;try{rt.ch.send({type:'broadcast',event:'hi',payload:{}})}catch{}sendPos(true)}
     else{RTFB=true;fbListen(r);SV=null;sendPos(true)}});
   listen(posStop)}
-function posStop(){if(UNS){try{UNS()}catch{}UNS=null}if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}RTFB=false;PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}fsOff();unbind()}
+function posStop(){if(UNS){try{UNS()}catch{}UNS=null}if(RT){try{RT.sb.removeChannel(RT.ch)}catch{}RT=null}RTFB=false;PRID=null;if(RAF){cancelAnimationFrame(RAF);RAF=0}if(typeof LRAF!=='undefined'&&LRAF){cancelAnimationFrame(LRAF);LRAF=0}fsOff();try{GZFS.exit()}catch{}unbind()}
 function bind(){if(KS)return;const dn=e=>{if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){KEYS[k]=1;if(k.startsWith('arrow'))e.preventDefault()}
     if(k==='e'){const b=$('#imuse');if(b&&!b.hidden)b.click();else{const l=$('#imlact');if(l&&!l.hidden)l.click()}}if(/^[1-6]$/.test(k)&&$('#imlcv')&&ctx.CR&&ctx.CR.status==='lobby')lobEmote(EMK[+k-1]);if(k==='q'){const b=$('#imkill');if(b&&!b.hidden)ACT.imkill()}if(k==='r'){const b=$('#imrep');if(b&&!b.hidden)b.click()}};
   const up=e=>{delete KEYS[e.key.toLowerCase()]};KS=[dn,up];addEventListener('keydown',dn);addEventListener('keyup',up)}
@@ -401,7 +402,7 @@ function build(r,st){
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
-  root.dataset.v=st.v;BV=st.v;BE=(NOW()-st.v<30000)?NOW()+BRIEF:0;ME=null;BUSY=null;fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
+  root.dataset.v=st.v;BV=st.v;BE=(NOW()-st.v<30000)?NOW()+BRIEF:0;ME=null;BUSY=null;if(!FSM)FSM='full';try{GZFS.auto()}catch{}fsApply(root);bind();LAST=performance.now();if(!RAF)RAF=requestAnimationFrame(frame)}
 const near=(x,y,rad)=>ME&&Math.hypot(ME.x-x,ME.y-y)<=rad;
 function nearestVictim(r,st,R){let best=null,bd=R||KILL_R;for(const u of aliveL(r,st)){if(u===me()||isImp(st,u))continue;const p=POS[u];if(!p||p.x==null)continue;const d=Math.hypot(p.x-ME.x,p.y-ME.y);if(d<bd){bd=d;best=u}}return best}
 function nearBody(st){for(const u of Object.keys(st.dead||{})){const d=st.dead[u];if(!d.g&&near(d.x,d.y,REPORT_R))return u}return null}
@@ -821,7 +822,7 @@ function wireJoy(){const joy=$('#imjoy'),kn=$('#imknob');if(!joy)return;let id=n
   joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const end=e=>{if(e.pointerId===id){id=null;JOY.x=JOY.y=0;kn.style.transform=''}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end)}
-function lobbyAfter(r){fsOff();if(!$('#imlcv'))return;wireJoy();JOY.x=JOY.y=0;
+function lobbyAfter(r){fsOff();try{GZFS.exit()}catch{}if(!$('#imlcv'))return;wireJoy();JOY.x=JOY.y=0;
   load().then(()=>{const c=ctx.CR;if(!$('#imlcv')||!c||c.status!=='lobby')return;useMap(mapOf(c));posListen(c);bind();if(!LRAF){LLAST=performance.now();LRAF=requestAnimationFrame(lframe)}}).catch(e=>toast('تعذّر تحميل اللوبي: '+((e&&e.message)||e),'bad'))}
 function lframe(){const cv=$('#imlcv'),r=ctx.CR;
   if(!cv||!D||!r||r.status!=='lobby'){LRAF=0;walk(false);return}
@@ -874,7 +875,7 @@ Object.assign(G.imp,{
     if(st.phase==='end')return endHtml(r,st);
     if(!st.col||st.col[me()]==null)return '<div class="card center"><div class="lobi">🤖</div><h2 class="ch">👀 بتتفرج</h2><p class="muted">اللعبة شغالة… هتدخل مع الكل في الجولة الجاية</p></div>';
     return '<div class="im" id="im"><div class="card center">'+(D?'':'⏳ بنحمّل الخريطة…')+'</div></div>'},
-  after(r){if(r.state.phase==='end')return;load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(e=>{console.error('impostor',e);toast('تعذّر تشغيل اللعبة: '+((e&&e.message)||'خطأ في تحميل الأصول')+' — حدّث الصفحة','bad')})},
+  after(r){if(r.state.phase==='end'){try{GZFS.exit()}catch{}return}load().then(()=>{if(ctx.CR&&ctx.CR.id===r.id){OVK='';sync(ctx.CR)}}).catch(e=>{console.error('impostor',e);toast('تعذّر تشغيل اللعبة: '+((e&&e.message)||'خطأ في تحميل الأصول')+' — حدّث الصفحة','bad')})},
   patch(r){sync(r)},
   tick,
   canChat:r=>{const st=r.state;if(!st||!st.col||st.phase==='end'||st.col[me()]==null)return true;return !isDead(r,st,me())},

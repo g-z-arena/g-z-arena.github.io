@@ -504,6 +504,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **ملء الشاشة التلقائي للألعاب الأفقية**: ليفل ديفل وهروب الظل بيدخلوا ملء الشاشة الحقيقي + قفل أفقي أول ما المرحلة تبدأ ويخرجوا لما ترجع للقايمة. صراع الأرينا والملاحقة والمخادع الأفضل بيدخلوا تلقائي عند بدء اللعب (لو المتصفح طلب لمسة، أول لمسة بتدخّله) ويخرجوا عند الرجوع للوبي، وشريط الحالة/الريأكت محجوز له مكانه فوق مساحة اللعب. (`js/fullscreen.js`)
 - 😈 **Level Devil (ليفل ديفل)** — new solo pixel platformer (`js/games/devil.js` + `devil-core.js`): 4 original levels in Part 1 (Hell), 8 trap types, mobile buttons + keyboard, level map with saved progress, XP on first clear, leaderboard score from levels cleared and deaths. Every level is verified solvable by an automated A* solver. Parts 2 and 3 are marked «coming soon». Added to Zen, banners and Firestore rules (`scores.devil`).
 - 📰 **Home news shows all your posts**: the feed used to fetch only the 6 newest posts and show 4. It now fetches up to 40 (pinned first), shows 6 and a «عرض كل الأخبار» button that expands the rest.
 - 🎮 **Home shows 7 games** (Arena, Chase, Best Impostor, Detective, Spy, Chess + one more) with a «عرض مزيد من الألعاب» button to the full Games page.
