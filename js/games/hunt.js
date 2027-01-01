@@ -151,6 +151,7 @@ const stage=st=>NOW()<st.t1?'hide':'chase';
 const nameOf=(r,u)=>((r.players[u]||{}).name||'؟');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function winner(r,st,now){
+  if(st.pv)return now>st.t2?['hide','time']:null;
   const hs=hiders(r,st),sk=seekers(r,st);
   if(!hs.length)return['seek',now<st.t1?'leave':'all'];
   if(!sk.length)return['hide','leave'];
@@ -374,6 +375,7 @@ function tick(r){
   const st=r.state;if(!st||!st.sk)return;if(st.map&&MD[st.map])useMap(st.map);const now=NOW();
   if(st.phase==='end'){
     if(ENDSND!==st.v){ENDSND=st.v}
+    if(st.pv)return;
     lock('hnf'+r.id+st.v,()=>{const x=xpFor(r,st,me());if(x.win){confetti(60);sfx('win')}else sfx('bad');
       if(RTFB)deleteDoc(doc(db,'rooms',r.id,'pos',me())).catch(()=>{});
       const orig=(st.sk||[]).includes(me()),caught=!!(st.out&&st.out[me()]);
@@ -408,17 +410,17 @@ function sync(r){const st=r.state,root=$('#hn');if(!root||!D||!st||!st.col)retur
 Object.assign(G.hunt,{
   lobby:r=>'<div class="card inner" style="text-align:start"><b>⚙ تخصيص اللعبة</b>'+['hnmap','hnsk','hnht','hnct','hnsp','hnvi'].map(k=>optR(r,k)).join('')+'</div>'+
     `<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🫥 <b>الهاربين</b>: اجروا لأي مكان ✦ واختبّوا قبل ما وقت الاستخباء يخلص<br>🔎 <b>الملاحِق</b> (واحد أو اتنين): عيونهم مقفولة لحد ما الاستخباء يخلص، وبعدين بيفتّشوا الأماكن ويمسكوا أي هارب ظاهر<br>🤝 اللي بيتمسك بيتحوّل ملاحِق ويساعدهم<br>🏆 آخر هاربين ما اتمسكوش لحد نهاية الوقت بيفوزوا، ولو اتمسكوا كلهم قبل كده الملاحِقين بيفوزوا<br>🎮 جويستيك على الموبايل • WASD/الأسهم + (E) اختبي/فتّش + (مسافة) امسك على الكمبيوتر</div></div>`,
-  async start(r){await load();
+  async start(r,o){await load();const pv=!!(o&&o.pv);
     const ids=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot);
-    if(ids.length<3){toast('محتاجين 3 لاعبين على الأقل','bad');throw new Error('hunt:min')}
+    if(ids.length<3&&!pv){toast('محتاجين 3 لاعبين على الأقل','bad');throw new Error('hunt:min')}
     const mo=String(opt(r,'hnmap','mansion')),mid=mo==='rnd'?shuf(Object.keys(MAPS))[0]:(MAPS[mo]?mo:'mansion');useMap(mid);
-    const n=ids.length,so=String(opt(r,'hnsk','auto')),sc=so==='2'&&n>=5?2:so==='1'?1:(n>=6?2:1),order=shuf(ids),sk=order.slice(0,sc),cols=shuf([0,1,2,3,4,5,6,7]);
+    const n=ids.length,so=String(opt(r,'hnsk','auto')),sc=so==='2'&&n>=5?2:so==='1'?1:(n>=6?2:1),order=shuf(ids),sk=pv?(o.role==='hide'?[]:[ids[0]]):order.slice(0,sc),cols=shuf([0,1,2,3,4,5,6,7]);
     const col={};ids.forEach((u,i)=>{col[u]=cols[i%8]});
     /* أماكن الاستخباء: بنختار مجموعة موزّعة (بعد 40px على الأقل من بعض) وصالحة للمشي */
     const all=cands().map((c,i)=>({...c,i})).filter(c=>footOk(c.x,c.y)),want=Math.max(8,Math.min(all.length,(n-sc)*2+3)),pick=[];
     for(const c of shuf(all)){if(pick.length>=want)break;if(pick.every(p=>Math.hypot(p.x-c.x,p.y-c.y)>=40))pick.push(c)}
     const hs=optv(r,'hnht')[2],cs=optv(r,'hnct')[2],v=NOW();
-    return{map:mid,cfg:{spd:optv(r,'hnsp')[2],vis:optv(r,'hnvi')[2]},phase:'play',v,t1:v+hs,t2:v+hs+cs,rd:((r.state&&r.state.rd)||0)+1,sk,col,sp:pick.map(p=>p.i),out:{},res:'',why:''}},
+    return{...(pv?{pv:true}:{}),map:mid,cfg:{spd:optv(r,'hnsp')[2],vis:optv(r,'hnvi')[2]},phase:'play',v,t1:v+hs,t2:v+hs+cs,rd:((r.state&&r.state.rd)||0)+1,sk,col,sp:pick.map(p=>p.i),out:{},res:'',why:''}},
   render(r){const st=r.state;
     if(st.phase==='end')return endHtml(r,st);
     if(!st.col||st.col[me()]==null)return '<div class="card center"><div class="lobi">🫥</div><h2 class="ch">👀 بتتفرج</h2><p class="muted">اللعبة شغالة… هتدخل مع الكل في الجولة الجاية</p></div>';

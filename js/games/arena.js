@@ -264,14 +264,14 @@ const PEND={};
 const mayAct=(r,k)=>{if(isLead(r))return true;const first=r.playerIds.find(u=>r.players[u]&&u!==r.host);if(me()!==first)return false;const n=NOW();if(!PEND[k])PEND[k]=n;return n-PEND[k]>4500};
 function tick(r){
   const st=r.state;if(!st||!st.col)return;const now=NOW();
-  if(st.phase==='end'){lock('arf'+r.id+st.v,()=>{const ord=st.ord||[],i=ord.indexOf(me());if(i<0)return;
+  if(st.phase==='end'){if(st.pv)return;lock('arf'+r.id+st.v,()=>{const ord=st.ord||[],i=ord.indexOf(me());if(i<0)return;
     const xp=i===0?120:i===1?85:i===2?65:Math.max(15,45-(i-3)*5),win=i===0;if(win){confetti(80);sfx('win')}else sfx('bad');
     return finalize('ar'+r.id+st.v,{xp,win,g:'arena',sc:'المركز '+(i+1)+' من '+(st.tot||ord.length)})});return}
   const ch=CHALLENGES[st.ch]||CHALLENGES.race,key=st.v+':'+st.rd,al=aliveIn(r,st);
   if(st.phase==='play'){const playEnd=st.t0+CD+ch.dur*1000,end=Math.min(playEnd,st.endAt||1e18);let act='';
     if(now>=end)act='sum';
     else if(now>st.t0+CD&&!st.endAt){const fin=st.fin||{},done=al.filter(u=>fin[u]!=null).length;
-      if(ch.type==='race'&&(done>=st.keep||done>=al.length))act='end';else if(ch.type==='stand'&&al.length-done<=st.keep)act='end'}
+      if(ch.type==='race'&&(done>=st.keep||done>=al.length))act='end';else if(ch.type==='stand'&&!st.pv&&al.length-done<=st.keep)act='end'}
     if(act&&mayAct(r,act+key)){
       if(act==='sum')lock('arsum'+r.id+key,()=>upd({'state.phase':'sum','state.ts':end}));
       else{const fin=st.fin||{},done=al.filter(u=>fin[u]!=null).length,all=ch.type==='race'?done>=al.length:al.length-done<=0;lock('arend'+r.id+key,()=>upd({'state.endAt':now+(all?800:ch.type==='race'?5500:2200)}))}}
@@ -281,12 +281,12 @@ function tick(r){
     const fin=st.fin||{},all=al.every(u=>fin[u]!=null);
     if((all||now>=st.ts+SUMWAIT)&&mayAct(r,'s'+key)){lock('arres'+r.id+key,()=>resolve(r,st))}return}
   if(st.phase==='between'){if(now>=st.nx&&mayAct(r,'b'+key)){lock('arnx'+r.id+key,()=>nextRound(r,st))}}}
-function resolve(r,st){const rank=rankOf(r,st),keep=Math.min(st.keep,Math.max(1,rank.length-(rank.length>1?1:0))),qual=rank.slice(0,keep),elim=rank.slice(keep),el=[...(st.el||[]),...(elim.length?[elim]:[])];
-  if(qual.length<=1){const ord=[qual[0],...el.slice().reverse().flat()].filter(Boolean),o={'state.phase':'end','state.champ':qual[0]||'','state.ord':ord,'state.rank':rank,'state.el':el,'state.et':st.ts+SUMWAIT};
+function resolve(r,st){const rank=rankOf(r,st),keep=st.pv?rank.length:Math.min(st.keep,Math.max(1,rank.length-(rank.length>1?1:0))),qual=rank.slice(0,keep),elim=rank.slice(keep),el=[...(st.el||[]),...(elim.length?[elim]:[])];
+  if(qual.length<=1&&!st.pv){const ord=[qual[0],...el.slice().reverse().flat()].filter(Boolean),o={'state.phase':'end','state.champ':qual[0]||'','state.ord':ord,'state.rank':rank,'state.el':el,'state.et':st.ts+SUMWAIT};
     ord.forEach((u,i)=>{if(r.players[u])o[`players.${u}.score`]=ctx.increment(i===0?100:i===1?60:i===2?40:20)});return upd(o)}
   const nm=(st.mode&&st.mode!=='mix')?st.mode:pickCh('mix',st.ch,qual.length,st.rd);
   return upd({'state.phase':'between','state.rank':rank,'state.qual':qual,'state.el':el,'state.nx':st.ts+SUMWAIT+BTW,'state.nxc':nm})}
-function nextRound(r,st){const alive=(st.qual||[]).filter(u=>r.players[u]);if(alive.length<=1){const ord=[alive[0],...(st.el||[]).slice().reverse().flat()].filter(Boolean);return upd({'state.phase':'end','state.champ':alive[0]||'','state.ord':ord,'state.et':st.nx})}
+function nextRound(r,st){const alive=(st.qual||[]).filter(u=>r.players[u]);if(alive.length<=1&&!st.pv){const ord=[alive[0],...(st.el||[]).slice().reverse().flat()].filter(Boolean);return upd({'state.phase':'end','state.champ':alive[0]||'','state.ord':ord,'state.et':st.nx})}
   const n=alive.length,chn=st.nxc&&CHALLENGES[st.nxc]?st.nxc:pickCh(st.mode,st.ch,n,st.rd);
   return upd({'state.rd':st.rd+1,'state.ch':chn,'state.alive':alive,'state.t0':st.nx+700,'state.seed':hs(st.v+':'+(st.rd+1)),'state.keep':keepFor(chn,n,st.hard),'state.fin':{},'state.endAt':0,'state.phase':'play','state.ts':0,'state.qual':[],'state.rank':[],'state.nxc':''})}
 
@@ -314,10 +314,10 @@ ACT.arnew=async()=>{const r=ctx.CR;if(!r||r.host!==me())return;const o=ctx.promo
 Object.assign(G.arena,{
   lobby:r=>'<div class="card inner" style="text-align:start"><b>⚙ تخصيص اللعبة</b>'+['armode','arkp'].map(k=>optR(r,k)).join('')+'</div>'+
     `<div class="card inner" style="text-align:start"><b>إزاي بتتلعب؟</b><div class="muted" style="line-height:1.9">🏁 <b>سباق الباركور</b>: اجري وعدّي العوائق والفراغات واوصل خط النهاية<br>🥊 <b>معركة المنصّة</b>: المنصّة بتصغر! اتفادى الذراع الدوّارة وادفع الباقيين برّه<br>⭐ <b>لمّ النجوم</b>: اجمع نجوم أكتر من الباقيين<br>🧊 <b>البلاطات الهشّة</b>: كل بلاطة بتقع بعد ما تدوس عليها — ابقى واقف<br>كل جولة بتقصي ناس لحد ما يفضل <b>بطل واحد</b> 🏆<br>🕹️ الجويستيك للحركة، 🦘 للقفز، 🥊 للدفع (أو WASD + مسافة + Shift)</div></div>`,
-  async start(r){const ids=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot);
-    if(ids.length<2){toast('محتاجين لاعبين أكتر','bad');throw new Error('arena:min')}
+  async start(r,o){const pv=!!(o&&o.pv),ids=r.playerIds.filter(u=>r.players[u]&&!r.players[u].bot);
+    if(ids.length<2&&!pv){toast('محتاجين لاعبين أكتر','bad');throw new Error('arena:min')}
     const mode=String(opt(r,'armode','mix')),hard=String(opt(r,'arkp','norm'))==='hard',n=ids.length,chn=pickCh(mode,'',n,0),cols=shuf([...Array(COLORS.length).keys()]),col={};ids.forEach((u,i)=>{col[u]=cols[i%cols.length]});
-    const v=NOW();return{phase:'play',v,rd:1,ch:chn,mode,hard,alive:shuf(ids),tot:n,t0:v+1500,seed:(Math.random()*1e9)|0,keep:keepFor(chn,n,hard),fin:{},endAt:0,ts:0,col,el:[],qual:[],rank:[],nxc:'',nx:0}},
+    const v=NOW();return{...(pv?{pv:true}:{}),phase:'play',v,rd:1,ch:chn,mode,hard,alive:shuf(ids),tot:n,t0:v+1500,seed:(Math.random()*1e9)|0,keep:keepFor(chn,n,hard),fin:{},endAt:0,ts:0,col,el:[],qual:[],rank:[],nxc:'',nx:0}},
   render(r){const st=r.state;
     if(st.phase==='end')return endHtml(r,st);
     if(st.phase==='between')return betweenHtml(r,st);
