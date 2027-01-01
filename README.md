@@ -504,6 +504,8 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- 😈 **Level Devil icon**: redesigned as a grinning purple devil face that matches the other game icons.
+- ⚡ **Fewer Firestore reads**: events page is bounded (last 30 days, max 40), the open-rooms list pauses after a minute in a hidden tab, and the purchase diagnostic no longer reports `spent > xp` (the published rules already tolerate it).
 - 🧪 **Admin preview** for Arena and Hunt: the host (when admin) can start a room alone from the lobby — Arena loops endless rounds without elimination; Hunt runs as seeker or hider. Preview rounds give no XP and no results.
 - 📰 **/news page nav**: sticky pill tab bar with per-type icons and counts, a sliding highlight, and staggered card animations (respects reduced-motion).
 - 📰 **News**: the home news section is now a horizontal carousel (latest 8, arrows on desktop) and «عرض المزيد من الأخبار» opens a dedicated news page at `/news` with all news and tag filters. Also removed the last Level Devil quip from the win card.
