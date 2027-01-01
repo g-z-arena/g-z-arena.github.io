@@ -504,6 +504,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **🟢 حالة الأونلاين عبر Supabase Presence** — حالة الأصحاب (أونلاين / بلعب إيه / في غرفة) بقت بتتبادل عبر Supabase Realtime بدل قراءات وكتابات Firestore (كانت نبضة كتابة كل ≥90 ثانية + حتى 30 قراءة كل ~2 دقيقة لكل لاعب). لو الاتصال فشل أو وصلنا حد الاتصالات بيرجع تلقائي للطريقة القديمة. الاتصال بيتقفل بعد دقيقة من إخفاء التاب. عدّاد «أونلاين دلوقتي» في لوحة الأدمن بقى بيقرأ من نفس القناة.
 - 😈 **Level Devil icon**: redesigned as a grinning purple devil face that matches the other game icons.
 - ⚡ **Fewer Firestore reads**: events page is bounded (last 30 days, max 40), the open-rooms list pauses after a minute in a hidden tab, and the purchase diagnostic no longer reports `spent > xp` (the published rules already tolerate it).
 - 🧪 **Admin preview** for Arena and Hunt: the host (when admin) can start a room alone from the lobby — Arena loops endless rounds without elimination; Hunt runs as seeker or hider. Preview rounds give no XP and no results.

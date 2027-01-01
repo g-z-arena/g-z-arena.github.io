@@ -2203,7 +2203,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 /* ---------- حالة الأصحاب: أونلاين / بيلعب إيه / انضم ---------- */
 const PRK='gz_pres',PR={m:{},t:0,hb:0,key:''};
 const presOn=()=>{try{return localStorage.getItem(PRK)!=='0'}catch{return true}};
-const prLive=x=>x&&Date.now()-(+x.t||0)<200000;
+const prLive=x=>x&&(x.sb||Date.now()-(+x.t||0)<200000);
 const prDot=id=>prLive(PR.m[id])?'<i class="pdot" title="أونلاين"></i>':'';
 function prTxt(id){const x=PR.m[id];if(!prLive(x))return'';
   const g=GN[x.g]||'',pl=x.s==='lobby'?'في غرفة '+g:x.s==='playing'?'بيلعب '+g:x.g?'بيلعب '+g:'أونلاين';
@@ -2213,16 +2213,45 @@ function prState(){const seg=location.pathname.split('/').filter(Boolean),pg=seg
   if(pg==='play'&&seg[1])return{g:seg[1].slice(0,20),r:'',s:'playing'};
   if(pg==='quiz')return{g:'quiz',r:'',s:'playing'};
   return{g:'',r:'',s:'idle'}}
-async function prBeat(force){if(!S.user||S.guest||S.off||!NET.on||document.hidden||!presOn())return;
-  const st=prState(),key=st.g+'|'+st.r+'|'+st.s;if(!force&&key===PR.key&&Date.now()-PR.hb<90000)return;
+const SB_URL='https://khkipdgajuvmjfznygkp.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtoa2lwZGdhanV2bWpmem55Z2twIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODg0NjUsImV4cCI6MjExMjE2NDQ2NX0.a4BLyxSpPDdLBgv4oHPJS3fVaGGQp8UUyXbFO3Ea4P0';
+/* الحضور: Supabase Realtime Presence (من غير أي قراءة/كتابة Firestore). لو الاتصال فشل أو وصلنا حد الاتصالات بنرجع تلقائي للطريقة القديمة على Firestore */
+const PRS={sb:null,ch:null,ok:false,uid:'',busy:false,fail:0,off:0,st:null,sub:false,all:[]};
+function prSbStop(){const c=PRS.ch,b=PRS.sb;PRS.ch=null;PRS.sb=null;PRS.ok=false;PRS.sub=false;PRS.all=[];try{if(b&&c)b.removeChannel(c)}catch{}}
+function prSbSync(){if(!PRS.ch)return;let stt={};try{stt=PRS.ch.presenceState()||{}}catch{return}
+  PRS.all=Object.values(stt).map(a=>a&&a[0]).filter(Boolean);
+  const mine=me();FR.fr.forEach(id=>{const e=stt[id]&&stt[id][0];PR.m[id]=e?{sb:1,g:e.g||'',r:e.r||'',s:e.s||'idle'}:null});
+  if(document.getElementById('frc')||document.getElementById('frb')||document.querySelector('.fsh'))frDraw()}
+async function prSbStart(){if(PRS.busy||PRS.ok||!S.user||S.guest||S.off||!NET.on||document.hidden||Date.now()<PRS.off)return;
+  if(PRS.ch&&PRS.uid!==me())prSbStop();if(PRS.ch)return;PRS.busy=true;const uid=me();
+  try{const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'),
+    sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:4}}}),
+    ch=sb.channel('gz-presence',{config:{presence:{key:uid}}});
+    PRS.sb=sb;PRS.ch=ch;PRS.uid=uid;
+    ch.on('presence',{event:'sync'},prSbSync);
+    const to=setTimeout(()=>{if(!PRS.ok){prSbFail()}},9000);
+    ch.subscribe(async stt=>{if(stt==='SUBSCRIBED'){clearTimeout(to);PRS.ok=true;PRS.fail=0;PRS.st=null;PRS.key='';prSbSync();prBeat(true)}
+      else if(stt==='CHANNEL_ERROR'||stt==='TIMED_OUT'){clearTimeout(to);prSbFail()}
+      else if(stt==='CLOSED'&&PRS.ok){PRS.ok=false;PRS.ch=null;PRS.sb=null}})}
+  catch{prSbFail()}finally{PRS.busy=false}}
+function prSbFail(){prSbStop();PRS.fail++;PRS.off=Date.now()+Math.min(30*6e4,PRS.fail*5*6e4);PR.t=0;PR.key='';setTimeout(()=>prBeat(true),0)}
+async function prBeat(force){if(!S.user||S.guest||S.off||!NET.on||document.hidden)return;
+  prSbStart();
+  if(!presOn())return;
+  if(PRS.busy||(PRS.ch&&!PRS.ok))return;
+  const st=prState(),key=st.g+'|'+st.r+'|'+st.s;
+  if(PRS.ok&&PRS.ch){if(!force&&key===PR.key)return;PR.key=key;PR.hb=Date.now();try{await PRS.ch.track({...st,t:Date.now()})}catch{}return}
+  if(!force&&key===PR.key&&Date.now()-PR.hb<90000)return;
   PR.key=key;PR.hb=Date.now();try{await setDoc(doc(db,'presence',me()),{t:Date.now(),...st})}catch{}}
-async function prLoad(){if(!S.user||S.guest||!NET.on||document.hidden||Date.now()-PR.t<120000||!FR.fr.size)return;PR.t=Date.now();
+async function prLoad(){if(PRS.ok)return;if(!S.user||S.guest||!NET.on||document.hidden||Date.now()-PR.t<120000||!FR.fr.size)return;PR.t=Date.now();
   const ids=[...FR.fr].slice(0,30);
   await Promise.all(ids.map(async id=>{try{const d=await getDoc(doc(db,'presence',id));PR.m[id]=d.exists()?d.data():null}catch{}}));frDraw()}
+/* للأدمن: عدد/قائمة المتصلين (من Supabase لو شغّال، وإلا من Firestore) */
+async function prAdminList(){if(PRS.ok)return PRS.all.map(x=>({g:x.g||'',s:x.s||'idle',r:x.r||'',t:Date.now()}));
+  try{return (await getDocs(query(collection(db,'presence'),where('t','>',Date.now()-200000),limit(400)))).docs.map(d=>d.data())}catch(e){console.error('presence',e);return null}}
 ACT.prtog=async el=>{try{localStorage.setItem(PRK,el.checked?'1':'0')}catch{}
-  if(el.checked)prBeat(true);else{try{await deleteDoc(doc(db,'presence',me()))}catch{}}toast(el.checked?'أصحابك هيشوفوا حالتك':'حالتك مخفية عن أصحابك','ok')};
+  if(el.checked)prBeat(true);else{try{if(PRS.ok&&PRS.ch)await PRS.ch.untrack()}catch{}try{await deleteDoc(doc(db,'presence',me()))}catch{}}toast(el.checked?'أصحابك هيشوفوا حالتك':'حالتك مخفية عن أصحابك','ok')};
 setInterval(()=>{prBeat();if(document.getElementById('frc')||document.getElementById('frb'))prLoad()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)prBeat(true)});
+let PRH=0;document.addEventListener('visibilitychange',()=>{clearTimeout(PRH);if(!document.hidden){PR.key='';prBeat(true)}else PRH=setTimeout(()=>{if(document.hidden&&PRS.ch){prSbStop();PR.key=''}},60000)});
 window.addEventListener('popstate',()=>setTimeout(prBeat,800));
 function frHTML(){const p=S.profile,has=!!p.username;
   const lst=[...FR.fr].map(id=>({id,...(FR.users[id]||{name:'لاعب'})})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
@@ -3790,8 +3819,8 @@ async function adminHealth(box){
   const t0=Date.now(),cnt=async q=>{try{return (await getCountFromServer(q)).data().count}catch{return null}};
   const [w,on5,on15,dau,users]=await Promise.all([
     pushAdmin('/admin/health').catch(e=>({err:String(e.message||e)})),
-    cnt(query(collection(db,'presence'),where('t','>',t0-300000))),
-    cnt(query(collection(db,'presence'),where('t','>',t0-900000))),
+    prAdminList().then(l=>l?l.length:null),
+    Promise.resolve(null),
     cnt(collection(db,'stats','d'+DK(),'act')),
     cnt(collection(db,'users'))]);
   if(!$('#at')||AT!=='hl')return;
@@ -3813,7 +3842,7 @@ async function adminHealth(box){
        <div class="muted" style="margin-top:10px;font-size:12.5px">القراءات كل ساعة</div>${hlBars(r,'#2f7bff')}<div class="muted" style="margin-top:8px;font-size:12.5px">الكتابات كل ساعة</div>${hlBars(wr,'#ffb400')}</div>`}
   }
   box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>🩺 صحة الموقع</b><button class="btn ghost sm" data-a="hlrf">🔄 تحديث</button></div><div class="list" style="margin-top:8px">${st}</div><div class="muted" style="margin-top:6px;font-size:12px">اتفحص ${new Date().toLocaleTimeString('ar-EG')}</div></div>
-   <div class="card" style="margin-top:12px"><b>👥 النشاط الحالي</b><div class="hl-kp"><div><b>${on5==null?'—':nf(on5)}</b><span class="muted">أونلاين دلوقتي (5 د)</span></div><div><b>${on15==null?'—':nf(on15)}</b><span class="muted">آخر 15 دقيقة</span></div><div><b>${dau==null?'—':nf(dau)}</b><span class="muted">نشطين النهاردة</span></div><div><b>${users==null?'—':nf(users)}</b><span class="muted">إجمالي اللاعبين</span></div></div></div>
+   <div class="card" style="margin-top:12px"><b>👥 النشاط الحالي</b><div class="hl-kp"><div><b>${on5==null?'—':nf(on5)}</b><span class="muted">أونلاين دلوقتي</span></div><div><b>${dau==null?'—':nf(dau)}</b><span class="muted">نشطين النهاردة</span></div><div><b>${users==null?'—':nf(users)}</b><span class="muted">إجمالي اللاعبين</span></div></div></div>
    ${rd}${wk?`<div class="card" style="margin-top:12px"><b>📦 الـWorker</b>${wk}</div>`:''}`;
 }
 ACT.hlrf=()=>adminTab('hl');
@@ -4382,7 +4411,7 @@ async function adminStats(box){
     /* حد Firestore: 5 عمليات تجميع في الاستعلام الواحد — فبنقسّمهم لاستعلامين (قبل كده كانوا 7 فكل الإجماليات كانت بتفشل) */
     Promise.all([getAggregateFromServer(collection(db,'users'),{n:fsCount(),xp:fsSum('xp'),sp:fsSum('spent'),pl:fsSum('played'),w:fsSum('wins')}).then(x=>x.data()).catch(e=>{console.error(e);return null}),
       getAggregateFromServer(collection(db,'users'),{gz:fsSum('gz'),gs:fsSum('gzSpent')}).then(x=>x.data()).catch(e=>{console.error(e);return null})]).then(([a,b])=>a||b?{...a,...b}:null),
-    getDocs(query(collection(db,'presence'),where('t','>',Date.now()-200000),limit(400))).then(s=>s.docs.map(d=>d.data())).catch(e=>{console.error('presence',e);return null})]);
+    prAdminList()]);
   if(!$('#at')||AT!=='st')return;
   const D={};if(sn)sn.docs.forEach(d=>{D[d.id.slice(1)]=d.data()});
   const plays=keys.map(k=>+(D[k]||{}).plays||0),xpd=keys.map(k=>+(D[k]||{}).xp||0);
