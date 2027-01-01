@@ -504,6 +504,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- 📰 **News**: the home news section is now a horizontal carousel (latest 8, arrows on desktop) and «عرض المزيد من الأخبار» opens a dedicated news page at `/news` with all news and tag filters. Also removed the last Level Devil quip from the win card.
 - 🧹 **Level Devil**: removed the taunt pop-ups (level intro and on-death messages).
 - ↔️ **Home carousels** (مميز النهارده / المتجر): left/right arrow buttons for mouse users on desktop (hidden on touch devices, which keep swiping).
 - 😈 **Level Devil — 12 new levels**: Part 1 (Hell) grows to 8 levels and Part 2 (Desert 🏜️) is live with 8 levels and its own sand theme. New traps: wind zones, patrolling scorpions, rolling boulders, quicksand pits. Every level is checked by an automated solver (solvable) and naive runs die.

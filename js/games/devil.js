@@ -172,7 +172,7 @@ function playDevil(el) {
     const next = li + 1 < LEVELS.length, nextPart = next && LEVELS[li + 1].part !== L.part;
     ov.hidden = false;
     ov.innerHTML = `<h3>${first ? '🎉 خلّصتها!' : '✅ خلّصتها تاني'}</h3><div style="color:#ffd9c0;font-size:14px">💀 موتات المرحلة: <b>${deaths}</b>${gain ? ' • ⭐ +' + gain + ' XP' : ''}</div>
-      <div style="color:#ffb98a;font-size:13px">${deaths === 0 ? 'من غير ولا موتة؟ إنت مش بشر 🤯' : deaths < 4 ? 'كده كويس… الفخاخ لسه ما اتكلمتش 😏' : 'الصبر حلو، ولسه في غدر قدّامك'}</div>
+      <div style="color:#ffb98a;font-size:13px">${deaths === 0 ? '' : deaths < 4 ? 'كده كويس… الفخاخ لسه ما اتكلمتش 😏' : 'الصبر حلو، ولسه في غدر قدّامك'}</div>
       <div class="row">${next ? '<button class="btn gold" id="dvnx">' + (nextPart ? '🏜️ الجزء التاني — الصحرا' : '▶ المرحلة الجاية') + '</button>' : '<div style="color:#ffd36b;font-weight:700">خلّصت كل المراحل المتاحة 🔥<br>الجزء التالت قريبًا…</div>'}<button class="btn ghost" id="dvre">🔁 إعادة</button><button class="btn ghost" id="dvmn">🗺 الخريطة</button></div>`;
     const nx = $('#dvnx'); if (nx) nx.onclick = () => start(li + 1);
     $('#dvre').onclick = () => start(li); $('#dvmn').onclick = menu;
