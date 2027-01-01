@@ -123,7 +123,7 @@ function playDevil(el) {
     if (!keepDeaths) { deaths = 0; }
     $('#dvnm').textContent = (i + 1) + '. ' + L.name; $('#dvd').textContent = deaths;
     stage(true); ov.hidden = true; shake = 0; acc = 0; last = performance.now();
-    saySet(L.taunt, 2.6);
+
   }
   function saySet(t, sec) { say.textContent = t; say.classList.add('on'); sayT = sec; }
   const restart = () => { if (mode === 'play' || mode === 'dead') { start(li, true); } };
@@ -156,7 +156,7 @@ function playDevil(el) {
     mode = 'dead'; deadT = 0; deaths++; prog = ld(); prog.td++; sv(prog); sessionDeaths++;
     $('#dvd').textContent = deaths; shake = 7; sfx('bad');
     burst(St.x + PW / 2, St.y + PH / 2, '#101a5c', 14, 2.6); burst(St.x + PW / 2, St.y + PH / 2, '#ff5a2a', 10, 2.2);
-    saySet(TAUNT[(deaths * 7 + li * 3) % TAUNT.length], 1.4);
+    
   }
   async function onWin() {
     mode = 'win'; blur(); sfx('win');

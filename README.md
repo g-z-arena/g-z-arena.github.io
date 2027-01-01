@@ -504,6 +504,8 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- 🧹 **Level Devil**: removed the taunt pop-ups (level intro and on-death messages).
+- ↔️ **Home carousels** (مميز النهارده / المتجر): left/right arrow buttons for mouse users on desktop (hidden on touch devices, which keep swiping).
 - 😈 **Level Devil — 12 new levels**: Part 1 (Hell) grows to 8 levels and Part 2 (Desert 🏜️) is live with 8 levels and its own sand theme. New traps: wind zones, patrolling scorpions, rolling boulders, quicksand pits. Every level is checked by an automated solver (solvable) and naive runs die.
 - **ملء الشاشة التلقائي للألعاب الأفقية**: ليفل ديفل وهروب الظل بيدخلوا ملء الشاشة الحقيقي + قفل أفقي أول ما المرحلة تبدأ ويخرجوا لما ترجع للقايمة. صراع الأرينا والملاحقة والمخادع الأفضل بيدخلوا تلقائي عند بدء اللعب (لو المتصفح طلب لمسة، أول لمسة بتدخّله) ويخرجوا عند الرجوع للوبي، وشريط الحالة/الريأكت محجوز له مكانه فوق مساحة اللعب. (`js/fullscreen.js`)
 - 😈 **Level Devil (ليفل ديفل)** — new solo pixel platformer (`js/games/devil.js` + `devil-core.js`): 4 original levels in Part 1 (Hell), 8 trap types, mobile buttons + keyboard, level map with saved progress, XP on first clear, leaderboard score from levels cleared and deaths. Every level is verified solvable by an automated A* solver. Parts 2 and 3 are marked «coming soon». Added to Zen, banners and Firestore rules (`scores.devil`).
