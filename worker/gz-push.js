@@ -332,7 +332,12 @@ async function monSeries(env, metric, hours) {
   const q = new URLSearchParams({filter: 'metric.type="' + metric + '"', 'interval.startTime': start.toISOString(), 'interval.endTime': end.toISOString(),
     'aggregation.alignmentPeriod': '3600s', 'aggregation.perSeriesAligner': 'ALIGN_SUM', 'aggregation.crossSeriesReducer': 'REDUCE_SUM'});
   const r = await fetch('https://monitoring.googleapis.com/v3/projects/' + env.FIREBASE_PROJECT_ID + '/timeSeries?' + q, {headers: {Authorization: 'Bearer ' + await accessToken(env, SCOPE_MON)}});
-  if (!r.ok) throw new Error('monitoring ' + r.status);
+  if (!r.ok) {
+    let why = '';
+    try { const e = (await r.json()).error || {}, d = (e.details || []).find(x => x.reason) || {}; why = [d.reason, e.message].filter(Boolean).join(' — ').slice(0, 240); } catch {}
+    let sa = ''; try { sa = JSON.parse(env.FCM_SERVICE_ACCOUNT).client_email; } catch {}
+    throw new Error('monitoring ' + r.status + (why ? ' | ' + why : '') + (sa ? ' | الحساب: ' + sa : ''));
+  }
   const j = await r.json(), pts = ((j.timeSeries || [])[0] || {}).points || [];
   return pts.map(p => ({t: Date.parse(p.interval.endTime), v: +(p.value.int64Value || p.value.doubleValue || 0)})).sort((a, b) => a.t - b.t);
 }
