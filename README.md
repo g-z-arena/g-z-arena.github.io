@@ -504,6 +504,7 @@ Until a license is added, reuse, modification, and redistribution permissions sh
 ---
 
 ## 🆕 Recent updates
+- **📊 عدّاد قراءات/كتابات Firestore (من غير دفع)** — Cloud Monitoring محتاج تفعيل الدفع، فبدّلناه بعدّاد تقديري: الموقع بيعدّ قراءاته وكتاباته (`getDoc`/`getDocs`/`onSnapshot`/`setDoc`… ) ويبعتها للـWorker كل دقيقتين (`POST /usage`) فتتخزّن في D1 (جدول `usage`) بالساعة وباسم المجموعة. كارت «صحة الموقع» بيعرض آخر 24 ساعة ونسبتها من حد 50,000 وأكتر المجموعات قراءةً. مش بيحسب قراءات قواعد الأمان ولا قراءات الـWorker؛ الرقم الرسمي في Firebase Console ← Firestore ← Usage.
 - **🟢 حالة الأونلاين عبر Supabase Presence** — حالة الأصحاب (أونلاين / بلعب إيه / في غرفة) بقت بتتبادل عبر Supabase Realtime بدل قراءات وكتابات Firestore (كانت نبضة كتابة كل ≥90 ثانية + حتى 30 قراءة كل ~2 دقيقة لكل لاعب). لو الاتصال فشل أو وصلنا حد الاتصالات بيرجع تلقائي للطريقة القديمة. الاتصال بيتقفل بعد دقيقة من إخفاء التاب. عدّاد «أونلاين دلوقتي» في لوحة الأدمن بقى بيقرأ من نفس القناة.
 - 😈 **Level Devil icon**: redesigned as a grinning purple devil face that matches the other game icons.
 - ⚡ **Fewer Firestore reads**: events page is bounded (last 30 days, max 40), the open-rooms list pauses after a minute in a hidden tab, and the purchase diagnostic no longer reports `spent > xp` (the published rules already tolerate it).

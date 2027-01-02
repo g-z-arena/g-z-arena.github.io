@@ -325,21 +325,16 @@ async function processGhost(env) {
   if (r.del) await adminLog(env, 'ghost-clean:' + r.del, '', '', '');
 }
 
-/* ---------- صحة الموقع: قراءات/كتابات Firestore الحقيقية من Cloud Monitoring ---------- */
-const SCOPE_MON = 'https://www.googleapis.com/auth/monitoring.read';
-async function monSeries(env, metric, hours) {
-  const end = new Date(), start = new Date(end.getTime() - hours * 3600e3);
-  const q = new URLSearchParams({filter: 'metric.type="' + metric + '"', 'interval.startTime': start.toISOString(), 'interval.endTime': end.toISOString(),
-    'aggregation.alignmentPeriod': '3600s', 'aggregation.perSeriesAligner': 'ALIGN_SUM', 'aggregation.crossSeriesReducer': 'REDUCE_SUM'});
-  const r = await fetch('https://monitoring.googleapis.com/v3/projects/' + env.FIREBASE_PROJECT_ID + '/timeSeries?' + q, {headers: {Authorization: 'Bearer ' + await accessToken(env, SCOPE_MON)}});
-  if (!r.ok) {
-    let why = '';
-    try { const e = (await r.json()).error || {}, d = (e.details || []).find(x => x.reason) || {}; why = [d.reason, e.message].filter(Boolean).join(' — ').slice(0, 240); } catch {}
-    let sa = ''; try { sa = JSON.parse(env.FCM_SERVICE_ACCOUNT).client_email; } catch {}
-    throw new Error('monitoring ' + r.status + (why ? ' | ' + why : '') + (sa ? ' | الحساب: ' + sa : ''));
-  }
-  const j = await r.json(), pts = ((j.timeSeries || [])[0] || {}).points || [];
-  return pts.map(p => ({t: Date.parse(p.interval.endTime), v: +(p.value.int64Value || p.value.doubleValue || 0)})).sort((a, b) => a.t - b.t);
+/* ---------- صحة الموقع: عدّاد القراءات/الكتابات (تقديري — بيتجمّع من المتصفحات، من غير Cloud Monitoring لأنه محتاج دفع) ---------- */
+async function usageStats(env) {
+  const now = Date.now(), h0 = Math.floor(now / 36e5) - 23;
+  const rows = (await env.DB.prepare('SELECT h, k, r, w FROM usage WHERE h>=?1').bind(h0).all()).results || [];
+  const byH = {}, byK = {};
+  for (const x of rows) { (byH[x.h] = byH[x.h] || {r: 0, w: 0}); byH[x.h].r += x.r; byH[x.h].w += x.w; (byK[x.k] = byK[x.k] || {k: x.k, r: 0, w: 0}); byK[x.k].r += x.r; byK[x.k].w += x.w; }
+  const reads = [], writes = [];
+  for (let h = h0; h <= h0 + 23; h++) { const t = (h + 1) * 36e5; reads.push({t, v: (byH[h] || {}).r || 0}); writes.push({t, v: (byH[h] || {}).w || 0}); }
+  const top = Object.values(byK).sort((a, b) => b.r - a.r).slice(0, 12);
+  return {ok: true, est: true, reads, writes, top};
 }
 async function siteHealth(env) {
   const now = Date.now(), out = {now}, one = async (sql, ...a) => { try { return await env.DB.prepare(sql).bind(...a).first(); } catch { return null; } };
@@ -353,10 +348,7 @@ async function siteHealth(env) {
   ]);
   try { const t = Date.now(); await fsGet(env, 'config/shopv'); out.fs = {ok: true, ms: Date.now() - t}; } catch (e) { out.fs = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
   try { const t = Date.now(); await ghBatch(env, '', 1); out.auth = {ok: true, ms: Date.now() - t}; } catch (e) { out.auth = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
-  try {
-    const [r, w] = await Promise.all([monSeries(env, 'firestore.googleapis.com/document/read_count', 24), monSeries(env, 'firestore.googleapis.com/document/write_count', 24)]);
-    out.mon = {ok: true, reads: r, writes: w};
-  } catch (e) { out.mon = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
+  try { out.mon = await usageStats(env); } catch (e) { out.mon = {ok: false, err: String(e && e.message || e).slice(0, 120)}; }
   return out;
 }
 
@@ -369,6 +361,7 @@ async function ensureDb(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_tokens_uid ON tokens(uid)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS notif_log(k TEXT PRIMARY KEY, t INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS usage(h INTEGER, k TEXT, r INTEGER, w INTEGER, PRIMARY KEY(h,k))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_devices(id TEXT PRIMARY KEY, uid TEXT, label TEXT, ua TEXT, scr TEXT, tz TEXT, lang TEXT, ip TEXT, cc TEXT, city TEXT, asn TEXT, first INTEGER, last INTEGER, n INTEGER DEFAULT 1, trusted INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS admin_log(id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER, ev TEXT, dev TEXT, ip TEXT, cc TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wheel(uid TEXT PRIMARY KEY, last INTEGER, nt INTEGER DEFAULT 0)'),
@@ -651,6 +644,19 @@ export default {
         try { await env.DB.prepare('INSERT INTO tokens(uid,token,updated,ua,cc) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(token) DO UPDATE SET uid=?1, updated=?3, ua=?4, cc=?5').bind(uid, token, Date.now(), ua, cc).run(); }
         catch { await env.DB.prepare('INSERT INTO tokens(uid,token,updated) VALUES(?1,?2,?3) ON CONFLICT(token) DO UPDATE SET uid=?1, updated=?3').bind(uid, token, Date.now()).run(); }
         await env.DB.prepare('DELETE FROM tokens WHERE uid=?1 AND token NOT IN (SELECT token FROM tokens WHERE uid=?1 ORDER BY updated DESC LIMIT ?2)').bind(uid, MAX_TOKENS_PER_USER).run();
+        return json(req, {ok: true});
+      }
+
+      if (url.pathname === '/usage') {
+        const h = Math.floor(Date.now() / 36e5), st = [];
+        for (const [kind, m] of [['r', b.r], ['w', b.w]]) {
+          if (!m || typeof m !== 'object') continue;
+          for (const [k, v] of Object.entries(m).slice(0, 40)) {
+            const n = Math.min(200000, Math.max(0, Math.round(+v || 0))), key = String(k).replace(/[^A-Za-z0-9_\-?]/g, '').slice(0, 30) || '?';
+            if (n) st.push(env.DB.prepare(kind === 'r' ? 'INSERT INTO usage(h,k,r,w) VALUES(?1,?2,?3,0) ON CONFLICT(h,k) DO UPDATE SET r=r+?3' : 'INSERT INTO usage(h,k,r,w) VALUES(?1,?2,0,?3) ON CONFLICT(h,k) DO UPDATE SET w=w+?3').bind(h, key, n));
+          }
+        }
+        if (st.length) { await env.DB.batch(st.slice(0, 80)); if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM usage WHERE h<?1').bind(h - 24 * 8).run(); }
         return json(req, {ok: true});
       }
 

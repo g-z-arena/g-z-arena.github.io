@@ -1366,7 +1366,29 @@ import {artSvg} from "/js/frames-art.js";
 import {BOT_ITEMS,botPv} from "/js/botfx.js?v=1";
 import * as DQ from "/js/daily.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,reauthenticateWithCredential,EmailAuthProvider,updatePassword,verifyBeforeUpdateEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch,getCountFromServer,getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc as _getDoc,setDoc as _setDoc,updateDoc as _updateDoc,addDoc as _addDoc,deleteDoc as _deleteDoc,collection,query,where,orderBy,limit,onSnapshot as _onSnapshot,getDocs as _getDocs,increment,arrayUnion,arrayRemove,deleteField,serverTimestamp,runTransaction,writeBatch as _writeBatch,getCountFromServer as _getCountFromServer,getAggregateFromServer as _getAggregateFromServer,count as fsCount,sum as fsSum,documentId} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* عدّاد قراءات/كتابات Firestore (تقديري) — بيتبعت للـWorker كل دقيقتين وبيظهر في «صحة الموقع» */
+const US={r:{},w:{}};
+function usLab(ref){try{const p=ref&&ref.path||ref&&ref._query&&ref._query.path&&ref._query.path.canonicalString&&ref._query.path.canonicalString()||ref&&ref._path&&ref._path.canonicalString&&ref._path.canonicalString()||'';return String(p).split('/').filter(Boolean)[0]||'?'}catch{return'?'}}
+function usCnt(k,ref,n){try{const l=typeof ref==='string'?ref:usLab(ref),m=US[k];m[l]=(m[l]||0)+(n||1)}catch{}}
+const getDoc=async(r,...a)=>{const x=await _getDoc(r,...a);usCnt('r',r,1);return x};
+const getDocs=async(q,...a)=>{const x=await _getDocs(q,...a);usCnt("r",q,Math.max(1,(x&&x.size)||0));return x};
+const getCountFromServer=async(q,...a)=>{const x=await _getCountFromServer(q,...a);usCnt('r',q,1);return x};
+const getAggregateFromServer=async(q,...a)=>{const x=await _getAggregateFromServer(q,...a);usCnt('r',q,1);return x};
+const setDoc=async(r,...a)=>{const x=await _setDoc(r,...a);usCnt('w',r,1);return x};
+const updateDoc=async(r,...a)=>{const x=await _updateDoc(r,...a);usCnt('w',r,1);return x};
+const addDoc=async(r,...a)=>{const x=await _addDoc(r,...a);usCnt('w',r,1);return x};
+const deleteDoc=async(r,...a)=>{const x=await _deleteDoc(r,...a);usCnt('w',r,1);return x};
+const onSnapshot=(ref,...a)=>{const i=a.findIndex(x=>typeof x==='function'||(x&&typeof x.next==='function'));if(i<0)return _onSnapshot(ref,...a);
+  const f=a[i],nx=typeof f==='function'?f:f.next.bind(f);let first=true;
+  const w=s=>{try{const n=s&&typeof s.docChanges==='function'?(first?s.size:s.docChanges().length):1;usCnt('r',ref,first?Math.max(1,n):n)}catch{}first=false;nx(s)};
+  a[i]=typeof f==='function'?w:{...f,next:w};return _onSnapshot(ref,...a)};
+const writeBatch=d=>{const b=_writeBatch(d);let n=0;for(const m of ['set','update','delete']){const o=b[m].bind(b);b[m]=(...x)=>{n++;return o(...x)}}
+  const c=b.commit.bind(b);b.commit=async()=>{await c();usCnt('w','batch',n)};return b};
+async function usFlush(keep){if(!S.user||S.guest||!Object.keys(US.r).length&&!Object.keys(US.w).length)return;
+  const body={r:{...US.r},w:{...US.w}};US.r={};US.w={};
+  try{const t=await S.user.getIdToken();await fetch(PUSH_URL+'/usage',{method:'POST',keepalive:!!keep,headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch{}}
+setInterval(()=>usFlush(),120000);document.addEventListener('visibilitychange',()=>{if(document.hidden)usFlush(true)});
 
 /* ========= الإعدادات: عدّل القيم دي بس ========= */
 const firebaseConfig={apiKey:"AIzaSyAOYX7jwtYps5H8hHf22CmF0FaSyw9o8BM",authDomain:"g-z-arena.firebaseapp.com",projectId:"g-z-arena",storageBucket:"g-z-arena.firebasestorage.app",messagingSenderId:"223114732611",appId:"1:223114732611:web:b58d6e2d0b1717609460f6",measurementId:"G-5K8668S1YS"};
@@ -3832,14 +3854,14 @@ async function adminHealth(box){
     st=ok(age==null?null:age<18e4,'الـCron شغّال',age==null?'لسه مفيش نبضة — هيظهر بعد أول دقيقة من نشر النسخة دي':'آخر نبضة من '+hlAgo(age)+(age>=18e4?' — الـCron واقف أو متأخر':''))
       +ok(w.fs.ok,'Firestore عبر الـWorker',w.fs.ok?'بيرد في '+w.fs.ms+' ms':esc(w.fs.err))
       +ok(w.auth.ok,'صلاحية Firebase Auth',w.auth.ok?'بيرد في '+w.auth.ms+' ms':esc(w.auth.err)+' — محتاج دور «Firebase Authentication Admin»')
-      +ok(w.mon.ok,'قراءة الإحصائيات الحقيقية (Cloud Monitoring)',w.mon.ok?'شغّال':esc(w.mon.err)+' — اديه دور «Monitoring Viewer» من Google Cloud ← IAM وفعّل Cloud Monitoring API');
+      +ok(w.mon.ok,'عدّاد القراءات والكتابات',w.mon.ok?'شغّال — أرقام تقديرية بتتجمّع من المتصفحات':esc(w.mon.err));
     wk=`<div class="hl-kp"><div><b>${nf(w.tokens||0)}</b><span class="muted">جهاز مسجّل للإشعارات</span></div><div><b>${nf(w.tokenUsers||0)}</b><span class="muted">لاعب بإشعارات</span></div><div><b>${nf(w.wheel24||0)}</b><span class="muted">لفّات العجلة (24س)</span></div><div><b>${nf(w.codes||0)}</b><span class="muted">أكواد (${nf(w.codeUses24||0)} استخدام اليوم)</span></div><div><b>${nf(w.adminEv24||0)}</b><span class="muted">أحداث أدمن (24س)</span></div></div>`;
     if(w.mon.ok){
       const r=w.mon.reads,wr=w.mon.writes,sr=r.reduce((a,x)=>a+x.v,0),sw=wr.reduce((a,x)=>a+x.v,0),pc=Math.min(100,Math.round(sr/500));
-      rd=`<div class="card" style="margin-top:12px"><b>📊 قراءات وكتابات Firestore (آخر 24 ساعة)</b>
+      rd=`<div class="card" style="margin-top:12px"><b>📊 قراءات وكتابات Firestore — تقديري (آخر 24 ساعة)</b>
        <div class="hl-kp"><div><b>${nf(sr)}</b><span class="muted">قراءة</span></div><div><b>${nf(sw)}</b><span class="muted">كتابة</span></div><div><b>${on5!=null&&sr?nf(Math.round(sr/Math.max(1,dau||1))):'—'}</b><span class="muted">قراءة لكل لاعب نشط اليوم</span></div></div>
        <div class="muted" style="margin-top:8px;font-size:12.5px">حد الخطة المجانية 50,000 قراءة/يوم — استهلكت ${pc}%</div><div class="hl-q"><i style="width:${pc}%"></i></div>
-       <div class="muted" style="margin-top:10px;font-size:12.5px">القراءات كل ساعة</div>${hlBars(r,'#2f7bff')}<div class="muted" style="margin-top:8px;font-size:12.5px">الكتابات كل ساعة</div>${hlBars(wr,'#ffb400')}</div>`}
+       <div class="muted" style="margin-top:10px;font-size:12.5px">القراءات كل ساعة</div>${hlBars(r,'#2f7bff')}<div class="muted" style="margin-top:8px;font-size:12.5px">الكتابات كل ساعة</div>${hlBars(wr,'#ffb400')}${w.mon.top&&w.mon.top.length?`<div class="muted" style="margin-top:12px;font-size:12.5px">أكتر المجموعات قراءةً</div>${w.mon.top.map(x=>`<div class="item" style="gap:8px;padding:6px 0"><b class="g" style="direction:ltr;text-align:right">${esc(x.k)}</b><span class="muted">${nf(x.r)} قراءة • ${nf(x.w)} كتابة</span></div>`).join('')}`:''}<div class="muted" style="margin-top:10px;font-size:12px">الرقم الرسمي المضبوط: Firebase Console ← Firestore ← Usage. العدّاد مش بيحسب قراءات قواعد الأمان ولا قراءات الـWorker.</div></div>`}
   }
   box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>🩺 صحة الموقع</b><button class="btn ghost sm" data-a="hlrf">🔄 تحديث</button></div><div class="list" style="margin-top:8px">${st}</div><div class="muted" style="margin-top:6px;font-size:12px">اتفحص ${new Date().toLocaleTimeString('ar-EG')}</div></div>
    <div class="card" style="margin-top:12px"><b>👥 النشاط الحالي</b><div class="hl-kp"><div><b>${on5==null?'—':nf(on5)}</b><span class="muted">أونلاين دلوقتي</span></div><div><b>${dau==null?'—':nf(dau)}</b><span class="muted">نشطين النهاردة</span></div><div><b>${users==null?'—':nf(users)}</b><span class="muted">إجمالي اللاعبين</span></div></div></div>
